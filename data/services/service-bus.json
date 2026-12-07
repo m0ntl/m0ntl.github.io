@@ -1,0 +1,158 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "service-bus",
+  "name": "Service Bus",
+  "categories": [
+    "integration"
+  ],
+  "description": "Connect across private and public cloud environments.",
+  "url": "https://azure.microsoft.com/en-us/products/service-bus/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes `<ns>.servicebus.windows.net`; AMQP 5671 and HTTPS 443. Public network access can be Disabled (private-only) or Enabled; IPv4 IP firewall rules (CIDR; first match wins; no IP/VNet rules → open to internet with key/Entra auth) – Standard and Premium (Standard supports IP filtering but without trusted-services option; Basic: Not documented)."
+    },
+    "privateEndpoint": {
+      "availability": "conditional",
+      "text": "Yes, **Premium tier only** (GA, all public + Gov regions [X1]); group ID `namespace`; PE must be in same region as its VNet (namespace can be elsewhere); DNS `privatelink.servicebus.windows.net` (also `privatelink.servicebus.azure.net`); Gov `privatelink.servicebus.usgovcloudapi.net`. Networking tab only shown for Premium namespaces. App Service/Functions must use VNet integration (not trusted-service bypass)."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "None (namespace not injected)."
+    },
+    "serviceEndpoints": {
+      "availability": "conditional",
+      "text": "Yes – `Microsoft.ServiceBus` service endpoint + virtual network rules, Premium only (don't mix Standard & Premium in apps using the endpoint) [X3]."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `ServiceBus` (Outbound, regional, Azure Firewall yes; now covers all tiers). \"Allow trusted Microsoft services to bypass firewall\" (needs managed identity) for Event Grid, Stream Analytics, IoT Hub, API Management, IoT Central, Digital Twins, Azure Monitor, Synapse, Data Explorer, Health Data Services, Arc, AKS, Machine Learning, Purview, Defender for Cloud, Provider Hub. Network security perimeter supported (`publicNetworkAccess` shows `SecuredByPerimeter`; NSP rules don't govern PE traffic; some NSP features need feature flags e.g. `EnableServiceTagsInNsp`). ExpressRoute/VPN: use IP rules for on-prem NAT IPs or PE."
+    }
+  },
+  "caveats": "Standard/Basic have no PE or VNet rules. Binding to service endpoint/PE can block other Azure services unless trusted.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/network-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/private-link-service"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-ip-filtering"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-service-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/network-security-perimeter"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X3"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.3 documented as the default on public endpoints (TLS 1.2 still supported, min-TLS configurable); no PQC / hybrid key exchange documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-ns-servicebus-windows-net-amqp-5671-and-5672",
+      "title": "Public endpoint `<ns>.servicebus.windows.net` – AMQP 5671 (and 5672 with mandatory TLS upgrade), AMQP over WebSockets / HTTPS 443; also reached via IP firewall, VNet service endpoint (Premium) and ExpressRoute/VPN",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Communication is always TLS-encrypted; \"Service Bus uses TLS 1.3 on public endpoints by default, but TLS 1.2 is still supported\"; namespace `MinimumTlsVersion` configurable (1.2 or 1.3, e.g., `--min-tls 1.3`); TLS 1.3 min enforced via Azure Policy option. A scan shows both TLS 1.2 and 1.3 supported. Cipher suites / supported groups not listed.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Min-TLS is evaluated after the TLS connection is established (request fails with 401 if below minimum).",
+      "sources": [
+        {
+          "title": "Enforce a minimum TLS version for a Service Bus namespace",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/transport-layer-security-enforce-minimum-version",
+          "role": "cited"
+        },
+        {
+          "title": "Configure the minimum TLS version",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/transport-layer-security-configure-minimum-version",
+          "role": "cited"
+        },
+        {
+          "title": "AMQP 1.0 protocol guide > Connections and sessions",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-amqp-protocol-guide#connections-and-sessions",
+          "role": "cited"
+        },
+        {
+          "title": "Secure Service Bus (TLS version guidance)",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/secure-service-bus",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-premium-only-group-namespace",
+      "title": "Private endpoint (Premium only; group `namespace`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "The TLS 1.3-by-default statement is scoped to \"public endpoints\"; behavior on the private endpoint is not separately documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Same namespace-level min-TLS setting applies per the namespace configuration docs.",
+      "sources": [
+        {
+          "title": "Allow access via private endpoints",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/private-link-service",
+          "role": "checked"
+        },
+        {
+          "title": "Enforce a minimum TLS version for a Service Bus namespace",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/transport-layer-security-enforce-minimum-version",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/service-bus-messaging",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/service-bus-messaging",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

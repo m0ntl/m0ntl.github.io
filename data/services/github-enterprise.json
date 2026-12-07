@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "github-enterprise",
+  "name": "Github Enterprise",
+  "categories": [
+    "devops"
+  ],
+  "description": "Unlock innovation at scale with GitHub Enterprise and Microsoft Azure.",
+  "url": "https://azure.microsoft.com/en-us/products/github",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented in the permitted sources (learn.microsoft.com / azure.microsoft.com / MicrosoftDocs). GitHub's networking documentation lives on docs.github.com (outside the allowed source list) and was not used."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources (not in Azure Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Azure DevOps docs list GitHub Enterprise (Server/Cloud with data residency) as targets Azure Boards/Pipelines connect to; those connections originate from Azure DevOps IPs/`AzureDevOps` service tag on 443."
+    }
+  },
+  "caveats": "SaaS product outside the Azure resource model.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented in the permitted Microsoft-managed docs (GitHub's own networking/TLS documentation is outside the allowed sources and was not used).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Source code, secrets in repositories and the software supply chain."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-saas-endpoints-github-enterprise-cloud-web-api-git-over",
+      "title": "Public SaaS endpoints (GitHub Enterprise Cloud web, API, Git over HTTPS/SSH)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in allowed sources.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "SaaS outside the Azure resource model; not in the Azure Private Link availability list. Azure DevOps docs list GitHub Enterprise only as a target of Azure DevOps-initiated connections.",
+      "sources": [
+        {
+          "title": "GitHub Enterprise (azure.microsoft.com)",
+          "url": "https://azure.microsoft.com/en-us/products/github",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Private Link availability",
+          "url": "https://learn.microsoft.com/azure/private-link/availability",
+          "role": "checked"
+        },
+        {
+          "title": "Allowed address lists and network connections",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

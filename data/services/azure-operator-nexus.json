@@ -1,0 +1,191 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-operator-nexus",
+  "name": "Azure Operator Nexus",
+  "categories": [
+    "hybrid-multicloud"
+  ],
+  "description": "Discover a hybrid platform built for mission-critical mobile network applications and can support deployment of both containerized and virtualized network functions.",
+  "url": "https://azure.microsoft.com/en-us/products/operator-nexus/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "On-premises platform managed from Azure (ARM, `Microsoft.NetworkCloud`/`Microsoft.ManagedNetworkFabric`). Arc connectivity uses an Azure Relay namespace managed by the Cluster Manager; \"by default, network traffic to and from the Relays flows over the public internet\". Outbound internet access from Nexus goes through the Nexus Network Fabric proxy (Infrastructure Management Proxy + Workload Management Proxy), HTTPS only (HTTP not supported), with an FQDN allow-list to prevent exfiltration. Internet Gateways / Internet Gateway Rules resources (public IP, subnets, routes, allow/deny rules) provide Internet access for workload networks."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes for the Cluster Manager's Azure Relay namespace (\"Arc Private Relay\"): create PE with group-id `namespace` (`--manual-request true`, resource is in an Azure-managed subscription), approve via `az networkcloud clustermanager update-relay-private-endpoint-connection`; private DNS zone `privatelink.servicebus.windows.net`. Requires NetworkCloud API `2026-01-01-preview` or later and Cluster Manager in `Succeeded` state. Not in the Private Link availability table [X1]."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Network Fabric Controller creates Azure-side Virtual Networks/Azure Arc resources in a managed resource group; default NFC IPv4 space 10.0.0.0/19 (allowed /19–/16), IPv6 FC00::/59."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "NFC connects to Network Fabric instances over redundant ExpressRoute circuits (at least two: one infrastructure, one workload/tenant) linked to an operator-provided management VPN; `Microsoft.Network/expressRouteCircuits` + authorization key are required for NFC creation. Managed NTP. No service tag in [X4]."
+    }
+  },
+  "caveats": "PE management API is preview (2026-01-01-preview). NFC \"no support for Patch yet\".",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-network-fabric-controller"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/operator-nexus/howto-configure-network-fabric-controller"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-network-fabric-services"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/operator-nexus/howto-cluster-manager-relay-private-endpoint"
+    },
+    {
+      "ref": "X1"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – Nexus docs describe ExpressRoute/management VPN, Azure Relay (Arc) and HTTPS-only egress proxy but give no TLS-version, IPsec/MACsec or PQC details.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-azure-relay-namespace-used-for-arc-connectivity",
+      "title": "Public endpoint – Azure Relay namespace used for Arc connectivity (Cluster Manager) and ARM management plane",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (Relay traffic \"flows over the public internet\" by default; no TLS version/cipher statement)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Relay/Service Bus-side TLS is not described in Nexus docs. (Service Bus's own docs state TLS 1.3 on public endpoints by default – see the Service Bus entry – but the Nexus docs do not say that this applies to the Cluster Manager relay.)",
+      "sources": [
+        {
+          "title": "Azure Operator Nexus security > Data encryption / security",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-security",
+          "role": "checked"
+        },
+        {
+          "title": "Set up a private endpoint for the Cluster Manager Azure Relay",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/howto-cluster-manager-relay-private-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Network Fabric Controller",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-network-fabric-controller",
+          "role": "checked"
+        },
+        {
+          "title": "Service Bus minimum TLS version",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/transport-layer-security-enforce-minimum-version",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-cluster-manager-arc-private-relay-namespace",
+      "title": "Private endpoint – Cluster Manager Arc Private Relay (`namespace` sub-resource)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Preview API `2026-01-01-preview`; only DNS/approval steps documented.",
+      "sources": [
+        {
+          "title": "Set up a private endpoint for the Cluster Manager Azure Relay",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/howto-cluster-manager-relay-private-endpoint",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-internet-via-network-fabric-proxy-internet-gateways",
+      "title": "Outbound internet via Network Fabric proxy / Internet Gateways (workload egress)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS only – \"Azure's default configuration supports only HTTPS endpoints … HTTP endpoints are not supported\"; TLS version/cipher/key-exchange not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "FQDN allow-list proxy; docs don't say whether the proxy inspects/terminates TLS or which versions it negotiates.",
+      "sources": [
+        {
+          "title": "Network Fabric Services > FAQs (Is support available for HTTP endpoints?)",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-network-fabric-services",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-link-network-fabric-controller-on-premises-network",
+      "title": "Hybrid link – Network Fabric Controller ↔ on-premises Network Fabric over redundant ExpressRoute circuits and operator-provided management VPN",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "ExpressRoute private connectivity (\"secure and private connection … bypassing the public internet\"); no IPsec/MACsec/IKE or encryption-algorithm statement in the Nexus docs",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Local disk encryption is documented (LUKS2 AES-256-XTS) but is data-at-rest, not transport.",
+      "sources": [
+        {
+          "title": "Network Fabric Controller",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-network-fabric-controller",
+          "role": "checked"
+        },
+        {
+          "title": "Network-to-Network Interconnect",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-network-to-network-interconnect",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Operator Nexus security",
+          "url": "https://learn.microsoft.com/azure/operator-nexus/concepts-security",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

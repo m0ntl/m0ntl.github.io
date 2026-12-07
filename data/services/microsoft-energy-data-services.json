@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-energy-data-services",
+  "name": "Microsoft Energy Data Services",
+  "categories": [
+    "integration"
+  ],
+  "description": "Accelerate your journey to energy data modernization and digital transformation.",
+  "url": "https://azure.microsoft.com/en-us/products/data-manager-for-energy",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes by default (Networking → Public Access: \"Enabled from all networks\" or Disabled). Resource provider `Microsoft.OpenEnergyPlatform/energyServices` (Azure Data Manager for Energy). IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA (regions per products-by-region [X1]). Target sub-resource shown as \"Azure Data Manager for Energy\" (don't enter the resource type). To enable PE, public access must be disabled (if public enabled and PE created, instance is accessed only via PE). Private DNS zones: `privatelink.energy.azure.com` (service) and `privatelink.blob.core.windows.net` (backing storage) – associate both with one DNS zone group. PE must be in same region as its VNet; instance can be in another region/subscription/tenant (cross-subscription/tenant needs manual approval; register `Microsoft.OpenEnergyPlatform` and `Microsoft.Network` in both subscriptions)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Terraform doesn't support PE creation. No service tag in [X4]."
+    }
+  },
+  "caveats": "Cross-tenant PE approvals can fail and need a documented recovery.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/energy-data-services/how-to-set-up-private-links"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X4"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – docs state TLS 1.2 and HTTPS for all transactions; no TLS 1.3 or PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-azure-data-manager-for-energy-microsoft",
+      "title": "Public endpoint (Azure Data Manager for Energy / `Microsoft.OpenEnergyPlatform/energyServices`, HTTPS APIs; incl. DDMS websocket endpoints)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"supports Transport Layer Security (TLS 1.2) protocol\"; all transactions over HTTPS; TLS 1.3, cipher suites and key exchange not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Data security and encryption > Encrypt data in transit",
+          "url": "https://learn.microsoft.com/azure/energy-data-services/how-to-manage-data-security-and-encryption#encrypt-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Azure Data Manager for Energy > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-data-manager-for-energy-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-zones-privatelink-energy-azure-com-privatelink",
+      "title": "Private endpoint (zones `privatelink.energy.azure.com`, `privatelink.blob.core.windows.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not separately documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Use private links with Azure Data Manager for Energy",
+          "url": "https://learn.microsoft.com/azure/energy-data-services/how-to-set-up-private-links",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/energy-data-services",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/energy-data-services",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

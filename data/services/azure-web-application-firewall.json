@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-web-application-firewall",
+  "name": "Azure Web Application Firewall",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "description": "A cloud-native web application firewall (WAF) service that provides powerful protection for web apps.",
+  "url": "https://azure.microsoft.com/en-us/products/web-application-firewall/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "WAF is not a standalone endpoint; it's a policy feature deployed on Azure Application Gateway (WAF_v2; WAF_v1 retired with App Gateway v1), Application Gateway for Containers, and Azure Front Door (Premium has full WAF; Standard only custom rules). WAF on Azure CDN (CDN Standard from Microsoft classic) is preview and closed to new customers. Exposure is that of the host service (public/private frontend IP for App Gateway; global edge for Front Door)."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable to WAF itself; depends on host (App Gateway Private Link GA; Front Door Premium Private Link is to origins)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Inherited: Application Gateway WAF is injected into the App Gateway dedicated subnet; Front Door WAF is global/edge (no VNet)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Custom rules (IP, geo, header, method, rate limit) apply before managed rules; geo-filtering should include `ZZ`. Pair with DDoS Protection (L3/L4) – App Gateway WAF in a DDoS-protected VNet has no extra WAF charge. Management via Entra ID/RBAC."
+    }
+  },
+  "caveats": "WAF policy associations are WAF_v2 only. Front Door Standard supports only custom rules. WAF-on-CDN preview not accepting new customers.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/web-application-firewall/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/web-application-firewall/secure-web-application-firewall"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/web-application-firewall/afds/afds-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/web-application-firewall/cdn/cdn-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/application-gateway/v1-retirement"
+    }
+  ],
+  "pqc": {
+    "status": "pq-hybrid-documented",
+    "summary": "WAF has no PQC statements of its own; hybrid ML-KEM (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) is documented only for the Azure Front Door Standard/Premium host that WAF policies attach to; Application Gateway for Containers documents classical curves only; Application Gateway WAF not documented.",
+    "score": {
+      "state": "scored",
+      "value": 2,
+      "basis": "derived",
+      "rationale": "Derived from 2 of 4 relevant endpoints with documented evidence (endpoint scores 5, 1). 2 other endpoints are not documented or not scorable and not counted. A mix of quantum-safe and classical-only paths is capped at 2 (partial).",
+      "coverage": {
+        "scored": 2,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "waf-on-azure-front-door-premium-standard-custom-rules-client",
+      "title": "WAF on Azure Front Door (Premium; Standard custom rules) - client -> Front Door edge, HTTPS",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "other-service",
+          "serviceId": "azure-front-door"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 5,
+        "basis": "derived"
+      },
+      "protocols": "Inherited from the Front Door domain: TLS 1.2/1.3; hybrid groups require TLS 1.3 and a compatible client.",
+      "algorithms": {
+        "text": "SecP256r1MLKEM768, X25519MLKEM768, SecP384r1MLKEM1024 (ML-KEM-768/1024 hybrids); Standard policy (default) includes SecP256r1MLKEM768 + X25519MLKEM768",
+        "items": [
+          {
+            "name": "SecP256r1MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "In the Standard (default) and Enhanced key exchange policies."
+          },
+          {
+            "name": "X25519MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "In the Standard (default) policy and selectable in a Custom policy; not in the Enhanced policy."
+          },
+          {
+            "name": "SecP384r1MLKEM1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in",
+            "note": "Selectable in a Custom key exchange policy; not listed in the Standard or Enhanced policies."
+          }
+        ]
+      },
+      "notes": "The WAF articles do not themselves mention PQC; the claim comes from the Front Door docs for the domain on which the WAF policy runs (client -> Front Door hop only, not Front Door -> origin). See the Azure Front Door entry for details.",
+      "sources": [
+        {
+          "title": "TLS key exchange policy in Azure Front Door > Policy options",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy#policy-options",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Web Application Firewall on Azure Front Door overview",
+          "url": "https://learn.microsoft.com/azure/web-application-firewall/afds/afds-overview",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked; no TLS/PQ statements)"
+    },
+    {
+      "id": "waf-on-azure-application-gateway-waf-v2-https-frontend-and",
+      "title": "WAF on Azure Application Gateway (WAF_v2) - HTTPS frontend and backend",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Inherits Application Gateway TLS policy (TLS 1.2/1.3 with 2022/CustomV2; backend TLS 1.3 preferred, falling back to 1.2); no PQ statements.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See the Azure Application Gateway entry.",
+      "sources": [
+        {
+          "title": "WAF on Application Gateway overview",
+          "url": "https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview",
+          "role": "cited"
+        },
+        {
+          "title": "TLS policy overview for Azure Application Gateway > Usage and version details",
+          "url": "https://learn.microsoft.com/azure/application-gateway/application-gateway-ssl-policy-overview#usage-and-version-details",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "waf-on-application-gateway-for-containers-https-frontend",
+      "title": "WAF on Application Gateway for Containers - HTTPS frontend",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 and TLS 1.3; predefined policies list TLS_AES_256/128_GCM, ECDHE-ECDSA/RSA GCM suites and elliptical curves P-384 and P-256; \"Protocol versions, ciphers, and elliptical curves not specified in the table above aren't supported and won't be negotiated.\"",
+      "algorithms": {
+        "text": "None (only classical curves P-256 and P-384 are listed)"
+      },
+      "notes": "This is the TLS policy of the Application Gateway for Containers host.",
+      "sources": [
+        {
+          "title": "Application Gateway for Containers TLS policy overview > Predefined TLS policy",
+          "url": "https://learn.microsoft.com/azure/application-gateway/for-containers/tls-policy#predefined-tls-policy",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "waf-on-azure-cdn-cdn-standard-from-microsoft-classic-preview",
+      "title": "WAF on Azure CDN (CDN Standard from Microsoft classic, preview, closed to new customers)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in WAF-on-CDN pages.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: WAF on CDN overview; MicrosoftDocs/azure-docs web-application-firewall folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Azure Web Application Firewall on Azure CDN overview",
+          "url": "https://learn.microsoft.com/azure/web-application-firewall/cdn/cdn-overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

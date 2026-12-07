@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-cost-management",
+  "name": "Microsoft Cost Management",
+  "categories": [
+    "management-and-governance",
+    "migration"
+  ],
+  "description": "Monitor, allocate, and optimize cloud costs with transparency, accuracy, and efficiency.",
+  "url": "https://azure.microsoft.com/en-us/products/cost-management/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Control-plane/portal service (`Microsoft.CostManagement` via Azure Resource Manager); no dedicated customer endpoint, public-access toggle or IP firewall documented. Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented / not in Private Link availability list."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Cost exports write to an Azure Storage account; exports can target a storage account behind a firewall if \"Allow trusted Azure services access\" is enabled (system-assigned managed identity created for the export; REST API version 2023-08-01 or later); storage with SAS-key export mode must not have a firewall; firewalled storage is supported for same-tenant accounts only (not cross-tenant)."
+    }
+  },
+  "caveats": "Exporting to firewalled storage needs Owner or custom role with `Microsoft.Authorization/roleAssignments/write` and `permissions/read` at export creation.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-improved-exports"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/export-cost-data-storage-account-sas-key"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Baseline states data in transit is encrypted by default by Microsoft; no protocol/version/PQ detail.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "control-plane-via-azure-resource-manager-portal-microsoft",
+      "title": "Control plane via Azure Resource Manager / portal (`Microsoft.CostManagement`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"By default, data in transit is encrypted by Microsoft\"; no TLS version, cipher or PQ information. ARM minimum TLS 1.2 per ARM docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Azure security baseline for Cost Management > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cost-management-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "export-to-azure-storage-trusted-service-access-to-firewalled",
+      "title": "Export to Azure Storage (trusted-service access to firewalled storage)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in Cost Management docs; governed by the destination storage account's TLS settings.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Tutorial: Create and manage exported data",
+          "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-improved-exports",
+          "role": "checked"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/cost-management-billing/costs (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/cost-management-billing/costs",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

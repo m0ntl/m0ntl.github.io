@@ -1,0 +1,202 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "hdinsight",
+  "name": "HDInsight",
+  "categories": [
+    "analytics"
+  ],
+  "description": "Provision cloud Hadoop, Spark, R Server, HBase, and Storm clusters.",
+  "url": "https://azure.microsoft.com/en-us/products/hdinsight/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes by default – cluster gateway `https://<cluster>.azurehdinsight.net` (public IP); the HDInsight resource provider by default connects to the cluster inbound over public IPs (management IPs / `HDInsight` service tag). Public inbound can be restricted via the `resourceProviderConnection` = *outbound* network property (connections initiated from inside the cluster; no inbound service tags needed except possibly in Azure Government) — see restrict-public-connectivity doc."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA in all public and Government regions ([PL]). HDInsight-provisioned Private Link service per internal standard load balancer; you create PEs for Ambari and SSH (and Kafka REST Proxy). DNS zone `privatelink.azurehdinsight.net` (Gov `.us`, China `.cn`); sub-resources `gateway`, `headnode`. Optional, disabled by default; only available when `resourceProviderConnection` = outbound; requires `privateLinkServiceNetworkPolicies` disabled on subnet, NAT gateway or firewall for outbound (standard LB has no default outbound NAT), recommended service endpoints `Microsoft.Sql`, `Microsoft.Storage`, `Microsoft.KeyVault`."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – clusters can be deployed into a customer VNet/subnet (optional; dedicated subnet \"No\" – recommended not mandatory). Allow HDInsight health/management traffic through NSGs/UDRs/NVAs using regional HDInsight service tags (`HDInsight` tag, region-scoped) or management IPs; must not block required ports; classic VNets must be connected to ARM VNet."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Used outbound – subnet service endpoints for Storage/SQL/Key Vault are recommended/supported; **service endpoint policies** needed so the cluster can reach HDInsight-owned regional storage accounts for logs/data."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `HDInsight` (inbound, regional, usable with Azure Firewall). On-prem access through VPN/ExpressRoute into the VNet; custom DNS forwarders required for name resolution; Azure Firewall/NVA outbound control per control-network-traffic doc; outbound HTTP/80 to certificate-download domains needed (TLS cert issuer rotation can break restricted-egress clusters). Enterprise Security Package (domain-joined) uses Microsoft Entra Domain Services."
+    }
+  },
+  "caveats": "Don't mix restricted clusters (private DNS zone `azurehdinsight.net`) with public-connectivity clusters in same VNet; Private Link can't be enabled without restricting public connectivity.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-restrict-public-connectivity"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-plan-virtual-network-deployment"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/hdinsight/control-network-traffic"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/hdinsight/service-endpoint-policies"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - TLS 1.2 gateway and optional IPsec between nodes are documented; no PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-cluster-gateway-https-https-cluster-azurehdinsight-net",
+      "title": "Public cluster gateway - HTTPS (`https://<cluster>.azurehdinsight.net`: Ambari, REST, Kafka REST proxy)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"By default, Azure HDInsight clusters accept TLS 1.2 connections on public HTTPS endpoints\"; `minSupportedTlsVersion` property supports only \"1.2\" (meaning TLS 1.2+). TLS 1.3 not explicitly documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Baseline states HDInsight supports encryption in transit with TLS 1.2 or greater; Azure resources negotiate TLS 1.2 by default.",
+      "sources": [
+        {
+          "title": "Transport Layer Security in Azure HDInsight",
+          "url": "https://learn.microsoft.com/azure/hdinsight/transport-layer-security",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for HDInsight > DP-3: Encrypt sensitive data in transit",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/hdinsight-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "ssh-endpoint-cluster-ssh-optionally-via-private-endpoint",
+      "title": "SSH endpoint (cluster SSH, optionally via private endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SSH is used for cluster sign-in; SSH key-exchange/host-key algorithms are not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked only mention SSH for sign-in and audit logs.",
+      "sources": [
+        {
+          "title": "IPsec Encryption in transit for Azure HDInsight",
+          "url": "https://learn.microsoft.com/azure/hdinsight/domain-joined/encryption-in-transit",
+          "role": "checked"
+        },
+        {
+          "title": "HDInsight security overview",
+          "url": "https://learn.microsoft.com/azure/hdinsight/domain-joined/hdinsight-security-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Private Link for HDInsight",
+          "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-private-link",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoints-gateway-headnode-privatelink-azurehdinsight",
+      "title": "Private endpoints (`gateway`, `headnode`; `privatelink.azurehdinsight.net`) and VNet-injected cluster traffic",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same gateway TLS settings reached over Private Link; no separate crypto documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link requires outbound `resourceProviderConnection`.",
+      "sources": [
+        {
+          "title": "Enable Private Link on an HDInsight cluster",
+          "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Restrict public connectivity",
+          "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-restrict-public-connectivity",
+          "role": "checked"
+        },
+        {
+          "title": "Plan a virtual network for HDInsight",
+          "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-plan-virtual-network-deployment",
+          "role": "checked"
+        },
+        {
+          "title": "Transport Layer Security in Azure HDInsight",
+          "url": "https://learn.microsoft.com/azure/hdinsight/transport-layer-security",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "intra-cluster-node-to-node-traffic-ipsec-optional",
+      "title": "Intra-cluster node-to-node traffic (IPsec, optional)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"IPsec can be optionally enabled between all head nodes, worker nodes, edge nodes, zookeeper nodes as well as gateway and ID broker nodes.\" IPsec algorithms/IKE parameters and PQ/PPK not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Opt-in at cluster creation.",
+      "sources": [
+        {
+          "title": "IPsec Encryption in transit for Azure HDInsight > Background",
+          "url": "https://learn.microsoft.com/azure/hdinsight/domain-joined/encryption-in-transit#background",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

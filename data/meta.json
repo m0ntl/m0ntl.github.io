@@ -1,0 +1,424 @@
+{
+  "$schema": "./schema/meta.schema.json",
+  "schemaVersion": "1.2.0",
+  "dataset": {
+    "name": "Azure services PQC readiness",
+    "datasetVersion": "1.2.0",
+    "scoringVersion": "1.0.0",
+    "criticalityVersion": "1.0.0",
+    "generatedFrom": "services.md",
+    "catalogRetrievedOn": "2026-12-07",
+    "serviceCount": 203
+  },
+  "source": {
+    "file": "services.md",
+    "catalogUrl": "https://azure.microsoft.com/en-us/products/",
+    "documentationUrl": "https://learn.microsoft.com/en-us/azure/",
+    "intro": "A list of Azure services grouped by category, collected from the official Azure products catalog: <https://azure.microsoft.com/en-us/products/> (retrieved 2026-12-07).",
+    "notes": [
+      "Some services appear in more than one category, as they do in the official catalog.",
+      "The catalog advertises 200+ products. Names are quoted as listed by Microsoft and may change over time.",
+      "Network connectivity details for every service (public endpoints, private endpoints, VNet integration, service endpoints, other exposure, caveats) are in [Connectivity details](#connectivity-details) at the end of this file.",
+      "Connectivity details were researched only from official Microsoft documentation; where the docs are silent the entry says \"Not documented\". Verify against the linked sources before relying on them, as networking features change often.",
+      "Quantum readiness (post-quantum cryptography) per network endpoint is in each service's connectivity entry, with a summary table in [Quantum readiness summary](#quantum-readiness-summary). Only Microsoft-managed documentation was used (learn.microsoft.com and its MicrosoftDocs source repos, azure.microsoft.com, plus code.visualstudio.com for Visual Studio Code); blogs, Tech Community and Azure Updates were excluded. Every finding links to its source page.",
+      "Full per-service documentation: <https://learn.microsoft.com/en-us/azure/>"
+    ],
+    "readinessSummaryIntro": "Summary of the \"Quantum readiness\" entries in [Connectivity details](#connectivity-details). \"Not documented\" means the official Microsoft documentation examined does not mention post-quantum cryptography for that service; it does not mean the service lacks support.",
+    "connectivityIntro": "Per service: public endpoint, private endpoint (Private Link), VNet integration/injection, service endpoints, other exposure and caveats. Services are in alphabetical order.",
+    "sharedSourcesIntro": "Shared sources cited by label in the entries: [PL] / [X1] Azure Private Link availability; [DNS] / [X5] Azure Private Endpoint private DNS zone values; [SE] / [X3] Azure virtual network service endpoints; [TAGS] / [X4] Azure service tags overview; [VNI] / [X2] Virtual network integration for Azure services; [CSVN] Configure virtual networks for Foundry Tools."
+  },
+  "sharedReferences": {
+    "PL": {
+      "title": "Azure Private Link availability",
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    "X1": {
+      "title": "Azure Private Link availability",
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    "DNS": {
+      "title": "Azure Private Endpoint private DNS zone values",
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    "X5": {
+      "title": "Azure Private Endpoint private DNS zone values",
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    "SE": {
+      "title": "Azure virtual network service endpoints",
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    "X3": {
+      "title": "Azure virtual network service endpoints",
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    "TAGS": {
+      "title": "Azure service tags overview",
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    },
+    "X4": {
+      "title": "Azure service tags overview",
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    },
+    "VNI": {
+      "title": "Virtual network integration for Azure services",
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-for-azure-services"
+    },
+    "X2": {
+      "title": "Virtual network integration for Azure services",
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-for-azure-services"
+    },
+    "CSVN": {
+      "title": "Configure virtual networks for Foundry Tools",
+      "url": "https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks"
+    }
+  },
+  "vocabularies": {
+    "pqcStatuses": [
+      {
+        "id": "pq-hybrid-documented",
+        "label": "PQ hybrid documented",
+        "description": "Official documentation describes post-quantum (hybrid or other PQ) support for this path. Source label \"PQ hybrid documented\"; the source also uses it for PQ signature support (e.g. ML-DSA), so read algorithms.items[].function for what is actually PQ. Not a claim that PQ is enabled by default; see algorithms.items[].enablement.",
+        "sourceLabels": [
+          "PQ hybrid documented",
+          "PQ hybrid documented (see entry for scope)"
+        ]
+      },
+      {
+        "id": "classical-only-documented",
+        "label": "Classical only (documented)",
+        "description": "Official documentation lists only classical algorithms for this path. Does not mean the docs state that PQ is unsupported. At service level: classical-only documented on some endpoints, no PQ documented on any.",
+        "sourceLabels": [
+          "Classical only (documented)",
+          "Classical only documented on some endpoints; no PQ"
+        ]
+      },
+      {
+        "id": "not-documented",
+        "label": "Not documented",
+        "description": "The official Microsoft documentation examined does not mention PQC for this path. NOT the same as unsupported or classical-only.",
+        "sourceLabels": [
+          "Not documented"
+        ]
+      },
+      {
+        "id": "not-applicable",
+        "label": "Not applicable",
+        "description": "PQC assessment does not apply (e.g. retired service, control-plane-only service, no TLS termination).",
+        "sourceLabels": [
+          "N/A"
+        ]
+      },
+      {
+        "id": "mixed",
+        "label": "Mixed",
+        "description": "Endpoint covers several scopes with different statuses in the source; see readiness.parts.",
+        "sourceLabels": [
+          "N/A (platform channels); Not documented (hybrid VPN/ExpressRoute)"
+        ]
+      }
+    ],
+    "connectivityKinds": [
+      {
+        "id": "publicEndpoint",
+        "label": "Public endpoint",
+        "sourceLabel": "Public endpoint",
+        "order": 1
+      },
+      {
+        "id": "privateEndpoint",
+        "label": "Private endpoint (Private Link)",
+        "sourceLabel": "Private endpoint (Private Link)",
+        "order": 2
+      },
+      {
+        "id": "vnetIntegration",
+        "label": "VNet integration / injection",
+        "sourceLabel": "VNet integration / injection",
+        "order": 3
+      },
+      {
+        "id": "serviceEndpoints",
+        "label": "Service endpoints",
+        "sourceLabel": "Service endpoints",
+        "order": 4
+      },
+      {
+        "id": "otherExposure",
+        "label": "Other exposure",
+        "sourceLabel": "Other exposure",
+        "order": 5
+      }
+    ],
+    "facetAvailability": [
+      {
+        "id": "supported",
+        "label": "Supported",
+        "description": "Facet text opens with an affirmative statement (Yes / Supported / GA) and the first sentence has no restriction keyword."
+      },
+      {
+        "id": "conditional",
+        "label": "Supported with conditions",
+        "description": "Facet text opens affirmatively but the first sentence contains a restriction keyword (only / but / unless / except / not supported / not for / preview). Read the text."
+      },
+      {
+        "id": "not-supported",
+        "label": "Not supported",
+        "description": "Facet text opens with an unconditional negative (Not supported / Not offered / No / None)."
+      },
+      {
+        "id": "not-applicable",
+        "label": "Not applicable",
+        "description": "Facet text opens with Not applicable / N/A."
+      },
+      {
+        "id": "not-documented",
+        "label": "Not documented",
+        "description": "Facet text says Not documented. NOT the same as not supported."
+      },
+      {
+        "id": "unclassified",
+        "label": "See text",
+        "description": "Text is qualified, mixed or descriptive and was deliberately not reduced to one value."
+      }
+    ],
+    "sourceRoles": [
+      {
+        "id": "cited",
+        "label": "Cited",
+        "description": "Page the source cites for the finding."
+      },
+      {
+        "id": "checked",
+        "label": "Checked",
+        "description": "Page the source reports as reviewed; per the source it contained no relevant PQC statement."
+      }
+    ],
+    "algorithmFunctions": [
+      {
+        "id": "key-exchange",
+        "label": "Key exchange"
+      },
+      {
+        "id": "signature",
+        "label": "Digital signature"
+      },
+      {
+        "id": "certificates",
+        "label": "Certificates / PKI"
+      },
+      {
+        "id": "cryptographic-api",
+        "label": "Cryptographic API"
+      },
+      {
+        "id": "symmetric-encryption",
+        "label": "Symmetric encryption"
+      }
+    ],
+    "algorithmForms": [
+      {
+        "id": "hybrid",
+        "label": "Hybrid (classical + PQ)"
+      },
+      {
+        "id": "pure",
+        "label": "Pure PQ"
+      },
+      {
+        "id": "composite",
+        "label": "Composite"
+      }
+    ],
+    "algorithmAvailability": [
+      {
+        "id": "available",
+        "label": "Available now"
+      },
+      {
+        "id": "planned",
+        "label": "Planned"
+      },
+      {
+        "id": "preview",
+        "label": "Preview"
+      },
+      {
+        "id": "unspecified",
+        "label": "Not specified by source"
+      }
+    ],
+    "algorithmEnablement": [
+      {
+        "id": "default-on",
+        "label": "On by default"
+      },
+      {
+        "id": "opt-in",
+        "label": "Opt-in"
+      },
+      {
+        "id": "unspecified",
+        "label": "Not specified by source"
+      }
+    ],
+    "providerKinds": [
+      {
+        "id": "service",
+        "label": "Provided by the service itself"
+      },
+      {
+        "id": "other-service",
+        "label": "Provided by another Azure service"
+      },
+      {
+        "id": "operating-system",
+        "label": "Provided by the operating system"
+      }
+    ],
+    "scoreStates": [
+      {
+        "id": "scored",
+        "label": "Scored",
+        "description": "A numeric 0-5 score is assigned; see scoreValues."
+      },
+      {
+        "id": "unknown",
+        "label": "Unknown",
+        "description": "Evidence is missing or too incomplete to score. Never a guess and never a statement that the service is unsupported."
+      },
+      {
+        "id": "not-applicable",
+        "label": "Not applicable",
+        "description": "A quantum-readiness score is irrelevant (for example retired services, services with no cryptographic channel of their own such as DDoS Protection, or pass-through services)."
+      }
+    ],
+    "scoreBases": [
+      {
+        "id": "derived",
+        "label": "Derived",
+        "description": "Computed by tools/compute_scores.py from the readiness data."
+      },
+      {
+        "id": "curated",
+        "label": "Curated",
+        "description": "Set in tools/score_overrides.json with a written rationale because the rules cannot express the evidence."
+      }
+    ],
+    "scoreValues": [
+      {
+        "id": "5",
+        "label": "Ready by default",
+        "description": "Quantum-safe (hybrid or PQ) cryptography is generally available and on by default; no customer action required."
+      },
+      {
+        "id": "4",
+        "label": "Minimal config",
+        "description": "Generally available and quantum-safe after minimal configuration: a single Azure setting, policy or SKU choice, with no application, client or migration work."
+      },
+      {
+        "id": "3",
+        "label": "Significant config",
+        "description": "Generally available but needs significant effort, for example operating-system upgrades and settings, customer-owned components, or client or application changes."
+      },
+      {
+        "id": "2",
+        "label": "Partial",
+        "description": "Only a preview option exists, or the service mixes quantum-safe paths (score 3 or higher) with classical-only paths (score 1 or lower)."
+      },
+      {
+        "id": "1",
+        "label": "Not ready",
+        "description": "Official documentation shows only classical cryptography and no quantum-safe option is documented. A remediation could still become available."
+      },
+      {
+        "id": "0",
+        "label": "Not possible",
+        "description": "Official documentation shows the path cannot be quantum safe (for example, in-transit encryption is not supported at all). Reserved; used only with a cited rationale."
+      }
+    ],
+    "criticalityStates": [
+      {
+        "id": "scored",
+        "label": "Scored",
+        "description": "A numeric 0-5 criticality is assigned; see criticalityValues."
+      },
+      {
+        "id": "not-applicable",
+        "label": "Not applicable",
+        "description": "The service does not need to be quantum ready (no cryptographic channel of its own, retired or pass-through service). Derived when the quantum-readiness score is not applicable; otherwise curated with a rationale."
+      }
+    ],
+    "criticalityExposure": [
+      {
+        "id": "internet-facing",
+        "label": "Internet-facing",
+        "description": "3 points. Designed to be reached from the public internet by end users, devices, partners or other untrusted clients, or tunnels across the internet (recordable today)."
+      },
+      {
+        "id": "customer-network",
+        "label": "Customer network",
+        "description": "2 points. Used by the customer's own workloads, administrators or on-premises systems, over public or private endpoints."
+      },
+      {
+        "id": "internal",
+        "label": "Internal",
+        "description": "1 point. Private by design: platform-internal, in-VNet or hardware-bound, with no public access intended."
+      }
+    ],
+    "criticalityImpact": [
+      {
+        "id": "critical",
+        "label": "Critical impact",
+        "description": "3 points. Protects credentials, keys, identity or the traffic of many workloads; a break cascades."
+      },
+      {
+        "id": "high",
+        "label": "High impact",
+        "description": "2 points. Customer data of a workload at rest or in transit, often long-lived (harvest-now-decrypt-later)."
+      },
+      {
+        "id": "moderate",
+        "label": "Moderate impact",
+        "description": "1 point. Operational data, telemetry, configuration, code or metadata."
+      },
+      {
+        "id": "low",
+        "label": "Low impact",
+        "description": "0 points. Public, ephemeral or non-sensitive data."
+      }
+    ],
+    "criticalityValues": [
+      {
+        "id": "5",
+        "label": "Critical",
+        "description": "Internet-facing with critical impact. Being quantum ready matters most."
+      },
+      {
+        "id": "4",
+        "label": "High",
+        "description": "Internet-facing with high impact, or customer-network with critical impact."
+      },
+      {
+        "id": "3",
+        "label": "Elevated",
+        "description": "For example internet-facing with moderate impact, customer-network with high impact, or internal with critical impact."
+      },
+      {
+        "id": "2",
+        "label": "Moderate",
+        "description": "For example customer-network with moderate impact, internal with high impact, or internet-facing with low impact."
+      },
+      {
+        "id": "1",
+        "label": "Low",
+        "description": "For example customer-network with low impact, or internal with moderate impact."
+      },
+      {
+        "id": "0",
+        "label": "Minimal",
+        "description": "Internal with low impact. Reserved; no current service has this value."
+      }
+    ]
+  }
+}

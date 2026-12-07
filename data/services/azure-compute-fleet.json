@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-compute-fleet",
+  "name": "Azure Compute Fleet",
+  "categories": [
+    "compute"
+  ],
+  "description": "Easily provision and manage Azure compute capacity at scale.",
+  "url": "https://azure.microsoft.com/en-us/products/compute-fleet",
+  "lifecycle": "preview",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a network-exposed service itself – Compute Fleet is a control-plane resource (ARM) that provisions Spot and Standard VMs (up to 10,000) for you. Network exposure is that of the VMs it creates; documentation does not describe a Compute Fleet-specific public endpoint or firewall."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (Compute Fleet isn't in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "The fleet's VM profile (vmProfile/networkProfile, e.g. in the REST/CLI quickstarts) places VMs in a customer-specified VNet/subnet (with optional load balancer and NICs); dedicated subnet requirements: Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "VMs reach services via normal VNet mechanisms (NSGs, service endpoints, private endpoints, ExpressRoute/VPN) – not Compute Fleet-specific. Multi-Region Compute Fleet is Preview."
+    }
+  },
+  "caveats": "Compute Fleet doesn't change underlying Azure quotas; mode (managed/launch) chosen at creation can't change.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/quickstart-create-rest-api"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/quickstart-create-azure-cli"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/multi-region-compute-fleet"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "N/A - Compute Fleet is an ARM control-plane resource with no documented endpoint of its own; docs contain no TLS/PQC statements.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "management-plane-azure-resource-manager-control-plane-and-vms",
+      "title": "Management plane - Azure Resource Manager (control plane) and VMs provisioned by the fleet",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "No Compute Fleet-specific endpoint or transport-crypto documented; exposure of the created VMs depends on customer network configuration.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Not a network-exposed service itself; multi-region Compute Fleet is Preview.",
+      "sources": [
+        {
+          "title": "Azure Compute Fleet overview",
+          "url": "https://learn.microsoft.com/azure/azure-compute-fleet/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Multi-region Compute Fleet",
+          "url": "https://learn.microsoft.com/azure/azure-compute-fleet/multi-region-compute-fleet",
+          "role": "checked"
+        },
+        {
+          "title": "Quickstart: create a Compute Fleet (REST)",
+          "url": "https://learn.microsoft.com/azure/azure-compute-fleet/quickstart-create-rest-api",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

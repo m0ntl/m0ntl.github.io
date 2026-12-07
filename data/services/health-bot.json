@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "health-bot",
+  "name": "Health Bot",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "A managed service purpose-built for development of virtual healthcare assistants.",
+  "url": "https://azure.microsoft.com/en-us/products/bot-services/health-bot/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (overview describes a management portal + management API and integration into websites/chat channels, but no network/endpoint/IP/firewall detail)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in [PL])."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented. No Health Bot service tag in [TAGS] (the `AzureHealthcareAPIs` tag is for Azure Health Data Services, a different service). Docs state the service is HIPAA-ready and data is encrypted in transit and at rest."
+    }
+  },
+  "caveats": "The service is presented as \"healthcare agent service\" in the current overview; no networking documentation found in its TOC (no network/private/firewall pages).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/health-bot/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/health-bot/toc.json",
+      "note": "TOC reviewed"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; docs only state incoming/outgoing connections are HTTPS-only.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-management-portal-management-api-bot-channel",
+      "title": "Public endpoints – management portal / management API / bot channel integration (HTTPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"only allows incoming and outgoing data connections over HTTPS ensuring the data in transit is also always encrypted\". TLS version, TLS 1.3, ciphers not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No private endpoint, VNet or service-endpoint documentation exists in the service docs; the service is described as \"Microsoft healthcare agent service\".",
+      "sources": [
+        {
+          "title": "Healthcare agent service overview > Encryption",
+          "url": "https://learn.microsoft.com/azure/health-bot/overview#encryption",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

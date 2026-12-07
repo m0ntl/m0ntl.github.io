@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-virtual-network-manager",
+  "name": "Azure Virtual Network Manager",
+  "categories": [
+    "networking"
+  ],
+  "description": "Centrally manage virtual networks in Azure from a single pane of glass.",
+  "url": "https://azure.microsoft.com/en-us/products/virtual-network-manager",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Management/control-plane service via Azure Resource Manager only (no customer data-plane endpoint). Scope is defined over subscriptions/management groups (cross-tenant supported via concept-cross-tenant)."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable / not listed in Private Link availability. Note: security admin rules don't apply to private endpoints in VNets within a network manager scope."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not deployed into a subnet. It configures VNets: connectivity configurations (mesh, hub-and-spoke incl. use of hub's remote ExpressRoute/VPN gateway; a Virtual WAN hub can be the hub of a hub-and-spoke config but cannot be in a network group), security admin rules (evaluated before NSG rules), routing configurations (UDRs), IPAM pools, and virtual network verifier (reachability analysis)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Security admin rules are not applied by default to VNets containing Azure SQL Managed Instance or Azure Databricks, and not at subnet level for Application Gateway (unless network-isolated gateways only), Bastion, Firewall, Route Server, VPN Gateway, Virtual WAN, ExpressRoute Gateway."
+    }
+  },
+  "caveats": "Doesn't automatically replace UDRs for firewall/NVA steering; security admin rules don't apply to private endpoints.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network-manager/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network-manager/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network-manager/concept-security-admins"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "Not applicable - control-plane configuration service (ARM) with no data-plane endpoint; no PQC documented.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-resource-manager-management-plane-network-manager-scope",
+      "title": "Azure Resource Manager management plane (network manager scope, connectivity/security admin/routing configurations)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "None documented; it configures VNets and doesn't carry traffic. Security admin rules don't apply to private endpoints.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: overview, FAQ, security admin rules; MicrosoftDocs/azure-docs virtual-network-manager folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "What is Azure Virtual Network Manager?",
+          "url": "https://learn.microsoft.com/azure/virtual-network-manager/overview",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Virtual Network Manager FAQ",
+          "url": "https://learn.microsoft.com/azure/virtual-network-manager/faq",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

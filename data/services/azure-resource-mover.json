@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-resource-mover",
+  "name": "Azure Resource Mover",
+  "categories": [
+    "management-and-governance"
+  ],
+  "description": "Simplify how you move multiple resources between Azure regions.",
+  "url": "https://azure.microsoft.com/en-us/products/resource-mover/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Control-plane service (move collections in ARM; Azure portal). For moving Azure VMs, Resource Mover uses Site Recovery-based replication: if a URL-based firewall proxy is used, allow `*.blob.core.windows.net` (cache storage in source region), `login.microsoftonline.com`, `*.hypervrecoverymanager.windowsazure.com`, `*.servicebus.windows.net`. Resource Mover-specific public endpoint/toggle: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for Resource Mover (no private link content in its docs). Private endpoints are among resource types relocated via ARM relocation guidance (see ARM relocation docs), not a Resource Mover feature."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not applicable/Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "NSG outbound HTTPS (443) service tag rules for VM moves: `Storage` (source region), `AzureSiteRecovery` (with dependencies `AzureActiveDirectory`, `EventHub`, `AzureKeyVault`, `GuestAndHybridManagement`). SQL moves: server-level firewall rules aren't moved (database-level are copied) – reconfigure in target region."
+    }
+  },
+  "caveats": "Network configuration for moved resources must be recreated/verified in the target region; no other network guidance.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/resource-mover/support-matrix-move-region-azure-vm"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/resource-mover/support-matrix-move-region-sql"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/resource-mover/tutorial-move-region-virtual-machines"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Docs say collected metadata is encrypted in transit (sent over the internet using HTTPS) and at rest but give no TLS version/PQ detail.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "control-plane-via-arm-portal-move-collections",
+      "title": "Control plane via ARM / portal (move collections)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Is the collected metadata encrypted? Yes, both in transit and at rest.\" During transit, metadata is sent to the Resource Mover service over the internet using HTTPS. No TLS version/cipher/PQ detail. ARM minimum TLS 1.2 per ARM docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Azure Resource Mover common questions > Is the collected metadata encrypted?",
+          "url": "https://learn.microsoft.com/azure/resource-mover/common-questions#is-the-collected-metadata-encrypted",
+          "role": "cited"
+        },
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "cited"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/resource-mover (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/resource-mover",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "vm-move-replication-path-site-recovery-based",
+      "title": "VM-move replication path (Site Recovery based: `*.hypervrecoverymanager.windowsazure.com`, cache storage, `login.microsoftonline.com`, `*.servicebus.windows.net`, HTTPS 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Resource Mover pages list URLs/service tags only; Site Recovery states TLS 1.2 (see Azure Site Recovery entry). No PQ detail.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Support matrix for moving Azure VMs between regions",
+          "url": "https://learn.microsoft.com/azure/resource-mover/support-matrix-move-region-azure-vm",
+          "role": "checked"
+        },
+        {
+          "title": "Transport Layer Security in Azure Site Recovery",
+          "url": "https://learn.microsoft.com/azure/site-recovery/transport-layer-security",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

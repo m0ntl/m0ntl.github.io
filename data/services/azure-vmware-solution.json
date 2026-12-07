@@ -1,0 +1,175 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-vmware-solution",
+  "name": "Azure VMware Solution",
+  "categories": [
+    "compute"
+  ],
+  "description": "Run your VMware workloads natively on Azure.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-vmware/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "No public endpoint by default. vCenter Server and NSX Manager get private IPs and are reached via ExpressRoute from your Azure VNet / on-premises. Optional internet connectivity patterns: (1) internet service hosted in Azure (Azure Firewall/NVA in Virtual WAN hub, default route from on-premises over Global Reach); (2) Azure VMware Solution Managed SNAT (outbound only, two rotating public IPs, up to 128k outbound connections, no inbound DNAT, no control over SNAT rules); (3) Azure Public IPv4 address to NSX Edge (SNAT/DNAT, soft limit 64 public IPs, can be raised)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Private cloud connects to your Azure VNet through an automatically provisioned ExpressRoute connection (authorization key + peering ID; BGP routing). Requires a minimum /22 CIDR block that must not overlap with Azure VNets or on-premises; management, vMotion and replication networks are carved from it. ExpressRoute virtual network gateway limits determine the number of linked private clouds. Not a VNet \"injection\" (runs on Azure bare-metal ESXi hosts)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "ExpressRoute Global Reach to on-premises; VPN/ExpressRoute + HCX (ports incl. 443, UDP 4500 for IPsec IKE, listed in the network checklist); on-premises AD/LDAP ports (636, 3269) optional; vCenter listens on 443 (80 redirects to 443). Azure NetApp Files datastore performance depends on proximity of the ExpressRoute gateway VNet. 4-byte public ASN used for BGP."
+    }
+  },
+  "caveats": "If a default route is advertised to AVS, the DNS forwarder must reach DNS servers that resolve public names. Max 96 hosts supported per management network block (125 technically).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-vmware/tutorial-network-checklist"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-vmware/architecture-design-public-internet-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-vmware/architecture-private-clouds"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Docs mention IPsec IKEv1/IKEv2 (VPN, HCX) and ExpressRoute but no PQC; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "vcenter-server-nsx-manager-hcx-management-endpoints-private-ips",
+      "title": "vCenter Server / NSX Manager / HCX management endpoints (private IPs, 443; reached via ExpressRoute from VNet/on-premises)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS on 443 (vCenter 80 redirects to 443); TLS versions / 1.3 / ciphers: not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "These are VMware (Broadcom) products; Azure VMware Solution docs do not describe their TLS configuration. Scan of azure-vmware docs for MLKEM/ML-KEM/ML-DSA/post-quantum/quantum-safe/Kyber/PQC: no matches.",
+      "sources": [
+        {
+          "title": "Azure VMware Solution network planning checklist > Required network ports",
+          "url": "https://learn.microsoft.com/azure/azure-vmware/tutorial-network-checklist#required-network-ports",
+          "role": "checked"
+        },
+        {
+          "title": "Azure VMware Solution private cloud and cluster concepts",
+          "url": "https://learn.microsoft.com/azure/azure-vmware/architecture-private-clouds",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "vpn-site-to-site-into-azure-vmware-solution-via-virtual-wan-hub",
+      "title": "VPN site-to-site into Azure VMware Solution via Virtual WAN hub (IPsec IKEv1/IKEv2) and HCX IPsec tunnels (UDP 4500)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "IPsec with IKEv1 and IKEv2; HCX Interconnect/Network Extension use IPsec/IKEv2 over UDP 4500 (algorithms, DH groups, PPK/RFC 8784: not documented)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Custom IPsec policies are referenced via Virtual WAN docs; no PQ options named.",
+      "sources": [
+        {
+          "title": "Configure a site-to-site VPN in vWAN for Azure VMware Solution",
+          "url": "https://learn.microsoft.com/azure/azure-vmware/configure-site-to-site-vpn-gateway",
+          "role": "cited"
+        },
+        {
+          "title": "Network planning checklist > Required network ports",
+          "url": "https://learn.microsoft.com/azure/azure-vmware/tutorial-network-checklist#required-network-ports",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "expressroute-connection-to-azure-vnet-global-reach-to-on",
+      "title": "ExpressRoute connection to Azure VNet / Global Reach to on-premises",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "ExpressRoute private peering (BGP); optional MACsec on ExpressRoute Direct (GCM-AES-128/256, GCM-AES-XPN-128/256) and IPsec are described in the ExpressRoute docs, not in AVS docs",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "AVS docs do not state whether MACsec/IPsec applies to the AVS circuit.",
+      "sources": [
+        {
+          "title": "About encryption for Azure ExpressRoute > Point-to-point encryption by MACsec FAQ",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#point-to-point-encryption-by-macsec-faq",
+          "role": "cited"
+        },
+        {
+          "title": "Private clouds architecture",
+          "url": "https://learn.microsoft.com/azure/azure-vmware/architecture-private-clouds",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "internet-egress-ingress-managed-snat-public-ip-to-nsx-edge",
+      "title": "Internet egress/ingress (Managed SNAT, public IP to NSX Edge)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Address translation/connectivity feature; no cryptographic channel documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS is whatever workloads terminate.",
+      "sources": [
+        {
+          "title": "Internet connectivity design considerations",
+          "url": "https://learn.microsoft.com/azure/azure-vmware/architecture-design-public-internet-access",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

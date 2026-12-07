@@ -1,0 +1,175 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "logic-apps",
+  "name": "Logic Apps",
+  "categories": [
+    "integration",
+    "internet-of-things"
+  ],
+  "description": "Automate the access and use of data across clouds.",
+  "url": "https://azure.microsoft.com/en-us/products/logic-apps/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Consumption (multitenant) and Standard workflows expose request-trigger endpoints publicly; all logic apps in a region share Logic Apps inbound/outbound IPs. Consumption: \"Allowed inbound IP addresses\" (Specific IP ranges / Only other Logic Apps) for triggers and run-history content; Standard: `ipSecurityRestrictions` (Microsoft.Web/sites/config) / Networking → Access restrictions."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes for **Standard** logic apps (GA, all public regions [X1]): private endpoint for inbound (Request/HTTP+Webhook built-in triggers); caller must be in the VNet. Resource is Microsoft.Web/sites–based (DNS table row for Web Apps/Functions: group `sites`, `privatelink.azurewebsites.net` [X5]; Logic Apps-specific zone name Not documented in the article). Considerations: managed API webhook (push) triggers (e.g. Dataverse, Event Grid) won't work; Office 365 Outlook trigger fires only hourly; run history inputs/outputs not visible from outside the VNet; deployment from VS Code/CLI only from inside the VNet; Private Link doesn't change outbound. Consumption: Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Standard: outbound regional VNet integration (subnet min /27 in portal, /26 recommended; subnet size can't change after assignment; \"Outbound internet traffic\" routes all outbound via VNet; `WEBSITE_DNS_SERVER`/`WEBSITE_DNS_ALT_SERVER` for custom DNS). Backend storage ports to allow if PE'd: 443, 445 (SMB), 20000-30000 (worker). Standard on App Service Environment v3 (Windows plans) for full isolation/internal ASE; Standard Hybrid on own infrastructure (Container Apps extension). [X2] still lists Logic Apps (ISE model) as deployable into VNet with dedicated subnet; the linked ISE overview now redirects to the Standard vs Consumption comparison page (ISE retirement date not stated in the pages read)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `LogicAppsManagement` (Inbound), `LogicApps` (outbound, Both/not regional), `AzureConnectors` (managed-connector inbound webhook callbacks + outbound calls; regional) [X4]. VNet/firewall must allow managed-connector outbound IPs or Azure-hosted managed connectors fail. On-premises data gateway (outbound-only from gateway; needed for Consumption on-prem access; Standard built-in service-provider connectors can reach on-prem/VNet directly)."
+    }
+  },
+  "caveats": "Private endpoint/VNet integration is Standard-only. Power Automate shares the HTTP IPs.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/logic-apps/logic-apps-limits-and-config#firewall-configuration-ip-addresses-and-service-tags"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/logic-apps/set-up-security-permissions"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/logic-apps/single-tenant-overview-compare"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/logic-apps/connect-on-premises-data-sources"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/logic-apps/install-on-premises-data-gateway-workflows"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X2"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – TLS 1.2 minimum inbound (classical ECDHE cipher list) and TLS up to 1.3 outbound are documented; no PQC statement.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Holds connector credentials for many systems."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "inbound-request-http-webhook-trigger-endpoints-consumption",
+      "title": "Inbound – Request / HTTP Webhook trigger endpoints (Consumption multitenant; Standard public, ASE, and Private Link)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Transport Layer Security (TLS) 1.2 at minimum\" enforced for inbound calls and webhook callbacks; recommended suites are ECDHE-ECDSA/ECDHE-RSA with AES-GCM/CBC (older suites listed as legacy \"don't use\"); inbound TLS 1.3 not stated; no supported-groups setting",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Logic Apps Standard runs on the Azure Functions/App Service runtime, and the App Service and Functions docs document `X25519MLKEM768` for their front ends, but the Logic Apps docs do not state that this applies to Logic Apps endpoints, so it is not counted here.",
+      "sources": [
+        {
+          "title": "Secure access and data for workflows > Access for inbound calls to request-based triggers",
+          "url": "https://learn.microsoft.com/azure/logic-apps/set-up-security-permissions#access-for-inbound-calls-to-request-based-triggers",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Logic Apps > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/logic-apps-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-http-trigger-action-and-other-calls-to-target-endpoints",
+      "title": "Outbound – HTTP trigger/action and other calls to target endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.0, 1.1, 1.2 or 1.3 depending on the target endpoint; Logic Apps \"negotiates … using the highest possible version that's supported\" (uses 1.3 first if the target supports it)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 outbound documented; no key-exchange group detail.",
+      "sources": [
+        {
+          "title": "Secure access and data > Access for outbound calls to other services and systems",
+          "url": "https://learn.microsoft.com/azure/logic-apps/set-up-security-permissions#access-for-outbound-calls-to-other-services-and-systems",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "managed-connectors-vnet-integration-standard-on-premises-data",
+      "title": "Managed connectors, VNet integration (Standard), on-premises data gateway (outbound-only), Hybrid deployment",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (data in transit \"encrypted … by using TLS\"; versions not stated)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Run data is \"encrypted during transit by using TLS\" per the security article.",
+      "sources": [
+        {
+          "title": "Secure access and data for workflows > Access to workflow run history",
+          "url": "https://learn.microsoft.com/azure/logic-apps/set-up-security-permissions#access-to-workflow-run-history",
+          "role": "checked"
+        },
+        {
+          "title": "Connect to on-premises data sources",
+          "url": "https://learn.microsoft.com/azure/logic-apps/connect-on-premises-data-sources",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/logic-apps",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/logic-apps",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

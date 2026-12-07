@@ -1,0 +1,170 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-web-pubsub",
+  "name": "Azure Web PubSub",
+  "categories": [
+    "integration",
+    "web"
+  ],
+  "description": "Easily build real-time messaging web applications using WebSockets and the publish-subscribe pattern.",
+  "url": "https://azure.microsoft.com/en-us/products/web-pubsub/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes `<name>.webpubsub.azure.com` (HTTPS/WebSocket, REST API). Unified public network access switch (Disabled = all other rules ignored for public; Enabled = further regulated); default action Allow/Deny; per-request-type rules (`ClientConnection`, `ServerConnection`, `RESTAPI`, `Trace`) for public network and for each private endpoint; IP rules (CIDR, IPv4+IPv6, ordered, public traffic only – can't block PE traffic)."
+    },
+    "privateEndpoint": {
+      "availability": "conditional",
+      "text": "Yes (not listed in the Web table of [X1], but documented and in DNS list): resource type `Microsoft.SignalRService/WebPubSub`, group `webpubsub`, zone `privatelink.webpubsub.azure.com`. **Free tier can't integrate with a private endpoint** (Standard/Premium). All protocols incl. REST supported."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Outbound **shared private endpoints** (Standard/Premium) for event handler/upstream to Azure Functions/App Service (`Microsoft.Web/sites`), Azure Key Vault, and Private Link Service-backed resources; created inside the Web PubSub execution environment (not visible to you); target must use a supporting App Service/Functions tier."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureWebPubSub` (Both, regional) [X4]. Web PubSub MQTT client support exists (mqtt docs not network-reviewed)."
+    }
+  },
+  "caveats": "Use same connection strings/auth through PE. Disable public access to make it PE-only.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-network-access-control"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-shared-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-shared-private-endpoints-key-vault"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-shared-private-endpoints-private-link-service"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – only TLS 1.2 (default) is stated; no TLS 1.3 or PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "internet-facing",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with moderate impact (1): 3 + 1 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-name-webpubsub-azure-com-client-websocket-incl",
+      "title": "Public endpoint `<name>.webpubsub.azure.com` – client WebSocket (incl. MQTT over WebSocket), server connection, REST API",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Baseline: \"Azure Web PubSub supports TLS 1.2 for encrypting data in-transit by default\"; MQTT clients use WebSockets with TLS; TLS 1.3, cipher suites and key exchange not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Custom domains are supported with customer certificates from Key Vault (no PQ certificate statement).",
+      "sources": [
+        {
+          "title": "Azure security baseline for Azure Web PubSub > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-web-pubsub-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Connect MQTT clients over WebSocket",
+          "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-connect-mqtt-websocket-client",
+          "role": "cited"
+        },
+        {
+          "title": "Client protocols",
+          "url": "https://learn.microsoft.com/azure/azure-web-pubsub/concept-client-protocols",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-webpubsub-group-standard-premium",
+      "title": "Private endpoint (`webpubsub` group, Standard/Premium)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same connection strings/authorization as public; no TLS detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Configure private endpoints for Azure Web PubSub",
+          "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-private-endpoints",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-upstream-event-handler-calls-and-shared-private",
+      "title": "Outbound – upstream / event handler calls and shared private endpoints (Azure Functions/App Service, Key Vault, Private Link service)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; no TLS versions/groups listed for upstream calls",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Shared private endpoints are created inside the service's execution environment. A (preview) client-certificate authentication option exists for client→service connections; it names no TLS version or PQ algorithm.",
+      "sources": [
+        {
+          "title": "Client certificate authentication (preview)",
+          "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-client-certificate",
+          "role": "checked"
+        },
+        {
+          "title": "Shared private endpoints",
+          "url": "https://learn.microsoft.com/azure/azure-web-pubsub/howto-secure-shared-private-endpoints",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/azure-web-pubsub",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/azure-web-pubsub",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

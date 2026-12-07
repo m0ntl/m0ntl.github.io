@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "ai-anomaly-detector",
+  "name": "AI Anomaly Detector",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Easily add anomaly detection capabilities to your apps.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-anomaly-detector/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes while it exists (`Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN])."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Via shared Foundry Tools PE (sub-resource `account`) ([PL], [DNS]); no Anomaly Detector-specific page."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Included in `CognitiveServicesManagement` tag per [CSVN]."
+    }
+  },
+  "caveats": "RETIRED: new resources can't be created since 2023-09-20; service retires 2026-10-01 (per overview page). Given the current date (Dec 2026) that date has passed – check status before relying on it.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/previous-versions/azure/ai-services/anomaly-detector/overview"
+    },
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "SE"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "N/A – service is retired per its overview, so no PQC assessment applies.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-private-endpoint-https-microsoft-cognitiveservices",
+      "title": "Public / private endpoint – HTTPS (`Microsoft.CognitiveServices/accounts`)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Retired service; the shared Foundry Tools statement (TLS 1.2 enforced, TLS 1.3 optional) described its endpoints while active.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Overview states no new resources since 2023-09-20 and retirement on 2026-10-01 (date has passed; verify status).",
+      "sources": [
+        {
+          "title": "Anomaly Detector overview",
+          "url": "https://learn.microsoft.com/previous-versions/azure/ai-services/anomaly-detector/overview",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

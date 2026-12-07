@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-stream-analytics",
+  "name": "Azure Stream Analytics",
+  "categories": [
+    "analytics",
+    "internet-of-things"
+  ],
+  "description": "Real-time analytics on fast-moving streaming data.",
+  "url": "https://azure.microsoft.com/en-us/products/stream-analytics/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – managed multi-tenant service; \"Stream Analytics jobs alone don't support VNets\". Inputs/outputs are reached via their public endpoints unless secured by other means (managed identity + trusted services on e.g. storage)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Managed private endpoints are created **in a Stream Analytics cluster** (dedicated single-tenant, billed by SU) so jobs on the cluster reach inputs/outputs behind firewalls/VNets; target owner must approve. Supported targets: Azure SQL Database, Cosmos DB, Blob Storage, ADLS Gen2, Event Hubs, IoT Hubs, Service Bus, Synapse dedicated SQL pool, Azure Data Explorer. Listed GA on the Private Link availability page (all public regions). Billed per Private Link pricing. For IoT Hub with PEs, also configure PE/DNS for its built-in Event Hubs-compatible endpoint."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – **VNet integration** deploys a containerized ASA job instance into a **dedicated delegated subnet** (portal auto-delegates; subnet only usable by ASA but shareable by multiple ASA jobs; size can't be changed; avoid 10.0.0.0–10.0.255.255 which ASA uses; first 5 IPs reserved). VNet jobs require a minimum of one SU V2 or six SUs (V1) per the VNet doc (the cluster overview instead states six SU V2s). Regions: East US, East US 2, West US, West US 2, Central US, North Central US, Canada Central, West Europe, North Europe, Southeast Asia, Brazil South, Japan East, UK South, Central India, Australia East, France Central, Germany West Central, UAE North (others via request form). Requires a GPv2 storage account (checkpoint metadata in Azure Tables); permissions `subnets/join/action` (+ `subnets/write` for delegation); register `Microsoft.StreamAnalytics` on VNet's subscription. On-prem access via ExpressRoute/S2S VPN; Azure NAT Gateway on subnet gives static outbound IP."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Consumed – service endpoints connect data sources to the VNet-injected job. ASA isn't itself a service-endpoint target."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Trusted services/managed identity for storage; local testing via Visual Studio tools when inputs are VNet-secured."
+    }
+  },
+  "caveats": "Can't delete a VNet while integrated; subnet is released after the last job is removed.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/stream-analytics/run-job-in-virtual-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/stream-analytics/private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/stream-analytics/cluster-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - docs state all communications are encrypted and TLS 1.2 is supported; TLS 1.3 and PQC are not mentioned.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-job-input-output-connections-event-hubs-iot-hub-blob",
+      "title": "Public job input/output connections (Event Hubs, IoT Hub, Blob/ADLS, SQL, etc.)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Stream Analytics encrypts all incoming and outgoing communications and supports Transport Layer Security (TLS) 1.2.\" TLS 1.3 not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Source/sink crypto is governed by each target service's docs (e.g., Event Hubs, Storage).",
+      "sources": [
+        {
+          "title": "What is Azure Stream Analytics? > Security",
+          "url": "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction#security",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/stream-analytics-security-baseline",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "stream-analytics-cluster-managed-private-endpoints-and-vnet",
+      "title": "Stream Analytics cluster - managed private endpoints and VNet-integrated jobs (delegated subnet)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same TLS 1.2 statement applies at service level; the private endpoint/VNet pages contain no TLS/PQC content.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Dedicated-cluster feature only; jobs alone do not support VNets.",
+      "sources": [
+        {
+          "title": "Run your Azure Stream Analytics job in an Azure Virtual Network",
+          "url": "https://learn.microsoft.com/azure/stream-analytics/run-job-in-virtual-network",
+          "role": "checked"
+        },
+        {
+          "title": "Managed private endpoints in a Stream Analytics cluster",
+          "url": "https://learn.microsoft.com/azure/stream-analytics/private-endpoints",
+          "role": "checked"
+        },
+        {
+          "title": "Stream Analytics clusters overview",
+          "url": "https://learn.microsoft.com/azure/stream-analytics/cluster-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Stream Analytics introduction > Security",
+          "url": "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction#security",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

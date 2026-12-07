@@ -1,0 +1,132 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-artifacts",
+  "name": "Azure Artifacts",
+  "categories": [
+    "devops"
+  ],
+  "description": "Create, host, and share packages with your team.",
+  "url": "https://azure.microsoft.com/en-us/products/devops/artifacts/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Part of Azure DevOps Services (SaaS). Reached over HTTPS 443 at `dev.azure.com`/`*.dev.azure.com` and legacy `{org}.visualstudio.com` (`{org}.pkgs.visualstudio.com`). Firewall allowlist for Artifacts: `*.blob.core.windows.net`, `*.visualstudio.com`, `*.dedup.microsoft.com`, plus the `Storage.{region}` service-tag IPs for the org's geography; NuGet needs `*.azurewebsites.net`, `*.nuget.org`. Azure DevOps doesn't natively support IP allowlisting in its settings (do it at your firewall/proxy). No private-only mode documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (Azure DevOps is not in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable to the SaaS service; Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Outbound (client→Azure DevOps) IPv4: 150.171.22.0/24, 150.171.23.0/24, 150.171.73.0/24–150.171.76.0/24; IPv6 2620:1ec:50::/48, 2620:1ec:51::/48, 2603:1061:10::/48 (service tags not supported for outbound). Inbound (Azure DevOps→your network, e.g. service hooks) per-region IP list or `AzureDevOps` service tag. ExpressRoute: allow listed /32 addresses for inbound and outbound. Microsoft Entra Conditional Access (incl. IP restrictions) is enforced for sign-in."
+    }
+  },
+  "caveats": "`AzureDevOps` tag doesn't apply to Microsoft-hosted agents (allow whole geography, or use Managed DevOps Pools / VMSS agents).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/accounts/change-application-access-policies"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - Azure DevOps docs say only \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Package integrity is a software supply-chain concern."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-443-dev-azure-com-dev-azure-com-org",
+      "title": "Public endpoint - HTTPS 443 (`dev.azure.com`, `*.dev.azure.com`, `{org}.visualstudio.com`, `*.pkgs.visualstudio.com`, `*.dedup.microsoft.com`, `*.blob.core.windows.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; docs state Visual Studio uses TLS 1.2 and above and security appliances must support TLS 1.2+; data is encrypted in transit through HTTPS/SSL and Azure Blob Storage connections are encrypted in transit. TLS 1.3 not documented; cipher suites / groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Azure DevOps Services (SaaS); no private endpoint, no native IP allow-listing; Entra Conditional Access applies at sign-in.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Allowed Domain URLs",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#allowed-domain-urls",
+          "role": "cited"
+        },
+        {
+          "title": "Data protection overview > Intrusion protection and response",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/data-protection#intrusion-protection-and-response",
+          "role": "cited"
+        },
+        {
+          "title": "Azure DevOps security overview",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/security-overview",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "inbound-connections-from-azure-devops-to-customer-networks",
+      "title": "Inbound connections from Azure DevOps to customer networks (service hooks; `AzureDevOps` service tag / regional IPs) and ExpressRoute path",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Port 443 only documented; TLS details not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "ExpressRoute use is limited to allow-listing the published /32 addresses; no crypto statements.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Allowed Domain URLs",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#allowed-domain-urls",
+          "role": "checked"
+        },
+        {
+          "title": "Allowed address lists and network connections > Azure DevOps ExpressRoute connections",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#azure-devops-expressroute-connections",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-foundry",
+  "name": "Microsoft Foundry",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "The AI app and agent factory.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-foundry",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Default for a new Foundry resource is fully public inbound and outbound (\"Nothing is private until you choose one of the options\"). Endpoint hostnames are on the `cognitiveservices.azure.com`, `openai.azure.com`, `services.ai.azure.com` suffixes (custom subdomain per resource). HTTPS/443 (docs validate with port 443); REST and WebSocket. Public network access (PNA) can be set to Disabled, \"Enabled from selected IP addresses\", or All networks; IP firewall + VNet rules as in [CSVN]. Accounts/projects protected by default with PNA Disabled in the network-secured templates."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported (GA per [PL], \"Foundry Tools\"). Target resource type `Microsoft.CognitiveServices/accounts`, sub-resource `account` (labeled \"account\" in the portal). Private DNS zones `privatelink.cognitiveservices.azure.com`, `privatelink.openai.azure.com`, `privatelink.services.ai.azure.com`. Agent standard setup also needs PEs + zones for the BYO dependencies: Foundry IQ/Search (`privatelink.search.windows.net`), Cosmos DB (`privatelink.documents.azure.com`), Storage (`privatelink.blob.core.windows.net`) – these PEs are NOT auto-created. PE must be in the same region as the VNet. Docs recommend testing with `nslookup` and TCP 443."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Outbound (Agent Service) options: (1) BYO VNet injection – agent subnet delegated to `Microsoft.App/environments`, minimum /27 (/24+ recommended for production), dedicated per Foundry resource (cannot be shared), RFC1918/RFC6598 only (no public ranges; avoid reserved ranges 169.254.0.0/16, 172.30/16, 172.31/16, 192.0.2.0/24, 100.100.x), VNet must be in same region as the Foundry resource, resource providers `Microsoft.App` and `Microsoft.ContainerService` registered; configuration is set at account creation and cannot be added/changed later; no route table needed; private-endpoint addresses should avoid 192.168.0.0/24 (hosted-agent sandbox overlap). (2) Managed virtual network (Microsoft-managed VNet in Microsoft tenant) – isolation modes `AllowInternetOutbound` / `AllowOnlyApprovedOutbound` (outbound rules: private endpoint, service tag, FQDN on ports 80/443 via a managed Azure Firewall, Standard or Basic SKU, one per account, no BYO firewall); created via Azure CLI (`az cognitiveservices account managed-network`, preview command group), az rest, Bicep or Terraform – not the portal; requires role \"Azure AI Enterprise Network Connection Approver\" for the account's managed identity; cannot be disabled once enabled; no migration from BYO VNet. (3) Hub-based projects (classic) use the older hub managed network (compute isolation only, no BYO VNet for compute)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` service endpoint GA for locking the resource to subnets ([SE], [CSVN]). Classic hub managed network: can't use PE and service endpoint on the same target resource."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Network security perimeter (NSP) association supported (`Microsoft.CognitiveServices/accounts`; modes Transition/Enforced/Audit). Trusted-services bypass for Microsoft.CognitiveServices, Microsoft.Search, Microsoft.MachineLearningServices. Reach a private Foundry via VPN gateway (P2S/S2S), ExpressRoute, or Bastion jump VM. On-prem access from managed VNet via Application Gateway (L4+L7 GA). Agent-subnet egress to Azure Firewall must allow `control-{region}.identity.azure.net`, `{region}.login.microsoft.com`, `login.microsoftonline.com` (or `AzureActiveDirectory` tag). Agent tool traffic with network isolation: MCP/OpenAPI/Azure Functions/A2A via your VNet subnet; Foundry IQ and File Search via private endpoint; Code Interpreter and Function Calling over Microsoft backbone; Bing grounding, Web search, SharePoint grounding over public endpoint; Fabric Data Agent not supported (needs public access); Logic Apps tool not supported (\"under development\"). Portal access from a VNet needs tags AzureActiveDirectory, AzureFrontDoor.Frontend, AzureResourceManager, CognitiveServicesManagement, CognitiveServicesFrontEnd."
+    }
+  },
+  "caveats": "Network injection can't be added to an existing account or changed after first hosted agent. Deleted Foundry resources must be purged before the agent subnet/SAL (`legionservicelink`) is released. Code Interpreter in BYO-VNet can't do file upload/download. Private ACR for hosted agents only for projects created after 2026-06-25. Grounding with Bing limited to listed regions. Foundry resource and VNet must be in the same region. DNS zones must be linked to the VNet containing the agent subnet (and peered VNets).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/foundry/how-to/configure-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/foundry/agents/concepts/networking-options"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/foundry/how-to/managed-virtual-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/foundry/how-to/add-foundry-to-network-security-perimeter"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-foundry/how-to/configure-managed-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/foundry/concepts/evaluation-virtual-network"
+    },
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "SE"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQ/hybrid key exchange documented for any endpoint; Foundry Tools HTTPS endpoints enforce TLS 1.2 with optional TLS 1.3 (TLS 1.3 is a prerequisite for hybrid ML-KEM, but PQC itself is not documented).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-private-endpoint-service-endpoint-path-https-websocket",
+      "title": "Public / private endpoint / service-endpoint path – HTTPS + WebSocket data plane (`*.cognitiveservices.azure.com`, `*.openai.azure.com`, `*.services.ai.azure.com`, port 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS (REST) and WebSocket over TLS; \"All of the Foundry Tools endpoints exposed over HTTP enforce the TLS 1.2 protocol, or optionally TLS 1.3\". Data in transit encrypted by default with FIPS 140-2 compliant 256-bit AES (Microsoft-managed keys). Cipher suites / supported groups not configurable or documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The TLS statement is in the shared Foundry Tools article and applies to the account-based endpoints; private endpoint (`account`) and service-endpoint paths are not documented as using different TLS settings. TLS 1.3 is optional, so it is client-negotiated, not enforced.",
+      "sources": [
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security baseline > DP-3: Encrypt sensitive data in transit",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cognitive-services-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Microsoft Foundry architecture > Customer-managed key encryption",
+          "url": "https://learn.microsoft.com/azure/foundry/concepts/architecture",
+          "role": "cited"
+        },
+        {
+          "title": "Configure private link for Foundry",
+          "url": "https://learn.microsoft.com/azure/foundry/how-to/configure-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Data, privacy, and security for Foundry Models",
+          "url": "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "agent-service-outbound-tool-traffic-byo-vnet-injection-or",
+      "title": "Agent Service outbound / tool traffic (BYO VNet injection or managed virtual network; Azure Firewall FQDN rules on 80/443; MCP, OpenAPI, Functions, A2A tools)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS/443 outbound; the VNet article only advises verifying that firewall TLS inspection does not insert a self-signed certificate. No TLS version, cipher or group statement.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Hop crypto is determined by each destination service and is not described.",
+      "sources": [
+        {
+          "title": "Agent Service virtual networks",
+          "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/virtual-networks",
+          "role": "checked"
+        },
+        {
+          "title": "Agent networking options",
+          "url": "https://learn.microsoft.com/azure/foundry/agents/concepts/networking-options",
+          "role": "checked"
+        },
+        {
+          "title": "Foundry managed virtual network",
+          "url": "https://learn.microsoft.com/azure/foundry/how-to/managed-virtual-network",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "hybrid-access-to-a-private-foundry-vpn-gateway-p2s-s2s",
+      "title": "Hybrid access to a private Foundry (VPN gateway P2S/S2S, ExpressRoute, Bastion)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "IPsec/IKE (VPN) and MACsec option on ExpressRoute Direct are documented in the networking docs, but nothing PQ-related in the Foundry pages or in the VPN/ExpressRoute pages checked.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Inner HTTPS to the private endpoint is the data-plane TLS above.",
+      "sources": [
+        {
+          "title": "VPN Gateway cryptographic requirements",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-compliance-crypto",
+          "role": "checked"
+        },
+        {
+          "title": "ExpressRoute encryption options",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption",
+          "role": "checked"
+        },
+        {
+          "title": "Configure private link for Foundry",
+          "url": "https://learn.microsoft.com/azure/foundry/how-to/configure-private-link",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

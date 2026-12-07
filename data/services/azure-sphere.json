@@ -1,0 +1,185 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-sphere",
+  "name": "Azure Sphere",
+  "categories": [
+    "internet-of-things"
+  ],
+  "description": "Create, connect, and maintain secured intelligent IoT devices from the edge to the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-sphere/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Devices talk to Azure Sphere Security Services (AS3) over the public Internet. Required (device-side, outbound): MQTT 8883 and 443 (WebSocket) to `global.azure-devices-provisioning.net` (DPS/IoT Hub); HTTP 80 to `www.msftconnecttest.com`, `prod.update.sphere.azure.net`; HTTPS 443 to `prod.core.sphere.azure.net`, `prod.device.core.sphere.azure.net`, `prod.deviceauth.sphere.azure.net`, `prod.dinsights.core.sphere.azure.net`, `prod.releases.sphere.azure.net`, `anse.azurewatson.microsoft.com`, `sphereblob{eus,weus}.azurewatson.microsoft.com`, `prod{ms,pt}img[-secondary].blob.core.windows.net`, `sphere.sb.dl.delivery.mp.microsoft.com`; UDP 53 (DNS); UDP 123 NTP `prod.time.sphere.azure.net`/`time.sphere.azure.net` (optional). Device firewall blocks all inbound/outbound by default; apps declare hosts in `AllowedConnections`. Service UART uses 192.168.35.n for serial-line IP."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable (device)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureSphere` (Both, not regional, Azure Firewall yes) to restrict VNet/NSG access to AS3 [X4]. Proxy servers supported (\"Connect Azure Sphere through a proxy server\"). IoT Hub apps need 8883 and 443."
+    }
+  },
+  "caveats": "**Azure Sphere (Legacy)** API (PAPI) and `azsphere` CLI retire Sept 27, 2027 – migrate to Azure Sphere (Integrated).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure-sphere/network/ports-protocols-domains"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure-sphere/network/restrict-vnet-service-tag"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure-sphere/product-overview/migrate-legacy-integrated"
+    },
+    {
+      "ref": "X4"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "Not documented – device↔Azure Sphere Security Service traffic is TLS-protected (TLS version and algorithms not stated); no PQC statement.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 1). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4. Devices with lifetimes of 10 years or more, so harvest-now-decrypt-later and firmware trust matter."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "device-azure-sphere-security-service-as3-https-443-to-prod",
+      "title": "Device → Azure Sphere Security Service (AS3): HTTPS 443 to `prod.*.sphere.azure.net` and related hosts (OS/app updates, certificates, telemetry, authentication)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Data sent between Azure Sphere devices and the Azure Sphere Security Service is encrypted through TLS connections\"; one exception – the TKS and certificate store update is sent over unencrypted HTTP (port 80) and authenticated by signature checks (public keys only). TLS versions/ciphers not documented. Device attestation/authentication service communicates over TLS and issues a device certificate; the SoC supports ECDSA verification for secure boot.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Service-tag `AzureSphere` is for VNet/NSG restriction only.",
+      "sources": [
+        {
+          "title": "Data protection and encryption > Data protection in transit",
+          "url": "https://learn.microsoft.com/azure-sphere/app-notes/data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Sphere OS networking requirements",
+          "url": "https://learn.microsoft.com/azure-sphere/network/ports-protocols-domains",
+          "role": "cited"
+        },
+        {
+          "title": "What is Azure Sphere?",
+          "url": "https://learn.microsoft.com/azure-sphere/product-overview/what-is-azure-sphere",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "device-azure-iot-hub-dps-global-azure-devices-provisioning-net",
+      "title": "Device → Azure IoT Hub / DPS (`global.azure-devices-provisioning.net`; MQTT 8883, 443 WebSocket)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "MQTT over TLS; the Azure Sphere application platform provides in-transit encryption support for data sent to IoT Hub/blob storage; versions/algorithms not stated. Application TLS uses the wolfSSL subset in the SDK (client-side with Microsoft-provided client certificate, or server-side with customer certificate); the wolfSSL sample uses `wolfTLSv1_3_client_method` / `wolfTLSv1_3_server_method`. TLS utilities library supports mutual authentication via curl.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Cloud-side IoT Hub/DPS TLS behavior is covered by those services' docs (no PQ documented).",
+      "sources": [
+        {
+          "title": "Use wolfSSL for TLS connections",
+          "url": "https://learn.microsoft.com/azure-sphere/app-development/wolfssl-tls",
+          "role": "cited"
+        },
+        {
+          "title": "TLS utilities library",
+          "url": "https://learn.microsoft.com/azure-sphere/app-development/tlsutils-library",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Sphere OS networking requirements",
+          "url": "https://learn.microsoft.com/azure-sphere/network/ports-protocols-domains",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "operator-access-azsphere-cli-azure-sphere-legacy-api-to-the",
+      "title": "Operator access – `azsphere` CLI / Azure Sphere (Legacy) API to the Security Service",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"the Azure Sphere CLI and the API calls all also use TLS to protect data in-transit\"; no versions/ciphers",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Azure Sphere (Legacy) API and CLI retire Sept 27, 2027.",
+      "sources": [
+        {
+          "title": "Data protection and encryption > Data protection in transit",
+          "url": "https://learn.microsoft.com/azure-sphere/app-notes/data-protection",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "local-wi-fi-eap-tls-network-authentication",
+      "title": "Local Wi-Fi: EAP-TLS network authentication",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "EAP-TLS with client certificate; \"RSA supported; ECC keys are not supported\" for the client private key",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Local device-to-access-point authentication, not a cloud endpoint.",
+      "sources": [
+        {
+          "title": "EAP-TLS for Wi-Fi overview",
+          "url": "https://learn.microsoft.com/azure-sphere/network/eap-tls-overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

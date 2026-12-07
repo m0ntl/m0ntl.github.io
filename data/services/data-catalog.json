@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "data-catalog",
+  "name": "Data Catalog",
+  "categories": [
+    "analytics"
+  ],
+  "description": "Get more value from your enterprise data assets.",
+  "url": "https://azure.microsoft.com/en-us/products/data-catalog/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "**Retired** – \"Azure Data Catalog was retired on May 15, 2024\"; use Microsoft Purview. No current networking exposure documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "See Microsoft Purview for the replacement."
+    }
+  },
+  "caveats": "Service retired.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/previous-versions/azure/data-catalog/overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "N/A - Azure Data Catalog was retired on May 15, 2024; replaced by Microsoft Purview.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "service-endpoint-retired",
+      "title": "Service endpoint (retired)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "No current networking or transport-crypto documentation (service retired).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See Microsoft Purview for the successor.",
+      "sources": [
+        {
+          "title": "Azure Data Catalog overview",
+          "url": "https://learn.microsoft.com/previous-versions/azure/data-catalog/overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

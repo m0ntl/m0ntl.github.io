@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-data-share",
+  "name": "Azure Data Share",
+  "categories": [
+    "analytics",
+    "storage"
+  ],
+  "description": "A simple and safe service for sharing big data with external organizations.",
+  "url": "https://azure.microsoft.com/en-us/products/data-share/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – managed control plane (portal/ARM); data movement occurs via snapshots copied by the service using its managed identity between provider/consumer data stores. No customer-facing public-access toggle or IP firewall for Data Share itself is documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Uses managed identity to access data stores (no credential exchange). To share from/to firewalled storage accounts enable **Allow trusted Microsoft services** on the storage account; for SQL/Synapse enable \"Allow Azure services and resources to access this server/workspace\". Firewall blocks are a documented troubleshooting cause."
+    }
+  },
+  "caveats": "**Azure Data Share retires on November 12, 2029** – transition to Microsoft Fabric or source-specific sharing.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/data-share/security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-share/concepts-roles-permissions"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-share/data-share-troubleshoot"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-share/retirement"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - docs state data is encrypted in transit using TLS 1.2; TLS 1.3 and PQC are not mentioned.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-control-plane-portal-arm-and-service-managed-data",
+      "title": "Public control plane (portal/ARM) and service-managed data movement between provider and consumer data stores (managed identity)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Data is also encrypted in transit using TLS 1.2.\" Metadata encrypted at rest and in transit. TLS 1.3 / supported groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No Private Link, VNet or service endpoint is documented; snapshot copies to firewalled storage/SQL rely on trusted-service exceptions.",
+      "sources": [
+        {
+          "title": "Security in Azure Data Share > Security overview",
+          "url": "https://learn.microsoft.com/azure/data-share/security#security-overview",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Azure Data Share",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/data-share-security-baseline",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

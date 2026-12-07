@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-documentdb",
+  "name": "Azure DocumentDB",
+  "categories": [
+    "databases"
+  ],
+  "description": "Build AI-driven apps and standardize on an open-source, MongoDB-compatible engine.",
+  "url": "https://azure.microsoft.com/en-us/products/documentdb",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Clusters are locked down by default: if no firewall rules or private endpoints are added at creation, public network access is disabled. Public access enabled via cluster-level IPv4 firewall rules (single IP/ranges; \"Add 0.0.0.0 - 255.255.255.255\" allowed but discouraged). Only MongoDB-client connections accepted; TLS (up to 1.3) always enforced. Public and private access can be combined and changed at any time. Port: 10260 (DocumentDB default port, per the Private Link doc's NSG troubleshooting guidance)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Resource type `Microsoft.DocumentDB/mongoClusters`, group ID `MongoCluster`, private DNS zone `privatelink.mongocluster.cosmos.azure.com`. Automatic and manual approval supported; reachable from peered VNets and on-premises via VPN/ExpressRoute private peering. Private Link doesn't prevent public DNS resolution of the endpoint."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented (access via Private Link)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Public-access option \"Allow Azure services and resources to access this cluster\" allows connections from any Azure service, including services and hosts in other customers' subscriptions."
+    }
+  },
+  "caveats": "The DocumentDB private-link docs state the portal-selected private DNS zone can't be changed. Previously named Azure Cosmos DB for MongoDB (vCore); the old cosmos-db/mongodb/vcore Learn path redirects to the DocumentDB page.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/documentdb/security"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/documentdb/how-to-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/documentdb/how-to-public-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Classical TLS only documented (\"up to 1.3\", always enforced); no PQC documented on public or private endpoints.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-ip-firewall-and-private-link-endpoint-microsoft",
+      "title": "Public endpoint (IP firewall) and Private Link endpoint (`Microsoft.DocumentDB/mongoClusters`, group `MongoCluster`) - MongoDB wire protocol over TLS",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"All network communications ... encrypted in transit using transport layer security (TLS) up to 1.3\"; only MongoDB-client connections accepted; encryption always enforced. Cipher suites/groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 support is stated (as the ceiling); no setting for minimum version or key-exchange policy documented. The earlier Cosmos DB for MongoDB (vCore) security path redirects to this page.",
+      "sources": [
+        {
+          "title": "Security in Azure DocumentDB > Transport security",
+          "url": "https://learn.microsoft.com/azure/documentdb/security#transport-security",
+          "role": "cited"
+        },
+        {
+          "title": "Private Link",
+          "url": "https://learn.microsoft.com/azure/documentdb/how-to-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Configure public access",
+          "url": "https://learn.microsoft.com/azure/documentdb/how-to-public-access",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

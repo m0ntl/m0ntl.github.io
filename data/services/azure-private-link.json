@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-private-link",
+  "name": "Azure Private Link",
+  "categories": [
+    "networking"
+  ],
+  "description": "Private access to services hosted on the Azure platform, keeping your data on the Microsoft network.",
+  "url": "https://azure.microsoft.com/en-us/products/private-link/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable – Private Link is the mechanism that removes the need for public exposure; a private endpoint is a NIC with a private IP in your VNet mapped to a specific resource instance (not the whole service). The target PaaS resource may still keep its public endpoint unless its public network access is disabled (per-service setting). Public `privatelink.*` CNAMEs are resolvable from the internet but grant no access."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Private Endpoint and Private Link service (behind Standard Load Balancer) are GA; sub-resource (group ID) and Private DNS zone names are per service (see private-endpoint-dns). Private endpoint must be in the same region and subscription as its VNet; the target resource can be in another region (global reach). Unavailable in some regions for NSG/UDR network-policy support (West India, Australia Central 2, South Africa West, Brazil Southeast; all Gov/China regions for NSG). Private Link service: Standard LB only, same region as VNet/LB, up to 8 NAT IPs, alias, visibility/auto-approval, TCP Proxy v2 optional. Private Link Service Direct Connect (any privately routable IP, no LB) is public preview in limited regions; Private Link over IPv6 is public preview in limited regions."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Private endpoint is placed in a subnet of your VNet (network policies for NSG/UDR/ASG can be enabled per subnet; Private Link service requires disabling network policies on its NAT subnet per FAQ). Accessible from peered VNets, globally peered VNets, and on-premises via ExpressRoute private peering or VPN (no Microsoft peering needed)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Not a service endpoint; Microsoft recommends Private Link over service endpoints (service endpoint stays a public IP; private endpoint uses a private IP and is reachable from on-prem). Standard service endpoint (preview) is a related feature with NSP integration."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Private DNS zone / resolver needed for FQDN resolution; Network Security Perimeter (NSP) is the complementary PaaS-side perimeter; Azure Firewall inspection supported (SNAT recommended due to PE data-plane behavior; `disableSnatOnPL` tag available). NSG flow logs and effective routes not available for the PE NIC."
+    }
+  },
+  "caveats": "Static IP configuration unsupported for AKS, Application Gateway, HDInsight, Recovery Services vaults, and third-party PLS. NSG limitations (≤50 ASG members, destination port range factor limit; some services such as Cosmos DB may need all ports). Per-hour/data processing cost (Private Link pricing). Private Link in Virtual WAN: max 4,000 private endpoints per hub.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-link-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-link-service-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-link-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-wan/howto-private-link"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; Private Link doesn't change the encryption of the underlying service, so PQ readiness depends on the target service.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "curated",
+      "rationale": "Private Link does not change the encryption of the underlying service, so quantum readiness is determined entirely by the target service and a score for Private Link itself is not meaningful.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "private-endpoint-nic-in-customer-vnet-to-a-paas-resource-and",
+      "title": "Private endpoint (NIC in customer VNet) to a PaaS resource, and Private Link service behind Standard Load Balancer",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Private Link \"doesn't change the encryption behavior of the underlying service\"; guidance is to continue enforcing TLS 1.2 or later on services accessed through private endpoints. Traffic stays on the Microsoft backbone but no Private Link-level encryption protocol/cipher is documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Each target service's own TLS/PQ behaviour applies (see that service's entry). Pages checked: Private Link overview, Private endpoint overview, Private Link service overview, FAQ; MicrosoftDocs/azure-docs private-link folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Secure Azure Private Link > Data protection",
+          "url": "https://learn.microsoft.com/azure/private-link/secure-private-link#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "What is a private endpoint?",
+          "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

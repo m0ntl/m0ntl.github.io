@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-iot-central",
+  "name": "Azure IoT Central",
+  "categories": [
+    "internet-of-things"
+  ],
+  "description": "Go from proof of concept to proof of value.",
+  "url": "https://azure.microsoft.com/en-us/products/iot-central/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – device connectivity via public URLs (`*.azureiotcentral.com`, underlying IoT Hubs, DPS global `global.azure-devices-provisioning.net`); any device with a valid identity can connect from anywhere. Public network access can be disabled (portal **Public access: Disabled**); then devices must use PE and the DPS global endpoint doesn't resolve (use the DPS private FQDN)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes; resource type `Microsoft.IoTCentral/IoTApps`, group `iotApp` (API `2021-11-01-preview` for privateLinkResources); DNS zones `privatelink.azureiotcentral.com`, `privatelink.azure-devices.net`, `privatelink.servicebus.windows.net`, `privatelink.azure-devices-provisioning.net` (use private DNS integration; custom DNS must be updated on autoscale). Subnet: min /28 (14 usable IPs), /24 recommended; 11–107 IPs per PE (IoT Central URL 1, IoT hubs 2-50, Event Hubs 2-50, DPS 1, Azure reserved 5). Multiple PEs per app (VNets in different regions). Intended for devices in on-premises networks (ExpressRoute/VPN), not WAN/internet devices. Not listed in [X1]."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not possible: \"it's not possible to connect an IoT Central application directly to a virtual network for data export\"."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Data export to Blob/Event Hubs/Service Bus/ADX in locked-down VNets works because IoT Central is a trusted Azure service (managed identity + \"Allow trusted Microsoft services to bypass firewall\"). Listed as trusted service in Service Bus."
+    }
+  },
+  "caveats": "**Retirement/evolution**: new IoT Central app creation unavailable since Sept 23, 2026; existing apps continue to work through Sept 20, 2029, then no longer available (recommended path: IoT Hub + DPS + Microsoft Fabric).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/iot-central/core/concepts-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-central/core/howto-create-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-central/core/howto-connect-secure-vnet"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-central/core/overview-iot-central-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-central/core/iot-central-evolution"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – docs state TLS is on by default but give no versions or PQC; the app is in retirement (no new apps since Sept 23, 2026).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "internet-facing",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with moderate impact (1): 3 + 1 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-device-connectivity-azureiotcentral-com",
+      "title": "Public endpoints – device connectivity (`*.azureiotcentral.com`, underlying IoT Hubs, DPS global `global.azure-devices-provisioning.net`) and application UI/REST API",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Baseline: \"Data in-transit encryption (TLS) is enabled by default in the service\"; no versions/ciphers in IoT Central docs. The linked DPS service doc states DPS supports TLS 1.2 and TLS 1.3 (TLS 1.3 end to end needs the IoT hub's TLS 1.3-capable device endpoint) with TLS 1.2 recommended ciphers all ECDHE-RSA; the IoT Hub doc covers the hub leg (see IoT Hub entry). IoT Central docs do not state which hub endpoint type or DPS TLS settings an app uses.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Device auth via SAS token or X.509 certificates.",
+      "sources": [
+        {
+          "title": "Azure security baseline for IoT Central > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/iot-central-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "IoT Central security guide",
+          "url": "https://learn.microsoft.com/azure/iot-central/core/overview-iot-central-security",
+          "role": "cited"
+        },
+        {
+          "title": "TLS support in DPS",
+          "url": "https://learn.microsoft.com/azure/iot-dps/tls-support",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-iotapp-zones-for-iot-central-url-iot-hub-event",
+      "title": "Private endpoint (`iotApp`; zones for IoT Central URL, IoT Hub, Event Hubs, DPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; network path over Microsoft backbone/Private Link only",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "For on-premises devices via ExpressRoute/VPN (no crypto detail for those links).",
+      "sources": [
+        {
+          "title": "Network security for IoT Central using private endpoints",
+          "url": "https://learn.microsoft.com/azure/iot-central/core/concepts-private-endpoints",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-data-export-to-blob-event-hubs-service-bus-adx",
+      "title": "Outbound – data export to Blob / Event Hubs / Service Bus / ADX / webhooks (trusted-service bypass)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented for IoT Central; webhook/other destinations governed by their own services",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Connect to a secure virtual network (data export)",
+          "url": "https://learn.microsoft.com/azure/iot-central/core/howto-connect-secure-vnet",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/iot-central",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/iot-central",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

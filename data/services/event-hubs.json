@@ -1,0 +1,156 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "event-hubs",
+  "name": "Event Hubs",
+  "categories": [
+    "analytics"
+  ],
+  "description": "Receive telemetry from millions of devices.",
+  "url": "https://azure.microsoft.com/en-us/products/event-hubs/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, on by default – `<namespace>.servicebus.windows.net` (also `eventhubs.azure.net` zones exist); \"accessible from internet as long as the request comes with valid authentication and authorization\". Protocols/ports: AMQP 5671/5672 (plus HTTPS 443 outbound always needed for management/token), AMQP over WebSockets and HTTPS on 443, Kafka on 9093. Public network access can be set to all networks, selected networks (IP firewall rules, IPv4/IPv6 CIDR; VNet rules), or disabled (private endpoints only). IP firewall applies at namespace level."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA (public + Gov regions); **not supported in Basic tier**. Group ID `namespace`; zones `privatelink.servicebus.windows.net` and `privatelink.eventhubs.azure.net` (Gov: `privatelink.servicebus.usgovcloudapi.net`; China: `privatelink.servicebus.chinacloudapi.cn`). PE and VNet must be in same region; namespace can be elsewhere. Enabling PE can block other Azure services/portal/metrics unless trusted-services exception is allowed."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "None (no injection); isolation via PE/service endpoints/NSP."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – `Microsoft.EventHub` (GA, all regions); **not supported in Basic tier**; once VNet/IP rules exist, blocked by default except authorized subnets (and trusted services exception). If no IP/VNet rule specified, namespace is publicly accessible with access key."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "**Allow trusted Microsoft services to bypass firewall** (same-tenant services incl. Event Grid, Stream Analytics, etc., need managed identity). **Network security perimeter** association supported (limitations: no Geo-DR support; some NSP access rules don't work with SAS auth—use Entra ID). Service tag `EventHub` (outbound, regional, usable with Azure Firewall). ExpressRoute: IP firewall rules can allow traffic from only your on-premises infrastructure IP addresses."
+    }
+  },
+  "caveats": "Basic tier lacks PE and service endpoints; the `privatelink.servicebus.windows.net` zone is also used with the IoT Hub built-in Event Hubs-compatible endpoint.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/event-hubs/network-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/event-hubs/private-link-service"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/event-hubs/event-hubs-service-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/event-hubs/network-security-perimeter"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/event-hubs/event-hubs-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - TLS 1.2 data in transit and a configurable minimum TLS of 1.2 or 1.3 are documented; PQC is not.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-amqp-1-0-apache-kafka-https-namespace",
+      "title": "Public endpoint - AMQP 1.0 / Apache Kafka / HTTPS (`<namespace>.servicebus.windows.net`), including service-endpoint (`Microsoft.EventHub`) access",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Protocols: Apache Kafka, AMQP 1.0, HTTPS. \"TLS 1.2 for data in transit\". Namespaces accept TLS 1.2 and later; minimum TLS version can be set (TLS 1.3 available in portal, `minimumTlsVersion` = 1.3 in ARM), so TLS 1.3 is supported. Cipher suites / supported groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 supported; PQC not documented. Basic tier lacks service endpoints / private endpoints.",
+      "sources": [
+        {
+          "title": "Event Hubs overview > Security and compliance",
+          "url": "https://learn.microsoft.com/azure/event-hubs/event-hubs-about#security-and-compliance",
+          "role": "cited"
+        },
+        {
+          "title": "Configure the minimum TLS version for an Event Hubs namespace",
+          "url": "https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Event Hubs",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/event-hubs-security-baseline",
+          "role": "checked"
+        },
+        {
+          "title": "Event Hubs for Apache Kafka overview",
+          "url": "https://learn.microsoft.com/azure/event-hubs/azure-event-hubs-apache-kafka-overview",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-group-namespace-privatelink-servicebus-windows",
+      "title": "Private endpoint (group `namespace`; `privatelink.servicebus.windows.net`, `privatelink.eventhubs.azure.net`) and network security perimeter",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same namespace endpoint and TLS settings reached privately; no PE-specific crypto documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Not supported in Basic tier.",
+      "sources": [
+        {
+          "title": "Allow access via private endpoints",
+          "url": "https://learn.microsoft.com/azure/event-hubs/private-link-service",
+          "role": "checked"
+        },
+        {
+          "title": "Network security for Event Hubs",
+          "url": "https://learn.microsoft.com/azure/event-hubs/network-security",
+          "role": "checked"
+        },
+        {
+          "title": "Network security perimeter",
+          "url": "https://learn.microsoft.com/azure/event-hubs/network-security-perimeter",
+          "role": "checked"
+        },
+        {
+          "title": "Configure the minimum TLS version",
+          "url": "https://learn.microsoft.com/azure/event-hubs/transport-layer-security-configure-minimum-version",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

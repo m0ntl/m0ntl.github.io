@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-operator-service-manager",
+  "name": "Azure Operator Service Manager",
+  "categories": [
+    "hybrid-multicloud"
+  ],
+  "description": "Simplify the deployment, upgrade, and management of complex operator services.",
+  "url": "https://azure.microsoft.com/en-us/products/operator-service-manager/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Control plane is ARM (`Microsoft.HybridNetwork` publishers/artifactStores). Artifact stores are backed by an Azure Container Registry; the artifact store property `backingResourcePublicNetworkAccess` (API 2024-04-15+) can be set to `Disabled` to turn off public access of the backing ACR. Other ports/IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "AOSM \"private link\" feature for artifact stores hosted on Azure Operator Nexus: uses Azure private endpoints + Private Link service to backhaul on-premises (Nexus) artifact-store traffic over Microsoft's private network. Publisher must have SystemAssigned identity. PEs land in *Pending* and must be approved via AOSM APIs (`approveprivateendpoints`, `removeprivateendpoints`, `listPrivateEndPoints`); PEs can also be associated with a Nexus Network Fabric Controller (`addnetworkfabriccontrollerendpoints`). Customer manages the VNet in the manual-PE workflow. Not listed in the Private Link availability table [X1]. Private DNS zone names: Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented as injected; PE connects into customer VNet and \"Nexus managed vnets\"."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Nexus on-prem connectivity relies on Nexus Network Fabric Controller (ExpressRoute) – see Azure Operator Nexus. No service tag in [X4]."
+    }
+  },
+  "caveats": "Needs non-default RBAC actions (`Microsoft.HybridNetwork/publishers/artifactStores/approvePrivateEndPoints/action`, etc.). Feature scoped to Nexus-hosted artifact stores (doc dated 09/2024).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/operator-service-manager/get-started-with-private-link"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X4"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – no TLS/PQC statements for any AOSM endpoint in official docs; control plane is ARM and artifact stores are backed by Azure Container Registry.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-arm-control-plane-microsoft-hybridnetwork-and",
+      "title": "Public endpoint – ARM control plane (`Microsoft.HybridNetwork`) and artifact-store backing ACR (public)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (HTTPS implied by ARM/ACR URLs only; no TLS version, cipher or key-exchange statement in AOSM docs)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Artifact-store `backingResourcePublicNetworkAccess` can disable public access of the backing ACR; the docs say nothing about transport crypto. AOSM release notes mention only a \"TLS daemonset\" that refreshes registry CA trust on nodes (certificate trust, not algorithms).",
+      "sources": [
+        {
+          "title": "Private Link for Azure Operator Service Manager (artifact stores on Nexus)",
+          "url": "https://learn.microsoft.com/azure/operator-service-manager/get-started-with-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Operator Service Manager release notes",
+          "url": "https://learn.microsoft.com/azure/operator-service-manager/release-notes",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/operator-service-manager",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/operator-service-manager",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "MicrosoftDocs source folder searched for PQC terms (no matches)"
+    },
+    {
+      "id": "private-endpoint-private-link-service-pe-for-nexus-hosted",
+      "title": "Private endpoint (Private Link service + PE) for Nexus-hosted artifact stores",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (traffic is backhauled over Microsoft's private network via Private Link; the page doesn't describe the TLS/crypto layer)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "PEs are approved via AOSM APIs; no crypto details given.",
+      "sources": [
+        {
+          "title": "Private Link for Azure Operator Service Manager",
+          "url": "https://learn.microsoft.com/azure/operator-service-manager/get-started-with-private-link",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

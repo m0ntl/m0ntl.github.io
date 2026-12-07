@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m0ntl.github.io/data/schema/categories.schema.json",
+  "title": "Azure catalog categories",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "categories"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "order", "serviceIds"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 80 },
+          "name": { "type": "string", "minLength": 1 },
+          "order": { "description": "Display order = order of the headings in the catalog.", "type": "integer", "minimum": 1 },
+          "serviceIds": {
+            "description": "Services in catalog listing order for this category. Must equal the set of services whose `categories` contains this id (checked by tools/validate_data.py).",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+          }
+        }
+      }
+    }
+  }
+}

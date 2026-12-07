@@ -1,0 +1,196 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-container-apps",
+  "name": "Azure Container Apps",
+  "categories": [
+    "compute",
+    "containers",
+    "web"
+  ],
+  "description": "Build and deploy modern apps and microservices using serverless containers.",
+  "url": "https://azure.microsoft.com/en-us/products/container-apps/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Default: environment on the default Azure network is publicly accessible, with an external virtual IP. External environments accept public ingress; internal environments have no public endpoint (internal load balancer IP from your VNet) and can't be changed to accept internet traffic. Public network access setting (can be changed on External environments; Disabled required to create PEs). Ingress IP restrictions: supported (\"Restrict inbound traffic to your container app by IP address\"; see Ingress overview > IP restrictions)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Listed as Public Preview in the Private Link availability doc (all public regions; workload-profiles environments only, both Consumption and Dedicated plans; extra charges apply). Group ID `managedEnvironments`; private DNS zone `privatelink.<region>.azurecontainerapps.io`; public network access must be Disabled on the environment; subnet /27 or larger. Also Azure Front Door can connect privately via Private Link."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Environment can be injected into your VNet: subnet dedicated exclusively to the environment; workload profiles subnets are delegated to `Microsoft.App/environments` (Consumption-only subnets must not be delegated). Workload profiles environment: min /27, 12 IPs reserved for infrastructure integration (available-IP table subtracts 14 infrastructure IPs, including the 5 the subnet reserves), supports UDRs, NAT Gateway egress, private endpoints; Consumption-only (legacy) environment: min /23, no UDR/NAT gateway/remote-gateway peering/custom egress. NSG and Azure Firewall supported for egress control."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Environment DNS configuration needed for VNet use; ExpressRoute/VPN/peering via the VNet; Azure Functions on Container Apps follows these rules."
+    }
+  },
+  "caveats": "Private endpoint support is Public Preview per the Private Link availability doc; the ACA PE how-to uses the CLI extension with `--allow-preview true`. Extra charges for PEs on Dedicated and Consumption plans.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/how-to-use-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/container-apps/ingress-overview#ip-restrictions"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Ingress HTTPS endpoints always use TLS 1.2 or 1.3; no PQC in Container Apps docs (the Functions docs state PQ key exchange is not supported for Functions on Container Apps ingress). No PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "external-ingress-https-tls-terminated-at-the-envoy-edge-proxy",
+      "title": "External ingress - HTTPS (TLS terminated at the Envoy edge proxy; default *.azurecontainerapps.io and custom domains with managed or BYO certificates)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS endpoints always use TLS 1.2 or 1.3, terminated at the ingress point; HTTP/1.1 and HTTP/2 supported; client-certificate (mTLS) mode configurable; cipher suites / supported groups not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The Azure Functions docs list Azure Container Apps as \"Not supported\" for post-quantum TLS key exchange when hosting Functions (scope: Functions on Container Apps, which use ACA ingress). The Container Apps docs themselves say nothing about PQC. Scan of container-apps docs for MLKEM, ML-KEM, ML-DSA, post-quantum, quantum-safe, Kyber, PQC: no matches.",
+      "sources": [
+        {
+          "title": "Ingress in Azure Container Apps > HTTP",
+          "url": "https://learn.microsoft.com/azure/container-apps/ingress-overview#http",
+          "role": "cited"
+        },
+        {
+          "title": "Networking in Azure Container Apps > HTTP edge proxy behavior",
+          "url": "https://learn.microsoft.com/azure/container-apps/networking#http-edge-proxy-behavior",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Functions scale and hosting > Post-quantum TLS key exchange",
+          "url": "https://learn.microsoft.com/azure/azure-functions/functions-scale#post-quantum-tls-key-exchange",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "internal-ingress-internal-load-balancer-ip-in-your-vnet-vnet",
+      "title": "Internal ingress (internal load balancer IP in your VNet; VNet-injected environment; VPN/ExpressRoute access)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same edge proxy (TLS 1.2 or 1.3 for HTTPS); no PQ detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Ingress in Azure Container Apps > HTTP",
+          "url": "https://learn.microsoft.com/azure/container-apps/ingress-overview#http",
+          "role": "cited"
+        },
+        {
+          "title": "Networking in Azure Container Apps",
+          "url": "https://learn.microsoft.com/azure/container-apps/networking",
+          "role": "checked"
+        },
+        {
+          "title": "Custom virtual networks",
+          "url": "https://learn.microsoft.com/azure/container-apps/custom-virtual-networks",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-managedenvironments-public-preview",
+      "title": "Private endpoint (managedEnvironments; Public Preview)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No crypto description on the private endpoint how-to",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Public Preview per the Private Link availability list.",
+      "sources": [
+        {
+          "title": "Use a private endpoint with an Azure Container Apps environment",
+          "url": "https://learn.microsoft.com/azure/container-apps/how-to-use-private-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Private Link availability",
+          "url": "https://learn.microsoft.com/azure/private-link/availability",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "east-west-traffic-inside-the-environment-peer-to-peer-tls",
+      "title": "East-west traffic inside the environment (peer-to-peer TLS encryption, mTLS, Dapr service invocation)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Peer-to-peer TLS encryption within the environment using a private certificate valid in the environment; disabled by default; Dapr service invocation uses automatic mTLS; versions/groups not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Ingress environment configuration > Peer-to-peer encryption",
+          "url": "https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration#peer-to-peer-encryption",
+          "role": "cited"
+        },
+        {
+          "title": "Dapr integration overview",
+          "url": "https://learn.microsoft.com/azure/container-apps/dapr-overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

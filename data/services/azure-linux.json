@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-linux",
+  "name": "Azure Linux",
+  "categories": [
+    "compute"
+  ],
+  "description": "Explore a Microsoft-maintained Linux distribution optimized for Azure Virtual Machines and AKS workloads.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-linux/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Azure Linux is an OS (Azure Linux Container Host for AKS; also Azure Local/Arc) — no service endpoint of its own; exposure = the AKS cluster/VM it runs on."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "N/A (see Azure Kubernetes Service for private clusters)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Nodes are AKS nodes in your VNet (see AKS)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "N/A."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Time sync via chronyd from the Azure VM host (/dev/ptp). Package/outbound requirements follow AKS egress rules (FQDN tag `AzureKubernetesService`). All AKS add-ons/extensions support it."
+    }
+  },
+  "caveats": "Available at no extra cost; supports all NVIDIA GPU SKUs on AKS.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-linux/intro-azure-linux"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-linux/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/limit-egress-traffic"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Azure Linux docs mention OpenSSL backporting and FIPS 140-3 (in progress) but no PQC; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-linux-container-host-node-os-network-services-ssh-on",
+      "title": "Azure Linux Container Host node OS network services (SSH on nodes, OS crypto libraries such as OpenSSL used by workloads)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No TLS/SSH version or group statements; OpenSSL fixes are backported rather than version-bumped within a release; FIPS 140-3 certification listed as in progress",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The OS has no service endpoint of its own; exposure follows AKS / VM / Azure Local that host it (see Azure Kubernetes Service). Learn search for post-quantum/SSH/OpenSSL returned no Azure Linux PQ page.",
+      "sources": [
+        {
+          "title": "What is Azure Linux? (intro)",
+          "url": "https://learn.microsoft.com/azure/azure-linux/intro-azure-linux",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Linux FAQ > certifications",
+          "url": "https://learn.microsoft.com/azure/azure-linux/faq",
+          "role": "cited"
+        },
+        {
+          "title": "Connect to AKS nodes with SSH",
+          "url": "https://learn.microsoft.com/azure/aks/ssh",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

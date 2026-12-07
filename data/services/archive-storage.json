@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "archive-storage",
+  "name": "Archive Storage",
+  "categories": [
+    "storage"
+  ],
+  "description": "Industry leading price point for storing rarely accessed data.",
+  "url": "https://azure.microsoft.com/en-us/products/storage",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a separate service – Archive is an access tier of Blob Storage (offline tier, blobs must be rehydrated to hot/cool/cold to read; up to ~15 h). Reached through the storage account's Blob (`<account>.blob.core.windows.net`) / DFS endpoints; see \"Azure Blob Storage\" / \"Storage Accounts\" for firewall behavior (default: all networks allowed; firewall rules, public access disable)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Same as the storage account's blob/dfs sub-resources (`blob`, `dfs`; zones `privatelink.blob.core.windows.net`, `privatelink.dfs.core.windows.net`). Account must be general-purpose v2 for private endpoints."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Same as storage: `Microsoft.Storage` / `Microsoft.Storage.Global`."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `Storage` (outbound). No separate network features documented for the tier."
+    }
+  },
+  "caveats": "Archive tier only for LRS, GRS, RA-GRS accounts (not ZRS/GZRS/RA-GZRS); not allowed as account default tier; min retention 180 days; blob can't be read/modified while archived.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No separate endpoint (Archive is an access tier of Blob Storage); Blob/DFS HTTPS endpoints support TLS 1.2 and 1.3, PQC not documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Long-lived cold data, so harvest-now-decrypt-later matters."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "storage-account-blob-dfs-endpoints-account-blob-core-windows",
+      "title": "Storage account Blob/DFS endpoints (<account>.blob.core.windows.net / .dfs.core.windows.net) - public, private endpoint (blob, dfs) and service-endpoint paths",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; \"Azure Storage supports two versions of the TLS protocol: 1.2 and 1.3\" (minimum can be set to 1.2, cannot enforce 1.3 as minimum; clients negotiate 1.3 automatically if available); cipher suite depends on TLS version, not configurable other than via minimum version.",
+      "algorithms": {
+        "text": "None documented (TLS 1.3 supported; PQC not documented)"
+      },
+      "notes": "The Archive tier is offline (rehydration required) and has no distinct network crypto documentation. The TLS article does not distinguish public vs private endpoint paths.",
+      "sources": [
+        {
+          "title": "Enforce a minimum required version of TLS for requests to a storage account",
+          "url": "https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Storage security baseline > DP-3: Encrypt sensitive data in transit",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/storage-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        },
+        {
+          "title": "Access tiers for blob data",
+          "url": "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

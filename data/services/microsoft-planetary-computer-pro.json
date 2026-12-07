@@ -1,0 +1,137 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-planetary-computer-pro",
+  "name": "Microsoft Planetary Computer Pro",
+  "categories": [
+    "ai-machine-learning",
+    "analytics"
+  ],
+  "description": "Unify geospatial data with enterprise AI and analytics to enhance business decisions.",
+  "url": "https://azure.microsoft.com/en-us/products/planetary-computer-pro",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. A GeoCatalog resource is reached at `https://{name}.{region}.geocatalog.spatio.azure.com` (US Gov: `...geocatalog.spatio.azure.us`) with Microsoft Entra auth (scope `https://geocatalog.spatio.azure.com/.default`); data-plane access to collection data uses SAS tokens issued by the catalog. In the Networking tab at creation, \"Only **Enable public access from all networks** option is supported in Preview.\" No IP firewall / disable-public-access option documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (docs state only public access from all networks is supported in preview)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Docs show fronting the GeoCatalog with an Azure API Management proxy (APIM gateway `*.azure-api.net` → GeoCatalog endpoint, using managed-identity auth) as a pattern for restricting what callers can reach. Ingestion reads from customer Azure Blob Storage using a user-assigned managed identity or SAS tokens (storage firewall/private-storage behavior not documented). No service tag for it appears in the Service Tags list."
+    }
+  },
+  "caveats": "Networking features are limited to public access in Preview (per deploy doc). Separate US Government endpoints.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/planetary-computer/deploy-geocatalog-resource"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/planetary-computer/us-government-cloud-support"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/planetary-computer/create-api-proxy-geocatalog"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/planetary-computer/set-up-ingestion-credentials-managed-identity"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - official docs describe only a public HTTPS GeoCatalog endpoint (Entra ID/SAS) and say nothing about TLS versions or PQC.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-geocatalog-https-name-region-geocatalog",
+      "title": "Public endpoint - HTTPS GeoCatalog (`https://{name}.{region}.geocatalog.spatio.azure.com`; US Gov `.azure.us`), including the optional API Management proxy front end",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS only is implied by the endpoint URL; TLS versions, TLS 1.3 support, cipher suites and supported groups are not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Networking in Preview supports only \"Enable public access from all networks\"; no Private Link, VNet or service endpoint is documented, so only the public path exists.",
+      "sources": [
+        {
+          "title": "Deploy a GeoCatalog resource > Networking",
+          "url": "https://learn.microsoft.com/azure/planetary-computer/deploy-geocatalog-resource",
+          "role": "checked"
+        },
+        {
+          "title": "US Government cloud support",
+          "url": "https://learn.microsoft.com/azure/planetary-computer/us-government-cloud-support",
+          "role": "checked"
+        },
+        {
+          "title": "Create an API proxy for GeoCatalog",
+          "url": "https://learn.microsoft.com/azure/planetary-computer/create-api-proxy-geocatalog",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (none mention TLS/PQC)"
+    },
+    {
+      "id": "outbound-ingestion-reads-from-customer-azure-blob-storage",
+      "title": "Outbound - ingestion reads from customer Azure Blob Storage (managed identity / SAS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Hop between the service and customer storage; storage-side TLS behavior is covered by the Storage entry under Azure Data Lake Storage, not by Planetary Computer docs.",
+      "sources": [
+        {
+          "title": "Set up ingestion credentials using a managed identity",
+          "url": "https://learn.microsoft.com/azure/planetary-computer/set-up-ingestion-credentials-managed-identity",
+          "role": "checked"
+        },
+        {
+          "title": "Deploy a GeoCatalog resource",
+          "url": "https://learn.microsoft.com/azure/planetary-computer/deploy-geocatalog-resource",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

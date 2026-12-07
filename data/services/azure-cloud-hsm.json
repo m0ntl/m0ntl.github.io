@@ -1,0 +1,135 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-cloud-hsm",
+  "name": "Azure Cloud HSM",
+  "categories": [
+    "security"
+  ],
+  "description": "Fully managed, customer-owned, single-tenant hardware security module that provides secure key storage and cryptographic operations within your private virtual network.",
+  "url": "https://azure.microsoft.com/en-us/products/cloud-hsm",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-supported",
+      "text": "No public data-plane endpoint. \"Azure Cloud HSM supports connectivity exclusively through Private Link… there's no public endpoint for the data plane.\" Subscription must be approved/onboarded for the service."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Required/only access path. Service creates a Private Link resource for the cluster (3 HSM nodes) data plane; you create one private endpoint in a dedicated subnet of your VNet (done during cluster deployment in portal/PowerShell). Private endpoint and VNet must be in the same region; the cluster can be in a different region if the VNet can reach the PE's region. Private DNS zone: `privatelink.cloudhsm.azure.net` (hostnames `hsm1|hsm2|hsm3.chsm-<name>-<unique>.privatelink.cloudhsm.azure.net`); portal can auto-create/link the zone, PowerShell quickstart does not (configure DNS manually). Not listed in the Private Link availability page table (documented on the Cloud HSM pages)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not injected into a subnet; reached through the private endpoint IP. Client VMs (admin VM + app VMs running `azcloudhsm_client`) must be in a VNet with connectivity to the PE. (The older Azure Dedicated HSM, a different service, is the VNet-injected one in the VNet-integration list.)"
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Ports (VM → PE): 2224, 2225, 443 (azcloudhsm_client), 444 (azcloudhsm_mgmt_util); 445 server-to-server internal; TCP over TLS. NSG outbound rules example: 2224,2225 and 443,444 to PE IP. On-premises access via Site-to-site VPN (recommended) or point-to-site VPN; on-prem host must run `azcloudhsm_client` and reach PE IPs over the tunnel; custom/on-prem DNS must resolve the privatelink zone (e.g., via Azure DNS Private Resolver). Hub-spoke: link the private DNS zone to every VNet hosting clients."
+    }
+  },
+  "caveats": "IaaS only; no integration with PaaS/SaaS Azure services; not suited for customer-managed-key scenarios (use Key Vault Managed HSM instead). DNS resolution failure breaks the client tools.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-hsm/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-hsm/network-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-hsm/integrate-with-private-link"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. Client/management traffic is mutually authenticated TLS over Private Link (TLS version/groups not stated); on-premises access is via Azure VPN Gateway (IPsec parameters not stated in Cloud HSM docs).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "internal",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internal (1) with critical impact (3): 1 + 3 - 1 = 3. Holds customer cryptographic keys, but is reachable only privately."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "private-endpoint-private-link-client-front-end-and-hsm",
+      "title": "Private endpoint (Private Link) - client front-end and HSM-management channels (TCP 2224, 2225, 443, 444 to hsm1/2/3.chsm-*.privatelink.cloudhsm.azure.net); no public data-plane endpoint",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TCP over TLS; \"mutually authenticated TLS connection to the HSM nodes\"; the client daemon (azcloudhsm_client) \"maintains TLS connections to the HSMs\". TLS version (incl. 1.3), cipher suites and key-exchange groups: not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link is the only data-plane access path. Docs mention FIPS 140-3 Level 3 HSMs, SDK interfaces (PKCS#11, OpenSSL, JCE, KSP, CNG) but no PQ algorithms or PQ TLS. Searched cloud-hsm docs for ML-KEM/ML-DSA/post-quantum/quantum: no hits.",
+      "sources": [
+        {
+          "title": "Azure Cloud HSM overview > High-level architecture",
+          "url": "https://learn.microsoft.com/azure/cloud-hsm/overview#high-level-architecture",
+          "role": "cited"
+        },
+        {
+          "title": "Network security for Azure Cloud HSM > Required ports",
+          "url": "https://learn.microsoft.com/azure/cloud-hsm/network-security#required-ports",
+          "role": "cited"
+        },
+        {
+          "title": "Integrate Azure Cloud HSM with Private Link > How Private Link integration works",
+          "url": "https://learn.microsoft.com/azure/cloud-hsm/integrate-with-private-link#how-private-link-integration-works",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Cloud HSM FAQ",
+          "url": "https://learn.microsoft.com/azure/cloud-hsm/faq",
+          "role": "checked"
+        },
+        {
+          "title": "Secure Azure Cloud HSM",
+          "url": "https://learn.microsoft.com/azure/cloud-hsm/secure-cloud-hsm",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Also checked (no PQC content)"
+    },
+    {
+      "id": "on-premises-path-site-to-site-point-to-site-vpn-azure-vpn",
+      "title": "On-premises path - Site-to-site / Point-to-site VPN (Azure VPN Gateway) to the private endpoint IPs",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "VPN tunnel (S2S recommended, P2S supported) carrying the same TLS client channel; IPsec/IKE algorithms are not described in the Cloud HSM docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Cloud HSM docs only describe the topology; no IKEv2 PPK/RFC 8784 or PQ statements.",
+      "sources": [
+        {
+          "title": "Network security for Azure Cloud HSM > On-premises connectivity",
+          "url": "https://learn.microsoft.com/azure/cloud-hsm/network-security#on-premises-connectivity",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

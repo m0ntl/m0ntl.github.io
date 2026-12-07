@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-azure-attestation",
+  "name": "Microsoft Azure Attestation",
+  "categories": [
+    "security"
+  ],
+  "description": "A unified solution for remotely verifying the trustworthiness of a platform and integrity of the binaries running inside it.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-attestation/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – attestation providers have regional endpoints of the form `<provider>.<region-code>.attest.azure.net` (e.g., `myattestationprovider.eus.attest.azure.net`), HTTPS/TLS 1.2+, Entra ID auth. Providers expose a `publicNetworkAccess` property that can be set to `Disabled`. IP firewall rules: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported (private endpoint quickstart via PowerShell). Resource type `Microsoft.Attestation/attestationProviders`, group ID `standard`, private DNS zone `privatelink.attest.azure.net` (forwarder `attest.azure.net`). Not listed in the Private Link availability table. Current implementation: auto-approval only, and the subscription must be on an allow-list (contact service team/support) before creating PE."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureAttestation` (outbound; no regional scope). Managed identities supported for data-plane callers. Azure Policy can require `publicNetworkAccess: Disabled`."
+    }
+  },
+  "caveats": "PE needs subscription allow-listing (per the doc note). Official doc recommends Private Link + disabling public access for private-only providers.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/attestation/secure-attestation"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/attestation/private-endpoint-powershell"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. Data in transit uses TLS 1.2 or higher (1.3 not mentioned); policy signing documents RS256 only.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "customer-network",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with critical impact (3): 2 + 3 - 1 = 4. Issues signed attestation tokens that other services trust."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-data-plane-provider-region-attest-azure",
+      "title": "Public endpoint - HTTPS data plane (<provider>.<region>.attest.azure.net)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"all data in transit uses TLS 1.2 or higher\"; TLS 1.3 support and cipher/group settings: not documented.",
+      "algorithms": {
+        "text": "None documented. Attestation tokens are JWTs signed with a self-signed certificate; custom policies can be signed with RS256 (or unsigned) - classical."
+      },
+      "notes": "Searched attestation docs (overview, basic-concepts, faq, secure-attestation, author-sign-policy) for ML-KEM/ML-DSA/post-quantum/quantum: none.",
+      "sources": [
+        {
+          "title": "Secure Azure Attestation > Data protection",
+          "url": "https://learn.microsoft.com/azure/attestation/secure-attestation#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "How to author and sign an attestation policy > Creating the policy file in JSON Web Signature format",
+          "url": "https://learn.microsoft.com/azure/attestation/author-sign-policy#creating-the-policy-file-in-json-web-signature-format",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Attestation basic concepts",
+          "url": "https://learn.microsoft.com/azure/attestation/basic-concepts",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Attestation FAQ",
+          "url": "https://learn.microsoft.com/azure/attestation/faq",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-group-id-standard-privatelink-attest-azure-net",
+      "title": "Private endpoint (group ID standard, privatelink.attest.azure.net)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Private endpoint quickstart does not describe TLS parameters.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Subscription allow-listing required per the doc; same provider FQDN/TLS statement applies only by the general statement above (not scoped per path in docs).",
+      "sources": [
+        {
+          "title": "Quickstart: Set up a private endpoint for Azure Attestation (PowerShell)",
+          "url": "https://learn.microsoft.com/azure/attestation/private-endpoint-powershell",
+          "role": "checked"
+        },
+        {
+          "title": "Secure Azure Attestation > Network security",
+          "url": "https://learn.microsoft.com/azure/attestation/secure-attestation#network-security",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

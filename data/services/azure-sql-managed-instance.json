@@ -1,0 +1,135 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-sql-managed-instance",
+  "name": "Azure SQL Managed Instance",
+  "categories": [
+    "databases"
+  ],
+  "description": "Modernize SQL Server applications with a managed, always-up-to-date SQL instance in the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-sql/managed-instance/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Optional, must be explicitly enabled: `<mi_name>.public.<dns_zone>.database.windows.net`, port 3342, always Proxy; needs an admin to enable it on the instance and a network admin to allow port 3342 in the subnet NSG. Carries client traffic only (not failover groups/MI link). Enables access from Power BI, App Service, on-premises etc. without VPN."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes – group `managedInstance`, zone `privatelink.{dnsPrefix}.database.windows.net`; port 1433 only, one-direction, fixed IP; multiple private endpoints/VNets per instance; SQL admin approves/rejects (automatic if the requester has sufficient Azure RBAC permissions on the instance, otherwise manual); can't carry replication traffic (failover groups/MI link)."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – inbound injection into a dedicated subnet delegated to `Microsoft.Sql/managedInstances`; subnet can't be a gateway subnet and holds only SQL MI resources; requires an associated NSG and route table (service-managed rules/routes, e.g. `Microsoft.Sql-managedInstances_UseOnly_mi-*`); ≥32 IPs; VNet-local endpoint `<mi_name>.<dns_zone>.database.windows.net` on port 1433 (Proxy/Redirect) resolves to an internal load balancer IP in the subnet."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented as a target for MI in the pages consulted (the `Microsoft.Sql` endpoint pages cover SQL Database). Policy note: `contextualServiceEndpointPolicies` resources must be excluded from Azure Policy deny."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Reachable from the VNet, peered VNets, or VPN/ExpressRoute networks. Data plane depends on Azure Storage, Entra ID, telemetry services. Peered VNets with MI subnets must use different route tables and NSGs; global VNet peering doesn't work for subnets created before 2020-09-09. Microsoft peering on ExpressRoute circuits attached to the VNet causes availability issues (deployments expected to fail). Blocking `AzurePlatformDNS` tag may make MI unavailable. Resource locks can interfere."
+    }
+  },
+  "caveats": "See above (peering, Microsoft peering, locks, policy).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/connectivity-architecture-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/public-endpoint-configure"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/private-endpoint-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/vnet-subnet-determine-size"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS always enforced with minimum TLS 1.2; TLS 1.3 mentioned in shared SQL docs; no PQC documented on any endpoint. Azure Virtual Network encryption is not supported for MI.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "client-endpoints-vnet-local-mi-name-dns-zone-database-windows",
+      "title": "Client endpoints - VNet-local `<mi_name>.<dns_zone>.database.windows.net` (1433), optional public endpoint `<mi_name>.public.<dns_zone>.database.windows.net` (3342), private endpoint (1433)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SQL Database and SQL Managed Instance \"always enforce TLS encrypted connections\"; minimum TLS 1.2 \"is currently enforced\" for SQL Managed Instance (cannot be set lower); shared FAQ text refers to TLS 1.2 or TLS 1.3. Public-endpoint page says traffic \"is always encrypted if the client driver supports encryption\". Cipher suites/groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Public/private/VNet-local endpoints share the instance TLS setting; no per-endpoint crypto differences documented.",
+      "sources": [
+        {
+          "title": "Configure minimal TLS version in Azure SQL Managed Instance",
+          "url": "https://learn.microsoft.com/azure/azure-sql/managed-instance/minimal-tls-version-configure",
+          "role": "cited"
+        },
+        {
+          "title": "Azure SQL security overview > Transport Layer Security",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/security-overview#transport-layer-security-encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Public endpoint overview > Secure data in motion",
+          "url": "https://learn.microsoft.com/azure/azure-sql/managed-instance/public-endpoint-overview#secure-data-in-motion",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "control-plane-inside-the-delegated-subnet-service-agents",
+      "title": "Control plane inside the delegated subnet (service agents, dependencies on Azure Storage/Entra ID/telemetry)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"All control plane communications are encrypted and signed by using certificates\"; protocol versions and algorithms not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Doc also states VNet encryption (Azure Virtual Network encryption) is not supported for MI deployments.",
+      "sources": [
+        {
+          "title": "Connectivity architecture overview > Overview",
+          "url": "https://learn.microsoft.com/azure/azure-sql/managed-instance/connectivity-architecture-overview#overview",
+          "role": "cited"
+        },
+        {
+          "title": "Networking constraints",
+          "url": "https://learn.microsoft.com/azure/azure-sql/managed-instance/connectivity-architecture-overview#networking-constraints",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

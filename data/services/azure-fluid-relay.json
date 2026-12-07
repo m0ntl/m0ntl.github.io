@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-fluid-relay",
+  "name": "Azure Fluid Relay",
+  "categories": [
+    "web"
+  ],
+  "description": "Easily add real-time collaborative experiences to your apps with Fluid Framework.",
+  "url": "https://azure.microsoft.com/en-us/products/fluid-relay/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – clients connect to a service endpoint URL shown under \"Access Key\" in the portal (`https://<service endpoint>`), using HTTP(S) and WebSockets (socket.io; falls back to HTTP long-polling when WebSockets are blocked). Client auth via tenant-key-signed JWT tokens. Public access disable / IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented. Internally, service-to-service traffic to AKS, Cosmos DB and Blob Storage is TLS-encrypted inside Azure's VNet boundary protected by NSG rules (Microsoft-managed)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `MicrosoftAzureFluidRelay` (both directions; no regional scope; depends on `AzureFrontDoor.Frontend`). Customer-managed keys use a user-assigned managed identity; if the Key Vault has a firewall, enable \"Allow trusted Microsoft services to bypass this firewall\". Local dev server at `http://localhost:7070`."
+    }
+  },
+  "caveats": "Retirement: Not documented in official Learn/lifecycle docs. Limits: 100 simultaneous users per session; 700 KB per op; offline >1 min unsupported; resource can't move regions.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/resources/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/concepts/data-encryption"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/concepts/customer-managed-keys"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/reference/service-limits"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Client endpoint is HTTPS/WebSocket; docs state only that internal service-to-service traffic is TLS-encrypted.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "internet-facing",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with moderate impact (1): 3 + 1 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-service-endpoint-https-websocket-https-service-endpoint",
+      "title": "Public service endpoint (HTTPS + WebSocket, https://<service endpoint>) used by Fluid clients with JWT tenant-key tokens",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS endpoint (examples use https://); TLS version/cipher/groups not documented; JWTs signed with the tenant secret key (per docs).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No private endpoint or firewall documented. Searched azure-fluid-relay docs for TLS/ML-KEM/PQC/quantum: only the data-encryption note below.",
+      "sources": [
+        {
+          "title": "Connect to Azure Fluid Relay service",
+          "url": "https://learn.microsoft.com/azure/azure-fluid-relay/how-tos/connect-fluid-azure-service",
+          "role": "cited"
+        },
+        {
+          "title": "Authentication and authorization in Azure Fluid Relay",
+          "url": "https://learn.microsoft.com/azure/azure-fluid-relay/concepts/authentication-authorization",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Fluid Relay FAQ",
+          "url": "https://learn.microsoft.com/azure/azure-fluid-relay/resources/faq",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "internal-service-to-service-traffic-to-aks-cosmos-db-blob",
+      "title": "Internal service-to-service traffic (to AKS, Cosmos DB, Blob Storage)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"The service-to-service communication between Azure Fluid Relay and these resources is TLS encrypted\" inside the Azure virtual network boundary protected by network security rules; version not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Microsoft-managed; not customer-reachable.",
+      "sources": [
+        {
+          "title": "Data encryption in Azure Fluid Relay",
+          "url": "https://learn.microsoft.com/azure/azure-fluid-relay/concepts/data-encryption",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

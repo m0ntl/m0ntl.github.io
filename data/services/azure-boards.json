@@ -1,0 +1,124 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-boards",
+  "name": "Azure Boards",
+  "categories": [
+    "devops"
+  ],
+  "description": "Plan, track, and discuss work across your teams.",
+  "url": "https://azure.microsoft.com/en-us/products/devops/boards/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Part of Azure DevOps Services (SaaS): HTTPS 443 to `dev.azure.com`/`*.dev.azure.com` (and `{org}.visualstudio.com`); sign-in via `login.microsoftonline.com`, `*.vssps.visualstudio.com`. No private-only option documented; IP allowlisting is done on your own firewall/proxy."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable; Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Inbound from Azure DevOps (e.g., Azure Boards connecting to GitHub Enterprise Server / GitHub Enterprise Cloud with data residency; service hooks; audit streaming to Splunk) originates from the published regional IPs or the `AzureDevOps` service tag on 443. Outbound IP ranges and ExpressRoute /32 list as for Azure Artifacts. Entra Conditional Access applies."
+    }
+  },
+  "caveats": "Azure DevOps has no native IP allowlist setting; org data residency in 8 geographies.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/security/data-protection"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - Azure DevOps docs say only \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-443-dev-azure-com-dev-azure-com-org",
+      "title": "Public endpoint - HTTPS 443 (`dev.azure.com`, `*.dev.azure.com`, `{org}.visualstudio.com`; sign-in via `login.microsoftonline.com`, `*.vssps.visualstudio.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; Visual Studio uses TLS 1.2 and above; data encrypted in transit through HTTPS/SSL. TLS 1.3, cipher suites and groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "SaaS; no private endpoint or native IP allow-listing.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Allowed Domain URLs",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#allowed-domain-urls",
+          "role": "cited"
+        },
+        {
+          "title": "Data protection overview > Intrusion protection and response",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/data-protection#intrusion-protection-and-response",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "inbound-connections-from-azure-devops-e-g-to-github-enterprise",
+      "title": "Inbound connections from Azure DevOps (e.g., to GitHub Enterprise Server / Cloud, service hooks, audit streaming) and ExpressRoute path",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "443 only documented; TLS details not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Origin IPs / `AzureDevOps` service tag only.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Azure DevOps ExpressRoute connections",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#azure-devops-expressroute-connections",
+          "role": "checked"
+        },
+        {
+          "title": "Azure DevOps security overview",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/security-overview",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

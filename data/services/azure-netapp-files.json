@@ -1,0 +1,224 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-netapp-files",
+  "name": "Azure NetApp Files",
+  "categories": [
+    "storage"
+  ],
+  "description": "Enterprise-grade Azure file shares, powered by NetApp.",
+  "url": "https://azure.microsoft.com/en-us/products/netapp/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-supported",
+      "text": "None – volumes live in a delegated subnet; \"there's no connectivity to the Internet\" for that subnet. Accessed via private IPs (NFS/SMB) from the VNet, peered VNets, or on-premises."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for ANF volumes themselves (ANF isn't in the Private Link availability list). With Standard network features, ANF delegated subnet/clients can connect to private endpoints of other services (Basic can't)."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – dedicated subnet delegated to Azure NetApp Files (`Microsoft.NetApp/volumes`; doc also references `Microsoft.NetApp/elasticVolumes`). One delegated subnet per VNet; mask can't be changed after creation; /28 gives 11 usable IPs; recommended ≥ /26 (≥ /25 for SAP). A specific route is programmed for the subnet range. Can't share subnet with Azure Managed Lustre. Network features: Standard (NSGs and UDRs on delegated subnet, private-endpoint and service-endpoint connectivity, global/cross-region peering, ER FastPath, active/active VPN) vs Basic (no NSG/service endpoint on the subnet; delegation fails if you add them). From July 2026 only Standard is available for new/modified volumes; Basic requests are auto-upgraded."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Service endpoints can't be placed on the delegated subnet with Basic; Standard supports connectivity to service endpoints. ANF doesn't use a Microsoft.* endpoint for locking itself: Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Access from on-prem via ExpressRoute gateway or VPN gateway (incl. hub-spoke with gateway transit); no transit routing over VNet peering between spokes. UDR/NVA rules: prefix must be equal or more specific than the delegated subnet; for on-prem via gateway + firewall, add the volume IP (not aggregate) in the gateway route table. NSGs at NIC level not supported for ANF NICs. Cross-region peering incurs peering charges."
+    }
+  },
+  "caveats": "Standard V2 NAT gateway not supported. Basic-feature limits: 1000 IPs accessing volumes, no global peering.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-network-topologies"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-delegate-subnet"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-managed-lustre/amlfs-prerequisites"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. No public endpoint; protocol-level encryption is optional and classical (NFSv4.1 Kerberos AES-256, SMB3 AES-CCM/GCM, LDAP over TLS, replication TLS 1.2 AES-256-GCM).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 5
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "nfsv3-volumes-delegated-subnet-private-ips",
+      "title": "NFSv3 volumes (delegated subnet private IPs)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "\"NFSv3 protocol doesn't provide support for encryption, so this data-in-flight can't be encrypted\"; data-in-flight isn't encrypted by default.",
+      "algorithms": {
+        "text": "None (no cryptographic channel)"
+      },
+      "notes": "Traffic stays in the customer VNet / peered VNets / VPN / ExpressRoute.",
+      "sources": [
+        {
+          "title": "Security FAQs for Azure NetApp Files > Can the network traffic between the Azure VM and the storage be encrypted?",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/faq-security#can-the-network-traffic-between-the-azure-virtual-machine-vm-and-the-storage-be-encrypted",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "nfsv4-1-volumes-with-kerberos-krb5-krb5i-krb5p",
+      "title": "NFSv4.1 volumes with Kerberos (krb5/krb5i/krb5p)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Kerberos modes with AES-256 encryption (krb5p = privacy); computer account set to AES256; no TLS.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Kerberos encryption is optional (customer-configured); Azure Policy can require krb5p.",
+      "sources": [
+        {
+          "title": "Configure NFSv4.1 Kerberos encryption for Azure NetApp Files",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/configure-kerberos-encryption",
+          "role": "cited"
+        },
+        {
+          "title": "Azure NetApp Files security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-netapp-files-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Policy definitions for Azure NetApp Files",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-policy-definitions",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "smb3-volumes",
+      "title": "SMB3 volumes",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SMB encryption (AES-CCM on SMB 3.0, AES-GCM on SMB 3.1.1) enabled per share on request; not required by default.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Performance impact documented; no PQ statements.",
+      "sources": [
+        {
+          "title": "Azure NetApp Files SMB performance > SMB encryption",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-smb-performance#smb-encryption",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-to-directory-services-ldap-over-tls-ad-ds-ldap-servers",
+      "title": "Outbound to directory services (LDAP over TLS) - AD DS/LDAP servers",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "LDAP over TLS optionally enabled with an uploaded server CA certificate; TLS version not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Customer-side directory servers determine the TLS stack.",
+      "sources": [
+        {
+          "title": "Configure LDAP directory services for Azure NetApp Files NFS volumes",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/configure-directory-server",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "cross-region-cross-zone-replication-service-to-service-and",
+      "title": "Cross-region / cross-zone replication (service-to-service) and cache-volume cluster peering",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"TLS 1.2 AES-256 GCM encryption\" in addition to Azure MACsec (on by default). Cache-volume cluster peering example uses `-encryption-protocol-proposed tls-psk`.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Documents TLS 1.2 explicitly (TLS 1.3 not mentioned).",
+      "sources": [
+        {
+          "title": "Security FAQs for Azure NetApp Files > Is cross-region and cross-zone replication traffic encrypted?",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/faq-security#is-azure-netapp-files-cross-region-and-cross-zone-replication-traffic-encrypted",
+          "role": "cited"
+        },
+        {
+          "title": "Configure cache volumes > Create a cache volume",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/configure-cache-volumes#create-a-cache-volume",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "on-premises-hybrid-access-via-expressroute-or-vpn-gateway-to",
+      "title": "On-premises / hybrid access via ExpressRoute or VPN gateway to the delegated subnet",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Network topology only; gateway tunnel crypto is not described in ANF docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See [Azure NetApp Files network topologies](https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-network-topologies) (checked: no PQ content).",
+      "sources": [
+        {
+          "title": "Guidelines for Azure NetApp Files network planning",
+          "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-network-topologies",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

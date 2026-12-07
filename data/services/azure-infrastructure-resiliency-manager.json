@@ -1,0 +1,114 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-infrastructure-resiliency-manager",
+  "name": "Azure Infrastructure Resiliency Manager",
+  "categories": [
+    "management-and-governance"
+  ],
+  "description": "Define, validate, and achieve infrastructure resiliency goals.",
+  "url": "https://azure.microsoft.com/en-us/products/infrastructure-resiliency-manager",
+  "lifecycle": "preview",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Global, non-regional management service surfaced in the Azure portal (resiliency posture, goals, recommendations, drills, recovery orchestration plans, backup/recovery management); no dedicated customer endpoint, IP firewall or public-access toggle documented. Azure Copilot Resiliency Agent is in (public) preview; GitHub Copilot Resiliency Agent in limited preview."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for the service itself. It manages other services' resilience features (e.g., recommends/uses Azure Backup private endpoints for cyber recovery; private endpoints and CMK on a backup vault can only be enabled when the vault has no backups configured)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not applicable/Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Reads resource metadata through Azure Resource Manager and Azure Resource Graph; automatic application discovery uses the discovery agent's system-assigned managed identity with Reader on scope. Availability zone down drills can apply an NSG rule to simulate outages of services (e.g., Application Gateway, Firewall, NAT Gateway, API Management, Key Vault). Recovery plans orchestrate Azure Site Recovery/Backup resources (see those entries for network paths)."
+    }
+  },
+  "caveats": "Preview features (Resiliency Agent); some resources/configurations/regions unsupported.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/resiliency/infrastructure-resiliency-manager-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/resiliency/resiliency-agent-transparency"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/resiliency/availability-zone-down-drills-support-matrix"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/resiliency/resiliency-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/resiliency/tutorial-reconfigure-backup-alternate-vault"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. No TLS or PQC content in the resiliency docs.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-portal-arm-azure-resource-graph-management-plane-global",
+      "title": "Azure portal / ARM / Azure Resource Graph management plane (global service)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented. ARM minimum TLS 1.2 per ARM docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "It orchestrates Azure Backup and Site Recovery whose crypto is covered in their entries.",
+      "sources": [
+        {
+          "title": "Azure Infrastructure Resiliency Manager overview",
+          "url": "https://learn.microsoft.com/azure/resiliency/infrastructure-resiliency-manager-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Resiliency overview",
+          "url": "https://learn.microsoft.com/azure/resiliency/resiliency-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "checked"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/resiliency (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/resiliency",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (no TLS/PQC content)"
+    }
+  ]
+}

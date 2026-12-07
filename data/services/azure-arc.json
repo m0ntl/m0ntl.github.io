@@ -1,0 +1,177 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-arc",
+  "name": "Azure Arc",
+  "categories": [
+    "hybrid-multicloud"
+  ],
+  "description": "Secure, develop, and operate infrastructure, apps, and Azure services anywhere.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-arc/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Arc agents connect outbound only (TCP 443; all connections outbound unless noted) to public Azure Arc endpoints by default using the default internet route (optional proxy). Key endpoints (servers): `*.his.arc.azure.com`, `*.guestconfiguration.azure.com`, `management.azure.com`, `login.microsoftonline.com`, `*.login.microsoft.com`, `guestnotificationservice.azure.com`/`*.servicebus.windows.net`, `packages.microsoft.com`/`download.microsoft.com` (install), plus `*.<region>.arcdataservices.com` for Arc SQL Server. Kubernetes agents also need `<region>.dp.kubernetesconfiguration.azure.com`, `mcr.microsoft.com`, `*.data.mcr.microsoft.com`, `*.arc.azure.net`, `<region>.obo.arc.azure.com:8084` (Cluster Connect + Azure RBAC), etc."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Arc-enabled servers: supported via Azure Arc Private Link Scope (`Microsoft.HybridCompute/privateLinkScopes`, group ID `hybridcompute`; zones `privatelink.his.arc.azure.com`, `privatelink.guestconfiguration.azure.com`, `privatelink.dp.kubernetesconfiguration.azure.com`). Requires Connected Machine agent ≥1.4, ExpressRoute/VPN to a VNet in the same region as the machine; one scope per VNet; a machine connects to one scope; scope and machine same region. Arc-enabled Kubernetes: private link scope supported in preview (all regions where Arc-enabled Kubernetes is present, except South East Asia); Cluster Connect/custom locations, Arc-enabled data services and Container Apps on Arc aren't supported with private connectivity; only GitOps (Flux v2) and Azure Monitor extensions documented end-to-end over private link; resources with and without Private Link can't share the same VNet/DNS zone."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable to the agents (they run on-prem/other clouds). Azure Local does not support Arc Private Link scopes (see Azure Local)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags (outbound): `AzureArcInfrastructure` (allow the whole tag, not per-region), `AzureActiveDirectory`, `AzureTrafficManager`, `AzureResourceManager`, `Storage`, `AzureFrontDoor.Frontend` (required as of April 2026), `WindowsAdminCenter` if used. Azure Arc gateway (public endpoint option): reduces endpoints to `<prefix>.gw.arc.azure.com` plus a few (`management.azure.com`, `login.microsoftonline.com`, `<region>.login.microsoft.com`, `gbl.his.arc.azure.com`, `<region>.his.arc.azure.com`, `packages.microsoft.com`, `download.microsoft.com`); global service via Azure Front Door; ~2,000 Arc servers per gateway per region guideline; skip TLS inspection for the gateway endpoint. Proxy supported; Log Analytics gateway isn't supported as Arc agent proxy. Even with private link, Entra ID and Azure Resource Manager traffic goes over the default (internet) route unless a resource-management private link is configured; some endpoints stay public."
+    }
+  },
+  "caveats": "Remote access with Windows Admin Center or SSH isn't supported over private link. Azure Government/China tags: add public-cloud `AzureArcInfrastructure` IPs (required after Oct 28, 2025). Websockets must be allowed for `*.servicebus.*`.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-arc/servers/network-requirements"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-arc/servers/private-link-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-arc/kubernetes/network-requirements"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-arc/kubernetes/private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-arc/network-requirements-consolidated"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-local/concepts/firewall-requirements"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "Arc-enabled servers (Connected Machine agent) connections document TLS 1.2 and 1.3 with an enumerated classical cipher/curve list (secp521r1, secp256r1); Arc-enabled Kubernetes pages state only HTTPS and SSL/TLS; no PQC documented for any endpoint.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 3 relevant endpoints with documented evidence (endpoint scores 1). 2 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "customer-network",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with critical impact (3): 2 + 3 - 1 = 4. Hybrid control plane with identities and management access to on-premises and multicloud machines."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-agent-outbound-https-443-his-arc-azure-com",
+      "title": "Public endpoints - agent outbound HTTPS 443 (`*.his.arc.azure.com`, `*.guestconfiguration.azure.com`, `management.azure.com`, `login.microsoftonline.com`, `*.servicebus.windows.net` websockets, `<region>.dp.kubernetesconfiguration.azure.com`, `*.<region>.arcdataservices.com`, etc.)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "All HTTP connections use HTTPS and SSL/TLS with officially signed certificates. Machines must use TLS 1.2 and 1.3; from Connected Machine agent 1.56 (Windows) at least one of these suites must be configured: TLS 1.3 - TLS_AES_256_GCM_SHA384 (ECDH secp521r1) and TLS_AES_128_GCM_SHA256 (ECDH secp256r1); TLS 1.2 - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (secp521r1) and TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (secp256r1). The Arc SQL Server telemetry endpoint allows TLS 1.2 or 1.3 only.",
+      "algorithms": {
+        "text": "None documented (no ML-KEM / hybrid group in the enumerated list)."
+      },
+      "notes": "Classification is based on the page's explicit enumeration of required suites/groups; the page does not say PQ groups are unsupported. The enumeration is in the Arc-enabled servers sections; the Kubernetes network page states only that connections use HTTPS and SSL/TLS, so for Kubernetes endpoints (e.g. `<region>.dp.kubernetesconfiguration.azure.com`) TLS versions/groups are Not documented.",
+      "sources": [
+        {
+          "title": "Connected Machine agent network requirements > Cryptographic protocols",
+          "url": "https://learn.microsoft.com/azure/azure-arc/servers/network-requirements#cryptographic-protocols",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Arc network requirements (consolidated) > Cryptographic protocols",
+          "url": "https://learn.microsoft.com/azure/azure-arc/network-requirements-consolidated#cryptographic-protocols",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Arc-enabled Kubernetes network requirements > Details",
+          "url": "https://learn.microsoft.com/azure/azure-arc/kubernetes/network-requirements#details",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "azure-arc-gateway-prefix-gw-arc-azure-com-public-endpoint-option",
+      "title": "Azure Arc gateway (`<prefix>.gw.arc.azure.com`, public endpoint option)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "A TLS session is established between the Arc proxy and the Arc gateway in Azure; a nested HTTP CONNECT carries an inner TLS session to the target. TLS versions / ciphers for the gateway are not stated; TLS inspection is not recommended.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The Arc gateway page does not state which TLS policy applies and does not reference the Azure Front Door TLS key exchange policy.",
+      "sources": [
+        {
+          "title": "Azure Arc gateway > Azure Arc gateway and TLS inspection",
+          "url": "https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway#azure-arc-gateway-and-tls-inspection",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-azure-arc-private-link-scope-hybridcompute",
+      "title": "Private endpoint - Azure Arc Private Link Scope (`hybridcompute`) over ExpressRoute / VPN",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; the page describes DNS zones, scope/VNet limits and supported scenarios only.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link changes the network path, not documented crypto. Arc Kubernetes private link page also has no TLS/quantum statements.",
+      "sources": [
+        {
+          "title": "Use Azure Private Link to connect servers to Azure Arc",
+          "url": "https://learn.microsoft.com/azure/azure-arc/servers/private-link-security",
+          "role": "checked"
+        },
+        {
+          "title": "Private connectivity for Arc-enabled Kubernetes",
+          "url": "https://learn.microsoft.com/azure/azure-arc/kubernetes/private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Azure Arc-enabled servers",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-arc-enabled-servers-security-baseline",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

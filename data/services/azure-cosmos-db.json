@@ -1,0 +1,178 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-cosmos-db",
+  "name": "Azure Cosmos DB",
+  "categories": [
+    "databases",
+    "internet-of-things"
+  ],
+  "description": "Build or modernize scalable, high-performance apps.",
+  "url": "https://azure.microsoft.com/en-us/products/cosmos-db/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – account endpoints per API (e.g. `*.documents.azure.com`, `*.mongo.cosmos.azure.com`, `*.cassandra.cosmos.azure.com`, `*.gremlin.cosmos.azure.com`, `*.table.cosmos.azure.com`), reachable from the internet by default provided requests carry a valid authorization token. IP firewall (CIDR list; \"Selected networks\"); non-matching requests get 403. Rule changes take up to 15 minutes. `publicNetworkAccess` can be set to Disabled (takes precedence over \"Accept connections from within Azure datacenters\", which adds 0.0.0.0). Portal-access switch adds Azure portal middleware IPs (not available as a service tag). Changing the public network access setting removes previously set firewall IPs. Ports/protocols: not stated in the pages consulted."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA, all public/Gov/China regions. Group IDs / private DNS zones: `Sql` → `privatelink.documents.azure.com`; `SqlDedicated` (dedicated gateway) → `privatelink.sqlx.cosmos.azure.com`; `MongoDB` → `privatelink.mongo.cosmos.azure.com`; `Cassandra` → `privatelink.cassandra.cosmos.azure.com`; `Gremlin` → `privatelink.gremlin.cosmos.azure.com`; `Table` → `privatelink.table.cosmos.azure.com`; `Analytical` → `privatelink.analytics.cosmos.azure.com`. Gremlin/Table accounts can also use the `Sql` group. Accessible from peered VNets and on-premises via VPN/ExpressRoute private peering. Limit 200 private endpoints per account; a rejected connection can't be re-approved (re-create it). With an approved private endpoint, the portal \"All networks\" option is unavailable. Sov. cloud zones differ (e.g. `privatelink.documents.azure.us`, `.azure.cn`)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not injected into a VNet (multitenant PaaS); VNet access via private endpoint or service endpoint rules."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – `Microsoft.AzureCosmosDB`, GA all regions; add subnet to the account's VNet rules (up to ~15 min to propagate); traffic switches from public IP to VNet/subnet identity, so existing IP firewall rules for that subnet's public IP stop matching. Applies to NoSQL, MongoDB, Cassandra, Gremlin, Table. \"Standard service endpoint\" with network identifiers/NSP integration is Public Preview for Cosmos DB."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Network Security Perimeter (Public Preview) can secure inbound, intra-perimeter, and outbound traffic. Outbound IP ranges available via Service Tags download/Service Tag Discovery API. Private Link doesn't stop public DNS from resolving account endpoints; filtering is at application level."
+    }
+  },
+  "caveats": "Network Security Perimeter support is Public Preview. Azure Cosmos DB for PostgreSQL (`Microsoft.DBforPostgreSQL/serverGroupsv2`) / Azure DocumentDB (`Microsoft.DocumentDB/mongoClusters`) rows appear in the private-endpoint DNS table under separate zones (`privatelink.postgres.cosmos.azure.com`, `privatelink.mongocluster.cosmos.azure.com`).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-firewall"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-vnet-service-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-nsp"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Classical TLS only documented: TLS 1.2 minimum (TLS 1.3 enabled on public endpoints); no PQC/hybrid key exchange documented on any endpoint.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-account-endpoints-per-api-documents-azure-com",
+      "title": "Public endpoint - account endpoints per API (`*.documents.azure.com`, `*.mongo.cosmos.azure.com`, `*.cassandra.cosmos.azure.com`, `*.gremlin.cosmos.azure.com`, `*.table.cosmos.azure.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 or higher only (TLS 1.0/1.1 deprecated Aug 31, 2025). Docs say TLS 1.3 support was enabled on public endpoints platform-wide (from March 31, 2025); TLS 1.3 cipher suites cited: TLS_AES_256_GCM_SHA384 and TLS_AES_128_GCM_SHA256. Per-account `minimalTlsVersion` accepts only `Tls12` (default); the portal option is disabled for API kinds that only support TLS 1.2, and the page lists TLS 1.2 for MongoDB, Cassandra, Table, SQL and Graph. The per-API security pages recommend \"use and enforce TLS 1.3\", but no TLS 1.3 minimum setting is documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Supported groups/key-exchange policy not documented; TLS 1.3 being enabled is a prerequisite only, not PQ evidence.",
+      "sources": [
+        {
+          "title": "Prepare for upcoming TLS 1.3 support for Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/tls-support",
+          "role": "cited"
+        },
+        {
+          "title": "Minimum TLS enforcement > How minimum TLS version enforcement works",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/self-serve-minimum-tls-enforcement#how-minimum-tls-version-enforcement-works-in-azure-cosmos-db",
+          "role": "cited"
+        },
+        {
+          "title": "Security for NoSQL > Transport security",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/security#transport-security",
+          "role": "cited"
+        },
+        {
+          "title": "MongoDB",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/mongodb/security#transport-security",
+          "role": "cited"
+        },
+        {
+          "title": "Cassandra",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/cassandra/security#transport-security",
+          "role": "cited"
+        },
+        {
+          "title": "Gremlin",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/gremlin/security#transport-security",
+          "role": "cited"
+        },
+        {
+          "title": "Table",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/table/security#transport-security",
+          "role": "cited"
+        },
+        {
+          "title": "Security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cosmos-db-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        }
+      ],
+      "sourcesNote": "(same section in)"
+    },
+    {
+      "id": "private-endpoint-private-link-sql-sqldedicated-mongodb",
+      "title": "Private endpoint (Private Link; Sql, SqlDedicated, MongoDB, Cassandra, Gremlin, Table, Analytical sub-resources), service endpoint `Microsoft.AzureCosmosDB`, Network Security Perimeter (preview), on-premises via VPN/ExpressRoute",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Account-level TLS settings above apply to the account; the TLS 1.3 article scopes TLS 1.3 enablement to \"public endpoints\" and says nothing specific about private-endpoint/service-endpoint paths.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "ExpressRoute/VPN encryption not described in Cosmos DB docs.",
+      "sources": [
+        {
+          "title": "Configure Azure Private Link",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-private-endpoints",
+          "role": "checked"
+        },
+        {
+          "title": "Configure VNet service endpoint",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-vnet-service-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Configure NSP",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/how-to-configure-nsp",
+          "role": "checked"
+        },
+        {
+          "title": "Prepare for TLS 1.3",
+          "url": "https://learn.microsoft.com/azure/cosmos-db/tls-support",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

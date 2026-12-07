@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-language-in-foundry-tools",
+  "name": "Azure Language in Foundry Tools",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Build apps that understand, analyze, and generate human language with AI.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/language",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, `Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN]; Language Studio from a VNet needs tags AzureActiveDirectory, AzureFrontDoor.Frontend, AzureResourceManager, CognitiveServicesManagement, CognitiveServicesFrontEnd."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported (shared Foundry Tools PE; sub-resource `account`; GA). Language secure-deployment guidance recommends private endpoints, service endpoints and firewall rules. Custom question answering: private endpoint support is to the Foundry IQ (Azure AI Search) service – enabling it requires giving the language resource's identity Contributor on the Search service, setting the Search \"Endpoint connectivity data\" to Private (up to ~30 min), and setting Language networking to \"Selected Networks and private endpoints\"."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented for the service. Language containers can be deployed in isolated/disconnected environments (docker) – Text Analytics for health explicitly mentioned."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Included in `CognitiveServicesManagement` tag."
+    }
+  },
+  "caveats": "Question answering: changing the Search service after enabling private access makes the language resource unusable; switching Search networking back to Public breaks the PE connection.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/language-service/secure-deployment"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/language-service/question-answering/how-to/network-isolation"
+    },
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "SE"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-private-endpoint-account-and-service-endpoint",
+      "title": "Public endpoint, private endpoint (`account`) and service-endpoint path – HTTPS data plane (incl. Language Studio access)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; TLS 1.2 enforced, TLS 1.3 optional; no cipher/group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Shared Foundry Tools statement.",
+      "sources": [
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cognitive-services-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Language service secure deployment",
+          "url": "https://learn.microsoft.com/azure/ai-services/language-service/secure-deployment",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "custom-question-answering-azure-ai-search-private-connection",
+      "title": "Custom question answering → Azure AI Search private connection (Language resource identity to Search private endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No TLS or PQ statement for this hop in the network-isolation article.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Search side TLS 1.2/1.3 is described in the Foundry IQ entry.",
+      "sources": [
+        {
+          "title": "Question answering network isolation",
+          "url": "https://learn.microsoft.com/azure/ai-services/language-service/question-answering/how-to/network-isolation",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

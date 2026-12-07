@@ -1,0 +1,204 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-data-factory",
+  "name": "Azure Data Factory",
+  "categories": [
+    "analytics",
+    "databases"
+  ],
+  "description": "Hybrid data integration at enterprise scale, made easy.",
+  "url": "https://azure.microsoft.com/en-us/products/data-factory/",
+  "descriptionByCategory": {
+    "databases": "Simplify hybrid data integration at enterprise scale."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – `*.{region}.datafactory.azure.net`, portal `adf.azure.com`, HTTPS 443. Public network access can be disabled when Private Link is configured; **disabling applies only to the self-hosted IR, not to Azure IR and SSIS IR** (store credentials in Azure Key Vault if Private Link + blocked public access). Azure IR uses regional IP ranges (service tag `DataFactory.<region>`; IP range shared with Fabric Data Factory)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes (GA; public/Gov/China regions). Sub-resources `dataFactory` (zone `privatelink.datafactory.azure.net`) and `portal` (`privatelink.adf.azure.com`). Only applies to self-hosted IR ↔ Data Factory communication (commands + interactive authoring); not supported for Azure Synapse; auto-updated new self-hosted IR version not supported with PE; a portal PE doesn't stop others using the portal publicly."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "(1) **Managed virtual network** + managed private endpoints for the Azure IR (same region as the factory; existing IR can't be converted; custom DNS not supported; all outbound ports open via public endpoints). (2) **Azure-SSIS IR VNet injection** – Standard or Express injection into a customer VNet/subnet (not GatewaySubnet; NSG guidance; static public IPs or NAT gateway for outbound). (3) Self-hosted IR on a VM in a VNet or on-prem."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Azure-SSIS IR joined to a subnet can reach Azure data stores secured with VNet service endpoints (e.g. SQL DB hosting SSISDB with a VNet rule requires same VNet/subnet). ADF itself isn't in the service-endpoint list."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `DataFactory` (both, regional) and `DataFactoryManagement` (outbound). **Trusted service** setting (Legacy vs **Modern** mode) for firewall bypass to Storage/Key Vault; legacy retires August 2027. Self-hosted IR is outbound-only (443; `*.servicebus.windows.net`, `download.microsoft.com`); ExpressRoute/IPsec VPN for on-prem ↔ VNet paths."
+    }
+  },
+  "caveats": "Managed VNet private endpoint to HDInsight needs Private Link service + LB; \"both sides exposed to private link\" known limitation; Express VNet injection not available in some regions.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/data-factory-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/managed-virtual-network-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/join-azure-ssis-integration-runtime-virtual-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/azure-ssis-integration-runtime-express-virtual-network-injection"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/data-movement-security-considerations"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/azure-integration-runtime-ip-addresses"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-factory/modern-trusted-service"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - docs state TLS 1.2 for data movement and HTTPS/TLS/IPsec for hybrid paths; TLS 1.3 and PQC are not documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Holds credentials to many data stores and moves their data."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-service-portal-https-region-datafactory-azure",
+      "title": "Public endpoint - service/portal HTTPS (`*.{region}.datafactory.azure.net`, `adf.azure.com`) and Azure IR outbound data movement to cloud data stores",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"If the cloud data store supports HTTPS or TLS, all data transfers between data movement services in Data Factory and a cloud data store are via secure channel HTTPS or TLS\"; \"TLS version used is 1.2\". TLS 1.3 not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Applies to Azure IR traffic to data stores; Managed VNet IR uses the same documented TLS statement.",
+      "sources": [
+        {
+          "title": "Data movement security considerations > Data encryption in transit",
+          "url": "https://learn.microsoft.com/azure/data-factory/data-movement-security-considerations#data-encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Data Factory",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/data-factory-security-baseline",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoints-datafactory-portal-and-managed-vnet-managed",
+      "title": "Private endpoints (`dataFactory`, `portal`) and Managed VNet managed private endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented beyond the general data-movement statement; Private Link pages contain no TLS/PQC content.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link applies to self-hosted IR to Data Factory communication.",
+      "sources": [
+        {
+          "title": "Azure Private Link for Azure Data Factory",
+          "url": "https://learn.microsoft.com/azure/data-factory/data-factory-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Managed virtual network and managed private endpoints",
+          "url": "https://learn.microsoft.com/azure/data-factory/managed-virtual-network-private-endpoint",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "self-hosted-ir-outbound-443-service-bus-and-hybrid-on-premises",
+      "title": "Self-hosted IR (outbound 443, Service Bus) and hybrid on-premises paths (IPsec VPN / ExpressRoute)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"All data transfers are via secure channel HTTPS and TLS over TCP\"; IPsec VPN or ExpressRoute can additionally secure the on-premises-to-Azure channel; IKE/IPsec algorithms and PPK are not documented. Self-hosted IR/SSIS guidance describes enforcing TLS 1.2 only; FIPS-compliant encryption is called out as problematic.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "IPsec VPN specifics belong to VPN Gateway docs (not in this batch).",
+      "sources": [
+        {
+          "title": "Data movement security considerations > Encryption in transit (hybrid scenarios)",
+          "url": "https://learn.microsoft.com/azure/data-factory/data-movement-security-considerations#encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Run an SSIS package with the self-hosted IR as a proxy > Enforce TLS 1.2",
+          "url": "https://learn.microsoft.com/azure/data-factory/self-hosted-integration-runtime-proxy-ssis",
+          "role": "cited"
+        },
+        {
+          "title": "Create a self-hosted integration runtime",
+          "url": "https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "azure-ssis-ir-vnet-injection-standard-express-outbound-to-data",
+      "title": "Azure-SSIS IR VNet injection (Standard/Express) - outbound to data stores",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented on the injection pages.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Network configuration (NSG, NAT, service endpoints) only.",
+      "sources": [
+        {
+          "title": "Join Azure-SSIS IR to a virtual network",
+          "url": "https://learn.microsoft.com/azure/data-factory/join-azure-ssis-integration-runtime-virtual-network",
+          "role": "checked"
+        },
+        {
+          "title": "Express virtual network injection",
+          "url": "https://learn.microsoft.com/azure/data-factory/azure-ssis-integration-runtime-express-virtual-network-injection",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

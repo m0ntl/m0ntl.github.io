@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-defender-for-cloud",
+  "name": "Microsoft Defender for Cloud",
+  "categories": [
+    "hybrid-multicloud",
+    "security"
+  ],
+  "description": "Extend threat protection to any infrastructure.",
+  "url": "https://azure.microsoft.com/en-us/products/defender-for-cloud/",
+  "descriptionByCategory": {
+    "security": "Protect your multi-cloud and hybrid environments."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "SaaS control plane (portal/ARM). Workload-side agents/sensors connect to public Defender endpoints by default (e.g., Defender for Servers uses Azure Arc extension – Arc endpoints and ports must be open; multicloud connectors need outbound 443 to GCP/AWS API URLs and `gbl.his.arc.azure.com`; GCP also `agentonboarding.defenderforservers.security.azure.com`)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Microsoft Security Private Link (resource type `Microsoft.Security/privateLinks`, sub-resource/group ID `containers`). Currently supports only Defender for Containers scenarios; not supported in sovereign clouds (Azure Government, 21Vianet). Private DNS zone `privatelink.cloud.defender.microsoft.com` (for `*.cloud.defender.microsoft.com`; subdomain `*.defender.microsoft.com`); approval workflow; can be accessed from on-prem via VPN/ExpressRoute private peering. For network-isolated workloads it replaces AMPLS and Azure Firewall egress rules (for those scenarios). GA/Preview label: Not stated on the pages reviewed."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Hybrid/multicloud via Azure Arc (see Azure Arc). Related Defender service tags exist for other Defender products (`MicrosoftDefenderForEndpoint`, `AzureAdvancedThreatProtection`, `MicrosoftCloudAppSecurity`), but none specific to Defender for Cloud is documented."
+    }
+  },
+  "caveats": "Private endpoints add Private Link costs. Private Link coverage limited to containers sub-resource.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/defender-for-cloud/concept-private-links"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/defender-for-cloud/configure-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/defender-for-cloud/support-matrix-defender-for-servers"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - Defender for Cloud docs and its security baseline contain no TLS or PQC statements for any endpoint.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-portal-arm-control-plane-and-agent-sensor",
+      "title": "Public endpoints - portal / ARM control plane and agent/sensor connections to Defender endpoints (e.g., Defender for Servers via Azure Arc; multicloud connector outbound 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented. For Arc-based collection, the Azure Arc docs document TLS 1.2 / 1.3 with classical suites (see Azure Arc).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Azure-wide statement (not Defender specific) is TLS 1.2 or later.",
+      "sources": [
+        {
+          "title": "Support matrix for Defender for Servers",
+          "url": "https://learn.microsoft.com/azure/defender-for-cloud/support-matrix-defender-for-servers",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/microsoft-defender-for-cloud-security-baseline",
+          "role": "checked"
+        },
+        {
+          "title": "Azure encryption overview > TLS encryption",
+          "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#tls-encryption",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-microsoft-security-private-link-microsoft",
+      "title": "Private endpoint - Microsoft Security Private Link (`Microsoft.Security/privateLinks`, `containers` sub-resource, `privatelink.cloud.defender.microsoft.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; the pages describe DNS, approval workflow and scope only.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Limited to Defender for Containers scenarios; not available in sovereign clouds.",
+      "sources": [
+        {
+          "title": "Private links in Defender for Cloud",
+          "url": "https://learn.microsoft.com/azure/defender-for-cloud/concept-private-links",
+          "role": "checked"
+        },
+        {
+          "title": "Configure private endpoints",
+          "url": "https://learn.microsoft.com/azure/defender-for-cloud/configure-private-endpoints",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

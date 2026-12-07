@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-ai-immersive-reader",
+  "name": "Azure AI Immersive Reader",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Empower users of all ages and abilities to read and comprehend text.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-immersive-reader/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes; Immersive Reader is a standalone web app/service: the client library renders an iframe on your web app and talks to the Immersive Reader backend; resource is a Foundry Tools (`Microsoft.CognitiveServices`) resource. Specific FQDNs/ports: Not documented on pages reviewed. Docs state it doesn't store customer data."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented specifically; the Immersive Reader TOC links to the shared Foundry Tools virtual-networks article ([CSVN]). Not named in the `CognitiveServicesManagement` included-services list."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Shared `Microsoft.CognitiveServices` endpoint applies to CognitiveServices accounts ([SE]); Immersive-Reader-specific statement: Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    }
+  },
+  "caveats": "Because the browser client calls the backend directly (iframe), restricting the resource with private endpoint/firewall may affect end-user access – this interaction is Not documented in pages reviewed.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/how-to-create-immersive-reader"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/toc.json",
+      "note": "TOC reviewed"
+    },
+    {
+      "ref": "CSVN"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; no service-specific TLS information found.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-immersive-reader-backend-called-from-the-client",
+      "title": "Public endpoint – Immersive Reader backend called from the client library iframe (HTTPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not stated on the Immersive Reader overview; the shared Foundry Tools page states its endpoints enforce TLS 1.2, optionally TLS 1.3, but does not name Immersive Reader.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private endpoint/service-endpoint behavior for Immersive Reader is not documented.",
+      "sources": [
+        {
+          "title": "Immersive Reader overview",
+          "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Foundry Tools security features",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

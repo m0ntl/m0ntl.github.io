@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-nat-gateway",
+  "name": "Azure NAT Gateway",
+  "categories": [
+    "networking"
+  ],
+  "description": "Provide highly reliable, secure, and scalable outbound connectivity to the internet.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-nat-gateway",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Provides outbound-only internet connectivity via associated public IPs/prefixes (Standard: up to 16 IPv4; StandardV2: 16 IPv4 + 16 IPv6). No unsolicited inbound connections; only return packets of outbound flows."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable / not listed."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Associated with subnets (all subnets in a VNet can share one; Standard is zonal (single availability zone) and serves subnets in a single VNet; StandardV2 is zone-redundant). Cannot be deployed in a gateway subnet or a subnet containing SQL managed instances. Doesn't work with Basic resources (Basic LB/Basic public IP). Standard NAT needs Standard public IPs; StandardV2 needs StandardV2 public IPs. Takes precedence over LB outbound rules, instance-level public IPs, and Azure Firewall – except a UDR for 0.0.0.0/0 to an NVA or virtual network gateway overrides it."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable; NAT gateway IPs aren't used for same-region Azure Storage (same-region traffic uses private Azure addresses; use service endpoints/private endpoints instead of IP rules)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Backend VMs of a Standard internal LB need an explicit outbound method such as NAT Gateway (default outbound access is being retired – new VNets default to private subnets after March 31, 2026). DDoS Protection for StandardV2 public IPs is in preview (not for Standard SKU; no custom policy). StandardV2 offers flow logs (VNet flow logs for Standard), 100 Gbps vs 50 Gbps, NAT64."
+    }
+  },
+  "caveats": "Can't upgrade Standard→StandardV2 (replace). StandardV2 not available in some regions (list in overview) and has known issues with existing outbound connections when added to a subnet.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/nat-gateway/nat-sku"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/nat-gateway/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/load-balancer/load-balancer-faqs"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "Not applicable - outbound SNAT only; no cryptographic channel or PQC statements documented.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "outbound-only-public-ip-prefix-connectivity-standard-and",
+      "title": "Outbound-only public IP / prefix connectivity (Standard and StandardV2)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "No TLS/IPsec behaviour documented; NAT translates flows of resources in the subnet and allows only return packets for outbound flows.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: NAT Gateway overview, SKU comparison, FAQ; MicrosoftDocs/azure-docs nat-gateway folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "What is Azure NAT Gateway?",
+          "url": "https://learn.microsoft.com/azure/nat-gateway/nat-overview",
+          "role": "cited"
+        },
+        {
+          "title": "Azure NAT Gateway FAQ",
+          "url": "https://learn.microsoft.com/azure/nat-gateway/faq",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

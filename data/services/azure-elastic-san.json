@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-elastic-san",
+  "name": "Azure Elastic SAN",
+  "categories": [
+    "storage"
+  ],
+  "description": "Elastic SAN is a cloud-native Storage Area Network (SAN) service built on Azure. Gain access to an end-to-end experience like your on-premises SAN.",
+  "url": "https://azure.microsoft.com/en-us/products/storage/elastic-san/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, optional – public network access is set at the SAN level (enable/disable). Even when enabled, volume groups deny public access by default; allow per volume group via storage service endpoints + virtual network rules (≤200 per volume group). Clients connect with iSCSI (CRC-32C digest option per volume group)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported (per volume group). Resource type `Microsoft.ElasticSan/elasticSans`, group ID = volume group name (DNS table lists sub-resource `volumegroup`); DNS zone `privatelink.blob.core.windows.net` (forwarder `blob.storage.azure.net`). Each PE uses up to 20 IPs from the subnet. SAN and VNet can be in different RGs/regions/subscriptions/tenants. Needs Elastic SAN Volume Group Owner role; approval permission `Microsoft.ElasticSan/elasticSans/PrivateEndpointConnectionsApproval/action`. Microsoft recommends PEs over service endpoints; disable public access if using only PEs. Network policies available for granular control."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not injected."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – uses Storage service endpoints; `Microsoft.Storage.Global` recommended (`Microsoft.Storage` supported for compatibility; can't coexist on one subnet)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Accessible from peered VNets and on-premises over VPN/ExpressRoute (via PE). Works with VMs, Azure VMware Solution, AKS."
+    }
+  },
+  "caveats": "Storage service endpoint policies aren't supported – Elastic SAN blocks iSCSI from subnets using a service endpoint policy; use a dedicated subnet without one. Deleted/recreated subnet loses its rule. Some OSes (RHEL/Fedora family) don't support iSCSI data digests – don't enable CRC protection for them.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-configure-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-configure-service-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "No PQC. Docs state encryption in transit is not supported for Elastic SAN iSCSI (and for Next Generation iSCSI volume groups).",
+    "score": {
+      "state": "scored",
+      "value": 0,
+      "basis": "curated",
+      "rationale": "Microsoft documents encryption in transit as not supported for Elastic SAN iSCSI (and for Next Generation iSCSI volume groups), so no quantum-safe in-transit option is currently possible. Reassess if in-transit encryption is introduced.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "iscsi-data-path-public-service-endpoint-access-and-private",
+      "title": "iSCSI data path (public service-endpoint access and private endpoint per volume group)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "scored",
+        "value": 0,
+        "basis": "curated",
+        "rationale": "Encryption in transit is documented as not supported on the iSCSI data path (CRC-32C is integrity-only and CHAP is authentication), so this path cannot currently be quantum safe."
+      },
+      "protocols": "iSCSI; feature table: \"Encryption in transit: not supported\"; CRC-32C digest option is integrity-only and CHAP is authentication. Next Generation: encryption in transit \"isn't currently supported\" for General Purpose iSCSI volume groups (hardware-based encryption with platform-managed keys is mentioned for direct-attach volume groups).",
+      "algorithms": {
+        "text": "None (no cryptographic channel documented)"
+      },
+      "notes": "Elastic SAN Next Generation is preview.",
+      "sources": [
+        {
+          "title": "What is Azure Elastic SAN? > Support for Azure Storage features",
+          "url": "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-introduction#support-for-azure-storage-features",
+          "role": "checked"
+        },
+        {
+          "title": "Elastic SAN Next Generation planning > Encryption",
+          "url": "https://learn.microsoft.com/azure/storage/elastic-san/next-generation-planning#encryption",
+          "role": "checked"
+        },
+        {
+          "title": "Elastic SAN networking",
+          "url": "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-networking",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "github-advanced-security-for-azure-devops",
+  "name": "GitHub Advanced Security for Azure DevOps",
+  "categories": [
+    "devops"
+  ],
+  "description": "Develop securely from inception to ship.",
+  "url": "https://azure.microsoft.com/en-us/products/devops/github-advanced-security",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Feature of Azure DevOps Services (SaaS); uses Azure DevOps endpoints plus `advsec.dev.azure.com` and `governance.dev.azure.com` (or `{org}.advsec.visualstudio.com`, `{org}.governance.visualstudio.com` for legacy-domain orgs), HTTPS 443."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented for the service. Scanning runs as pipeline tasks on Microsoft-hosted or self-hosted agents (self-hosted pool recommended if repos need private-network access)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Self-hosted agents behind a firewall must allowlist `https://governance.dev.azure.com`, `https://dev.azure.com`, `https://advsec.dev.azure.com` (or visualstudio.com equivalents) so the dependency-scanning task can fetch advisory data; the task downloads .NET if missing and CodeQL bundle must be in agent tool cache. General Azure DevOps IP ranges/service tag also apply."
+    }
+  },
+  "caveats": "Requires allowlist updates for self-hosted agents; no private-network-only option documented.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/devops/repos/security/configure-github-advanced-security-features"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/devops/repos/security/github-advanced-security-code-scanning"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - Azure DevOps docs only say \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-443-advsec-dev-azure-com-governance-dev",
+      "title": "Public endpoint - HTTPS 443 (`advsec.dev.azure.com`, `governance.dev.azure.com`, `{org}.advsec.visualstudio.com`, `{org}.governance.visualstudio.com`) plus the standard Azure DevOps endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; Visual Studio uses TLS 1.2 and above; data encrypted in transit through HTTPS/SSL. TLS 1.3, ciphers and groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Feature of Azure DevOps Services; no private endpoint documented.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Allowed Domain URLs",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#allowed-domain-urls",
+          "role": "cited"
+        },
+        {
+          "title": "Data protection overview > Intrusion protection and response",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/data-protection#intrusion-protection-and-response",
+          "role": "cited"
+        },
+        {
+          "title": "Configure GitHub Advanced Security for Azure DevOps features",
+          "url": "https://learn.microsoft.com/azure/devops/repos/security/configure-github-advanced-security-features",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-from-self-hosted-microsoft-hosted-pipeline-agents",
+      "title": "Outbound from self-hosted / Microsoft-hosted pipeline agents running the scanning tasks (to `governance.dev.azure.com`, `dev.azure.com`, `advsec.dev.azure.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS allow-list only; TLS details not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Agent-side crypto depends on the agent OS/runtime and is not described.",
+      "sources": [
+        {
+          "title": "Configure GitHub Advanced Security for Azure DevOps features",
+          "url": "https://learn.microsoft.com/azure/devops/repos/security/configure-github-advanced-security-features",
+          "role": "checked"
+        },
+        {
+          "title": "Code scanning for GitHub Advanced Security for Azure DevOps",
+          "url": "https://learn.microsoft.com/azure/devops/repos/security/github-advanced-security-code-scanning",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

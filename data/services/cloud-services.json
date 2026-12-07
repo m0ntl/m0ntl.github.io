@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "cloud-services",
+  "name": "Cloud Services",
+  "categories": [
+    "compute"
+  ],
+  "description": "Create highly-available, infinitely-scalable cloud applications and APIs.",
+  "url": "https://azure.microsoft.com/en-us/products/cloud-services/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Cloud Services (extended support) deployments get a Public IP (ARM public IP resource, optional DNS label) and load balancer; endpoints defined in .csdef/.cscfg. Cloud Services (classic) is retired/shut down (see Caveats). IP firewall / disable-public-access: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Cloud Services (extended support) deployments must be in an ARM virtual network (referenced in NetworkConfiguration of .cscfg); no dedicated subnet required (VNet-integration table lists Cloud Service as VNet (classic) only, No dedicated subnet). Public IPs, load balancers, NSGs and route tables must live in the same VNet/region (and the LB/NSG/route tables in the same resource group)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "NSGs and route tables attach to the VNet/subnet; VPN/ExpressRoute via the VNet. Key Vault required for certificates."
+    }
+  },
+  "caveats": "Cloud Services (classic) deprecated Sept 1, 2024 (running deployments stopped from Oct 2024). Cloud Services (extended support) deprecated as of March 31, 2025 and fully retired March 31, 2027. Extended support doesn't support multiple slots (use VIP swap between two deployments).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/deploy-prerequisite"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/cloud-services/cloud-services-choose-me"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented; docs only state TLS 1.2 enforcement in Guest OS Family 6. Service is being retired (extended support retires March 31, 2027). No PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-public-ip-load-balancer-endpoints-defined-in",
+      "title": "Public endpoints - Public IP / load balancer endpoints defined in .csdef/.cscfg (customer HTTPS/TCP listeners in role instances)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS is terminated by the customer's role code on the guest OS. Guest OS Family 6 enforces TLS 1.2 by disabling TLS 1.0 and 1.1 and defining a specific cipher-suite set; TLS 1.3: not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Scan of cloud-services-extended-support docs for PQ terms: no matches. Certificates are kept in Key Vault.",
+      "sources": [
+        {
+          "title": "Guest OS update matrix > Family 6 releases",
+          "url": "https://learn.microsoft.com/azure/cloud-services-extended-support/cloud-services-guestos-update-matrix#family-6-releases",
+          "role": "cited"
+        },
+        {
+          "title": "Cloud Services (extended support) overview",
+          "url": "https://learn.microsoft.com/azure/cloud-services-extended-support/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Deployment prerequisites",
+          "url": "https://learn.microsoft.com/azure/cloud-services-extended-support/deploy-prerequisite",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "vnet-internal-hybrid-access-vpn-expressroute-via-the-vnet",
+      "title": "VNet-internal / hybrid access (VPN, ExpressRoute via the VNet)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No crypto description in the service docs",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link and service endpoints not documented for this service.",
+      "sources": [
+        {
+          "title": "Cloud Services (extended support) FAQ",
+          "url": "https://learn.microsoft.com/azure/cloud-services-extended-support/faq",
+          "role": "checked"
+        },
+        {
+          "title": "Virtual network integration for Azure services",
+          "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services",
+          "role": "checked"
+        },
+        {
+          "title": "About encryption for Azure ExpressRoute",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

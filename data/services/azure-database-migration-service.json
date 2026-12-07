@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-database-migration-service",
+  "name": "Azure Database Migration Service",
+  "categories": [
+    "databases",
+    "migration"
+  ],
+  "description": "Simplify your data migration to Azure.",
+  "url": "https://azure.microsoft.com/en-us/products/database-migration/",
+  "descriptionByCategory": {
+    "migration": "Accelerate your data migration to Azure."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Fully managed migration service used via Azure portal, PowerShell, Azure CLI (management plane via Azure Resource Manager). A dedicated customer-facing data-plane endpoint/FQDN is not documented. Current DMS supports SQL migrations to Azure SQL Database, SQL Managed Instance, and SQL Server on Azure VMs (SQL Database offline only; SQL Managed Instance and SQL Server on Azure VMs online/offline)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented as a Private Link target. DMS overview states the service can \"connect to your source and target using private endpoints\" (i.e., it connects outbound to private-endpoint-enabled sources/targets)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented for the current DMS in the pages consulted."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "When backups are on an SMB network share, a self-hosted integration runtime (SHIR) machine is required; needs outbound access to `{datafactory}.{region}.datafactory.azure.net` (or `*.frontend.clouddatahub.net` for older factories; `.azure.us`/`.azure.cn` in Gov/China), Azure Storage for backup upload, and outbound port 445 to the network file share. Storage account for uploaded backups must be in same region as the DMS instance. Optional free tracking resource (SQL Server – Azure Arc) requires Microsoft.AzureArcData provider registration."
+    }
+  },
+  "caveats": "Networking requirements for source/target (ExpressRoute/VPN, firewall ports) are not detailed in the pages consulted. Scenario status (preview/GA) varies per scenario.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/dms/dms-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/dms/dms-overview#compare-versions"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/dms/migration-dms-powershell-cli"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/dms/resource-scenario-status"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Nothing about TLS versions or PQC is documented for any DMS path.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "management-plane-azure-portal-powershell-cli-via-arm-the-only",
+      "title": "Management plane (Azure portal/PowerShell/CLI via ARM) - the only customer-facing interface documented",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No dedicated data-plane FQDN is documented.",
+      "sources": [
+        {
+          "title": "DMS overview",
+          "url": "https://learn.microsoft.com/azure/dms/dms-overview",
+          "role": "checked"
+        },
+        {
+          "title": "DMS comparison",
+          "url": "https://learn.microsoft.com/azure/dms/dms-overview#compare-versions",
+          "role": "checked"
+        },
+        {
+          "title": "Migrate using PowerShell/CLI",
+          "url": "https://learn.microsoft.com/azure/dms/migration-dms-powershell-cli",
+          "role": "checked"
+        },
+        {
+          "title": "Resource scenario status",
+          "url": "https://learn.microsoft.com/azure/dms/resource-scenario-status",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-to-sources-targets-private-endpoints-supported-and",
+      "title": "Outbound to sources/targets (private endpoints supported) and Self-Hosted Integration Runtime (outbound HTTPS to `*.datafactory.azure.net`, Azure Storage, SMB 445 to file share)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Docs state DMS can \"connect to your source and target using private endpoints\"; no protocol/TLS/SMB-encryption detail.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "SMB 3.x encryption for the port 445 share is not mentioned.",
+      "sources": [
+        {
+          "title": "DMS comparison table > Private endpoints",
+          "url": "https://learn.microsoft.com/azure/dms/dms-overview#compare-versions",
+          "role": "cited"
+        },
+        {
+          "title": "Migrate using PowerShell/CLI",
+          "url": "https://learn.microsoft.com/azure/dms/migration-dms-powershell-cli",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

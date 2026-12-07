@@ -1,0 +1,34 @@
+{
+  "description": "Curated quantum-readiness scores that the rules in tools/compute_scores.py cannot express. Keys under 'services' are service ids; keys under 'endpoints' are '<service id>/<endpoint id>'. Each entry needs a rationale grounded in the service's documented evidence. Re-run 'python tools/compute_scores.py' after editing.",
+  "services": {
+    "azure-resource-manager-templates": {
+      "state": "not-applicable",
+      "rationale": "Templates and Bicep files are deployment artifacts with no network endpoint or cryptographic channel of their own; the deployment path is Azure Resource Manager, which is scored as its own service."
+    },
+    "azure-private-link": {
+      "state": "not-applicable",
+      "rationale": "Private Link does not change the encryption of the underlying service, so quantum readiness is determined entirely by the target service and a score for Private Link itself is not meaningful."
+    },
+    "content-delivery-network": {
+      "state": "unknown",
+      "rationale": "The only documented post-quantum path belongs to the Azure Front Door Standard/Premium migration target, a separate product. No PQC is documented for Azure CDN (classic) endpoints, so the service itself cannot be scored."
+    },
+    "azure-elastic-san": {
+      "state": "scored",
+      "value": 0,
+      "rationale": "Microsoft documents encryption in transit as not supported for Elastic SAN iSCSI (and for Next Generation iSCSI volume groups), so no quantum-safe in-transit option is currently possible. Reassess if in-transit encryption is introduced."
+    }
+  },
+  "endpoints": {
+    "azure-elastic-san/iscsi-data-path-public-service-endpoint-access-and-private": {
+      "state": "scored",
+      "value": 0,
+      "rationale": "Encryption in transit is documented as not supported on the iSCSI data path (CRC-32C is integrity-only and CHAP is authentication), so this path cannot currently be quantum safe."
+    },
+    "microsoft-entra-external-id/custom-url-domain-browser-client-customer-owned-azure-front": {
+      "state": "scored",
+      "value": 3,
+      "rationale": "Hybrid ML-KEM is on by default only in a customer-owned, separately billed Azure Front Door placed in front of a custom URL domain. The customer must deploy and operate that component, which is significant configuration. The External ID endpoint itself is not documented."
+    }
+  }
+}

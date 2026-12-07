@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-storage-actions",
+  "name": "Azure Storage Actions",
+  "categories": [
+    "storage"
+  ],
+  "description": "Simplify storage data management at massive scale.",
+  "url": "https://azure.microsoft.com/en-us/products/storage-actions",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Control-plane service (storage tasks + assignments, ARM resource `Microsoft.StorageActions`). No customer-facing data-plane endpoint documented; it operates on blobs in target storage accounts using the task's managed identity (system- or user-assigned). Events via Event Grid."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "To run tasks against storage accounts behind firewall/VNet rules, the account's network setting must allow trusted Microsoft services to access it (\"Allow Azure services on the trusted services list\"); otherwise task execution fails. Task role assignments (e.g., Blob Data Owner) are needed on target containers."
+    }
+  },
+  "caveats": "Moving subscription to another Entra directory breaks the managed identity. GA in listed public-cloud regions only.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage-actions/storage-tasks/storage-task-known-issues"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage-actions/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage-actions/storage-tasks/storage-task-create"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Control-plane (ARM) service operating on storage accounts via managed identity; no customer data-plane endpoint or TLS/PQC statements in its docs.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "management-plane-microsoft-storageactions-arm-resources-storage",
+      "title": "Management plane - Microsoft.StorageActions ARM resources (storage tasks/assignments) and task execution against target storage accounts",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in Storage Actions docs. Target storage accounts' blob endpoints support TLS 1.2/1.3 per Azure Storage docs (see Azure Blob Storage).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Events are delivered via Event Grid; no transport crypto details.",
+      "sources": [
+        {
+          "title": "Azure Storage Actions overview",
+          "url": "https://learn.microsoft.com/azure/storage-actions/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Known issues and limitations",
+          "url": "https://learn.microsoft.com/azure/storage-actions/storage-tasks/storage-task-known-issues",
+          "role": "checked"
+        },
+        {
+          "title": "Enforce a minimum required version of TLS",
+          "url": "https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version",
+          "role": "cited"
+        }
+      ],
+      "sourcesNote": "Checked (no TLS/PQC content); related"
+    }
+  ]
+}

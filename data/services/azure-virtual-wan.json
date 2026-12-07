@@ -1,0 +1,186 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-virtual-wan",
+  "name": "Azure Virtual WAN",
+  "categories": [
+    "networking"
+  ],
+  "description": "Optimize and automate branch to branch connectivity through Azure.",
+  "url": "https://azure.microsoft.com/en-us/products/virtual-wan/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "The virtual hub router has public IPs with opened ports used only by Azure's SDN/management platform (certificate-authenticated; documented as not a VNet security exposure). Hub VPN gateways (active-active, up to 1,000 connections/hub, 4 links/connection, 2 IPsec tunnels per link) have public IPs for S2S/P2S; ExpressRoute gateways provide private connectivity. Virtual WAN resource is regional ARM, hubs are global concept."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Virtual WAN itself isn't a PE target. Private endpoints in any spoke VNet connected to a hub are reachable by all VNets/branches in the same Virtual WAN (max 4,000 private endpoints per hub; high-scale PE not supported); stateful flows – scale-out/maintenance can reset flows (recommend TCP timeouts 15-30 s; pre-scale hub router; ExpressRoute sends TCP RST). Scale-unit changes may affect PE connectivity."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Virtual hub is a Microsoft-managed VNet (min /24 hub address space, /23+ recommended, /22 with Azure Firewall; can't be modified after creation; no IPv6 in hub/gateways). Spoke VNets connect via hub VNet connection (can't have their own virtual network gateway or Route Server). Azure Bastion can't be deployed in the hub (spoke + IP-based connection). Azure Firewall in hub = secured virtual hub (Firewall Manager); NVAs and SD-WAN partner integration in hub."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Branch connectivity via S2S VPN/SD-WAN partners, P2S (OpenVPN/IKEv2/Entra ID), ExpressRoute; hub-to-hub full mesh in Standard Virtual WAN (Basic hubs not meshed); NAT-T supported; default route only propagates if learned (firewall/forced tunnel). Virtual Network Manager can onboard spokes at scale."
+    }
+  },
+  "caveats": "Basic vs Standard Virtual WAN types; hub address space immutable; no IPv6 in hub; spoke can't have gateways.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-wan/howto-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network-manager/faq"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "No PQC documented; hub VPN gateways document only classical IKE/IPsec DH groups (custom policies: MODP 14/24, ECP256/384; default policies also use DH Group 2), and ExpressRoute MACsec/IPsec options are documented without PQ algorithms.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 2 of 4 relevant endpoints with documented evidence (endpoint scores 1, 1). 2 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 2,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 5,
+      "exposure": "internet-facing",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Hosts VPN and ExpressRoute gateways that carry branch and remote-user traffic."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "hub-vpn-gateway-site-to-site-ipsec-ike-branches-sd-wan-partners",
+      "title": "Hub VPN gateway - site-to-site IPsec/IKE (branches, SD-WAN partners; also IPsec over ExpressRoute)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "IKEv1/IKEv2 IPsec; custom IKE main mode policies support DH Group 14, Group 24, ECP256 (Group 19) and ECP384 (Group 20), with similar groups for PFS; GCMAES256 recommended for IPsec encryption and integrity.",
+      "algorithms": {
+        "text": "None documented (supported key-exchange groups listed are classical MODP/ECP only; no ML-KEM/PPK/RFC 8784)"
+      },
+      "notes": "\"Classical only\" is derived from the exhaustive supported-algorithm lists; no explicit PQ statement exists.",
+      "sources": [
+        {
+          "title": "Virtual WAN IPsec policies > Custom IPsec policies",
+          "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-ipsec#custom-ipsec-policies",
+          "role": "cited"
+        },
+        {
+          "title": "Virtual WAN FAQ > recommended algorithm",
+          "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-faq#packets",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "hub-user-vpn-point-to-site-gateway-ikev2-and-openvpn",
+      "title": "Hub User VPN (point-to-site) gateway - IKEv2 and OpenVPN",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "Tunnel types IKEv2, OpenVPN, or both. IKEv2 custom policies: DH Group DHGroup14, DHGroup24, ECP256, ECP384; PFS14, PFS24, ECP256, ECP384; default DHGroup24/PFS24. OpenVPN TLS version/groups not documented on Virtual WAN pages.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "OpenVPN (TLS) portion: Not documented in Virtual WAN pages.",
+      "sources": [
+        {
+          "title": "Virtual WAN Point-to-site IPsec policies > Custom IPsec policies",
+          "url": "https://learn.microsoft.com/azure/virtual-wan/point-to-site-ipsec#custom-ipsec-policies",
+          "role": "cited"
+        },
+        {
+          "title": "Point-to-site concepts",
+          "url": "https://learn.microsoft.com/azure/virtual-wan/point-to-site-concepts",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "expressroute-gateways-private-connectivity",
+      "title": "ExpressRoute gateways / private connectivity",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "By default ExpressRoute traffic isn't encrypted; MACsec (ExpressRoute Direct only, pre-shared key mode, GCM-AES-128/256, GCM-AES-XPN-128/256) and IPsec (e.g. VPN over ExpressRoute) are optional.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See Azure Multicloud Interconnect for the default-on MACsec case.",
+      "sources": [
+        {
+          "title": "About encryption for Azure ExpressRoute > Point-to-point encryption by MACsec FAQ",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#point-to-point-encryption-by-macsec-faq",
+          "role": "cited"
+        },
+        {
+          "title": "same page > Which cipher suites are supported for encryption?",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "virtual-hub-router-public-ips-sdn-management-platform-and",
+      "title": "Virtual hub router public IPs (SDN/management platform) and private endpoints reachable through the hub",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Hub router management endpoints are certificate-authenticated; no TLS version/groups stated. Private endpoints reachable via the hub use the target service's own TLS.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: Virtual WAN about, FAQ, secure Virtual WAN (Data protection), Private Link in Virtual WAN; MicrosoftDocs/azure-docs virtual-wan folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Secure Azure Virtual WAN > Data protection",
+          "url": "https://learn.microsoft.com/azure/virtual-wan/secure-virtual-wan#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Virtual WAN FAQ",
+          "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-faq",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

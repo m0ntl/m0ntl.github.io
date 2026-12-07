@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-monitor",
+  "name": "Azure Monitor",
+  "categories": [
+    "devops",
+    "management-and-governance"
+  ],
+  "description": "Full observability into your applications, infrastructure, and network.",
+  "url": "https://azure.microsoft.com/en-us/products/monitor/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, by default (multiple public endpoints over HTTPS 443): Application Insights ingestion (`{region}.in.applicationinsights.azure.com`, `dc.applicationinsights.azure.com` etc.), Live Metrics, Logs Ingestion API (`*.ingest.monitor.azure.com`), query APIs (`api.loganalytics.azure.com`, `api.applicationinsights.azure.com`, `*.api.monitor.azure.com`), AMA endpoints, Prometheus ingestion. Public access can be disabled per Log Analytics workspace / Application Insights / DCE (ingestion and query access modes Open vs Private Only on the AMPLS). Global instrumentation-key ingestion endpoints are deprecated and don't support IPv6."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA. Uses an Azure Monitor Private Link Scope (AMPLS, `Microsoft.Insights/privateLinkScopes`), group ID `azuremonitor`. Private DNS zones: `privatelink.monitor.azure.com`, `privatelink.oms.opinsights.azure.com`, `privatelink.ods.opinsights.azure.com`, `privatelink.agentsvc.azure-automation.net`, `privatelink.blob.core.windows.net`. AMPLS can contain Log Analytics workspaces, data collection endpoints (DCEs) and Application Insights components. Azure Monitor workspace (Managed Prometheus, `Microsoft.Monitor/accounts`): separate group ID `prometheusMetrics`, zone `privatelink.{region}.prometheus.monitor.azure.com` for queries; its auto-created DCE must be added to the AMPLS for ingestion. Smallest supported subnet /27; at least 11 extra IPs."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable (SaaS); Not documented. Monitoring agents run inside your VMs/VNets and connect outbound."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `AzureMonitor` (outbound; also `AzureResourceManager`; `Storage` for legacy Log Analytics agent), `ActionGroup` (inbound webhooks), `ApplicationInsightsAvailability` (inbound availability tests). Network Security Perimeter (NSP) supported for DCEs, Log Analytics workspaces, log-query alerts, regional action groups (Event Hub only), diagnostic settings; NOT for Application Insights Profiler/Snapshot Debugger, LA customer-managed keys, Azure Monitor workspaces. AMA supports direct proxy and Log Analytics gateway; Azure Arc-enabled servers don't support the OMS gateway, private link or public endpoint options for it. On-prem access to AMPLS via VPN/ExpressRoute private peering. DCE required for AMA when AMPLS DNS is shared."
+    }
+  },
+  "caveats": "A VNet can connect to only one AMPLS; use one AMPLS per shared DNS (multiple AMPLS override each other's DNS zones). AMPLS limits: 3,000 Log Analytics workspaces, 10,000 App Insights components, 10 private endpoints. Shared endpoints (LA queries, App Insights ingestion) change DNS for all workspaces/components. Not supported over private link: `externaldata` operator and ADX proxy. Azure Government uses `.us` domains. NSP not supported for Sentinel-enabled workspaces (analytic rules auto-disable).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-configure"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-azure-monitor-workspace"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/azure-monitor-network-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/network-security-perimeter"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/network-security-perimeter-concepts"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-network-configuration"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-endpoint-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "Application Insights ingestion documents TLS 1.2 and 1.3 with an enumerated list of classical cipher suites and NIST P-256/P-384 curves only (no PQ group listed); Logs query/ingestion APIs document TLS 1.2 or higher (Azure Monitor Logs stated to use TLS 1.2/1.3); no PQC documented for any endpoint.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 1). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-application-insights-ingestion-region-in",
+      "title": "Public endpoint - Application Insights ingestion (`{region}.in.applicationinsights.azure.com`, `dc.applicationinsights.azure.com`, Live Metrics)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 and TLS 1.3. TLS 1.2: ECDHE-ECDSA/ECDHE-RSA with AES-GCM and AES-CBC-SHA256/384 suites; TLS 1.3: TLS_AES_256_GCM_SHA384 and TLS_AES_128_GCM_SHA256; elliptic curves NistP384 and NistP256 for both. Legacy suites and the curve25519 curve were blocked from May 1, 2025.",
+      "algorithms": {
+        "text": "None documented (the supported-curve list contains no ML-KEM / hybrid group)."
+      },
+      "notes": "Classification is based on the page's explicit enumeration of supported TLS configurations. The FAQ says the TLS version used also depends on the OS/runtime of the monitored application.",
+      "sources": [
+        {
+          "title": "Secure your Azure Monitor deployment > Application Insights TLS ingestion > Supported TLS configurations",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/best-practices-security#supported-tls-configurations",
+          "role": "cited"
+        },
+        {
+          "title": "... > Deprecating TLS configurations",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/best-practices-security#deprecating-transport-layer-security-tls-configurations",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "public-endpoint-logs-query-api-api-loganalytics-azure-com-api",
+      "title": "Public endpoint - Logs Query API (`api.loganalytics.azure.com`, `api.applicationinsights.azure.com`, `*.api.monitor.azure.com`) and Logs Ingestion API (`*.ingest.monitor.azure.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Log Analytics enforces TLS 1.2 or higher from July 1, 2025; the Logs Ingestion API enforces TLS 1.2 or higher from March 1, 2026. The security guidance states \"Azure Monitor Logs already uses TLS 1.2/1.3 as the encryption mechanisms of choice.\" Ciphers and groups not stated for these endpoints.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 is stated for Azure Monitor Logs generally; no cipher/group list is given for these endpoints.",
+      "sources": [
+        {
+          "title": "Azure Monitor network access > Logs Query API endpoints",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/azure-monitor-network-access#logs-query-api-endpoints",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Monitor network access > Logs Ingestion API endpoints",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/azure-monitor-network-access#logs-ingestion-api-endpoints",
+          "role": "cited"
+        },
+        {
+          "title": "Secure your Azure Monitor deployment > Secure Logs data in transit",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/best-practices-security#secure-logs-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-azure-monitor-private-link-scope-azuremonitor",
+      "title": "Private endpoint - Azure Monitor Private Link Scope (`azuremonitor`) and Azure Monitor workspace (`prometheusMetrics`), reached over VNet / VPN / ExpressRoute",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; the private-link pages describe DNS/IP/network behavior only.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link changes the network path, not documented crypto. No TLS or quantum terms appear on the pages checked.",
+      "sources": [
+        {
+          "title": "Azure Private Link for Azure Monitor > Basic concepts",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security#basic-concepts",
+          "role": "checked"
+        },
+        {
+          "title": "Configure private link",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-configure",
+          "role": "checked"
+        },
+        {
+          "title": "Private link for Azure Monitor workspace",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-azure-monitor-workspace",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-from-azure-monitor-agent-proxy-log-analytics-gateway",
+      "title": "Outbound from Azure Monitor Agent / proxy / Log Analytics gateway (443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (endpoint/port lists only). The Azure Monitor security baseline says to ensure TLS v1.2 or later is used.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Agent TLS version depends on the host OS (per the Application Insights TLS FAQ).",
+      "sources": [
+        {
+          "title": "Azure Monitor Agent network configuration",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-network-configuration",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Azure Monitor > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-monitor-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

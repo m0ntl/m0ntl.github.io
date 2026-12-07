@@ -1,0 +1,206 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-machine-learning",
+  "name": "Azure Machine Learning",
+  "categories": [
+    "ai-machine-learning",
+    "internet-of-things"
+  ],
+  "description": "Use an enterprise-grade service for the end-to-end machine learning lifecycle.",
+  "url": "https://azure.microsoft.com/en-us/products/machine-learning/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes by default (workspace/studio/API on public names: `api.azureml.ms`, `notebooks.azure.net`, `instances.ml.azure.ms`, `aznbcontent.net`, `inference.ml.azure.com`, studio `ml.azure.com`). Public network access can be Enabled, Disabled, or \"Enabled from selected IP addresses\" (IP rules: public IPv4/CIDR only, up to 200 rules per workspace; can only be set after workspace creation). Managed online endpoints have their own public network access flag; batch endpoints have none (follow workspace private link)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA, all public regions ([PL]). Workspace PE sub-resource `amlworkspace` (zones `privatelink.api.azureml.ms`, `privatelink.notebooks.azure.net`); registry PE `amlregistry` (`privatelink.api.azureml.ms`). Gov zones `privatelink.api.ml.azure.us` / `privatelink.notebooks.usgovcloudapi.net`; China `privatelink.api.ml.azure.cn` etc. Limitations: PE doesn't affect control plane (create/delete workspace, manage compute – public as normal); compute instance/cluster and attached AKS must be in same region as workspace; ACR Tasks compute not used (serverless/`image_build_compute` instead); don't use 172.17.0.0/16."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "(a) Managed virtual network (workspace-level; secures compute instance, cluster, serverless compute, managed online endpoints; modes `allow_internet_outbound` / `allow_only_approved_outbound`; outbound rules private endpoint/service tag/FQDN; FQDN rules via Azure Firewall – Standard (default) or Basic, Premium not supported, ports 80/443 only; use `managedNetworkKind v1` – v2 is preview; cannot downgrade isolation or disable once enabled; must delete existing compute before enabling; PE and service endpoint can't both be on the same resource). (b) BYO VNet: compute instance/cluster/serverless compute in your subnet (not delegated to other services), with or without public IP; with public IP requires inbound from `AzureMachineLearning` service tag."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Associated resources (Storage, Key Vault) can use service endpoints (+ trusted-service access) or private endpoints; Container Registry needs PE. AML workspace itself: no `Microsoft.*` endpoint in [SE]."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `AzureMachineLearning` (compute with public IP), `AzureMachineLearningInference` (inbound, managed inferencing), `BatchNodeManagement.<region>`; trusted service `Microsoft.MachineLearningServices` for Azure OpenAI/Search/Foundry. VPN/ExpressRoute/Bastion access for private workspaces; custom DNS and firewall guidance in the network series."
+    }
+  },
+  "caveats": "Public workspace + secured resources is supported but \"not recommended\"; \"selected IPs\" workspace breaks managed online endpoint deployments unless managed VNet is enabled, and non-isolated training compute doesn't work with it.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/machine-learning/how-to-network-security-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/machine-learning/how-to-configure-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/machine-learning/how-to-managed-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/machine-learning/how-to-secure-training-vnet"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "TAGS"
+    },
+    {
+      "ref": "SE"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "No PQC documented; Kubernetes online endpoints are documented as TLS 1.2 only (TLS 1.3 unsupported), other endpoints have only generic \"TLS\" statements.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 1). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-workspace-studio-api-https-api-azureml-ms-ml",
+      "title": "Public endpoint – workspace / studio / API HTTPS (`*.api.azureml.ms`, `ml.azure.com`, `*.inference.ml.azure.com`) and private endpoint (`amlworkspace`, `amlregistry`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Baseline: data-in-transit encryption supported and on by default; \"Azure Machine Learning uses TLS to secure internal communication between various Azure Machine Learning microservices. All Azure Storage access also occurs over a secure channel.\" TLS version, TLS 1.3, ciphers not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private endpoint does not cover the control plane.",
+      "sources": [
+        {
+          "title": "Azure Machine Learning security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/machine-learning-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Data encryption with Azure Machine Learning > Encryption in transit",
+          "url": "https://learn.microsoft.com/azure/machine-learning/concept-data-encryption#encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Configure private link",
+          "url": "https://learn.microsoft.com/azure/machine-learning/how-to-configure-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Network security overview",
+          "url": "https://learn.microsoft.com/azure/machine-learning/how-to-network-security-overview",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "managed-online-endpoint-batch-endpoint-scoring-https",
+      "title": "Managed online endpoint / batch endpoint scoring (HTTPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; no TLS version statement on the endpoint security page.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Managed online endpoints can use the workspace managed virtual network.",
+      "sources": [
+        {
+          "title": "Secure online endpoints",
+          "url": "https://learn.microsoft.com/azure/machine-learning/how-to-secure-online-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Managed network isolation",
+          "url": "https://learn.microsoft.com/azure/machine-learning/how-to-managed-network",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "kubernetes-online-endpoint-aks-azure-arc-enabled-kubernetes",
+      "title": "Kubernetes online endpoint (AKS / Azure Arc-enabled Kubernetes), customer-provided TLS certificate",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; \"Kubernetes online endpoints support TLS version 1.2\"; \"TLS version 1.3 for Azure Machine Learning Kubernetes inference is unsupported\". Customer supplies PEM certificate/key; `allowInsecureConnections=True` would disable TLS.",
+      "algorithms": {
+        "text": "None documented (PQC is not mentioned; only TLS 1.2 is supported)"
+      },
+      "notes": "Customer-managed certificate.",
+      "sources": [
+        {
+          "title": "Configure a secure online endpoint with TLS/SSL",
+          "url": "https://learn.microsoft.com/azure/machine-learning/how-to-secure-kubernetes-online-endpoint",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "ssh-to-compute-instance-compute-cluster-optional",
+      "title": "SSH to compute instance / compute cluster (optional)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SSH with public/private key pairs (not Entra ID); no algorithm/version details.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Optional; compute can run in a managed or BYO VNet.",
+      "sources": [
+        {
+          "title": "Azure Machine Learning enterprise security > Restrict access to resources and operations",
+          "url": "https://learn.microsoft.com/azure/machine-learning/concept-enterprise-security",
+          "role": "cited"
+        },
+        {
+          "title": "Secure training environment (VNet)",
+          "url": "https://learn.microsoft.com/azure/machine-learning/how-to-secure-training-vnet",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "checked, no PQC wording"
+    }
+  ]
+}

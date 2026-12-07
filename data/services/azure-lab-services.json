@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-lab-services",
+  "name": "Azure Lab Services",
+  "categories": [
+    "virtual-desktop-infrastructure"
+  ],
+  "description": "Set up virtual labs for classes, training, hackathons, and other related scenarios.",
+  "url": "https://azure.microsoft.com/en-us/products/lab-services/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes (default). Lab VMs are reached via a single public IP per lab (all template and lab VMs share it) with per-VM ports: SSH 4980–4989 and 5000–6999; RDP 4990–4999 and 7000–8999 (lab plans). (Legacy lab accounts: ports 49152–65535.) Management portal `labs.azure.com`. Public IP doesn't change for the lab's life."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – \"advanced networking\" (VNet injection) for lab plans; set only at lab plan creation (can't be updated later). Requires a dedicated subnet delegated to `Microsoft.LabServices/labplans` (one lab plan per subnet; not a gateway or Bastion subnet), in same region as the lab plan; subnet needs enough IPs (each lab uses 512 IPs); NSG must allow inbound RDP (3389)/SSH (22) from lab users (changes take up to 10 min); Network Contributor on VNet required. Replaces older VNet peering model used with lab accounts."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "ExpressRoute/site-to-site VPN supported to reach on-prem resources (e.g., license servers, with UDR); hub-and-spoke supported; lab-to-lab communication supported. Not supported: opening extra ports on lab VMs, placing lab VMs behind a firewall/default route (asymmetric routing; forced-tunneling/fully isolated labs not out of the box), Azure Bastion, custom domain names. Private-IP-only labs possible but \"not recommended\" (don't delete lab public IP/load balancer)."
+    }
+  },
+  "caveats": "**Azure Lab Services is retiring on June 28, 2027.** No built-in content filtering or network-level filtering (use third-party/DNS/proxy-based).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/lab-services/how-to-connect-vnet-injection"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/lab-services/concept-lab-services-supported-networking-scenarios"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/lab-services/how-to-configure-firewall-settings"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/lab-services/how-to-configure-firewall-settings-1"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/lab-services/administrator-guide"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Docs describe RDP/SSH connectivity and firewall/VNet requirements only; no TLS/IPsec/PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "lab-vm-access-rdp-4990-4999-7000-8999-and-ssh-4980-4989-5000",
+      "title": "Lab VM access - RDP (4990-4999, 7000-8999) and SSH (4980-4989, 5000-6999) via the lab's single public IP; or private IP in advanced networking (VNet injection)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "RDP/SSH; protocol versions, cipher suites, key-exchange algorithms are not documented (the guest OS/clients determine them). Docs note only that lab content is encrypted at rest with Microsoft-managed keys.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Service retires June 28, 2027. Docs mention Remote Desktop Gateway only as a client-side troubleshooting case.",
+      "sources": [
+        {
+          "title": "Connect a lab plan to a virtual network (VNet injection)",
+          "url": "https://learn.microsoft.com/azure/lab-services/how-to-connect-vnet-injection",
+          "role": "checked"
+        },
+        {
+          "title": "Supported networking scenarios",
+          "url": "https://learn.microsoft.com/azure/lab-services/concept-lab-services-supported-networking-scenarios",
+          "role": "checked"
+        },
+        {
+          "title": "Configure firewall settings for lab VMs",
+          "url": "https://learn.microsoft.com/azure/lab-services/how-to-configure-firewall-settings",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Lab Services overview",
+          "url": "https://learn.microsoft.com/azure/lab-services/lab-services-overview",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked (no TLS/PQC content)"
+    },
+    {
+      "id": "management-portal-service-labs-azure-com-and-expressroute-site",
+      "title": "Management portal / service (labs.azure.com) and ExpressRoute/site-to-site VPN paths to on-premises resources",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link and service endpoints are not documented for the service.",
+      "sources": [
+        {
+          "title": "Azure Lab Services administrator guide",
+          "url": "https://learn.microsoft.com/azure/lab-services/administrator-guide",
+          "role": "checked"
+        },
+        {
+          "title": "Supported networking scenarios",
+          "url": "https://learn.microsoft.com/azure/lab-services/concept-lab-services-supported-networking-scenarios",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

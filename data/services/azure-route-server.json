@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-route-server",
+  "name": "Azure Route Server",
+  "categories": [
+    "networking"
+  ],
+  "description": "Enable network appliances to exchange routes dynamically with virtual networks in Azure.",
+  "url": "https://azure.microsoft.com/en-us/products/route-server/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Route Server requires public IP address(es) with opened ports used by Azure's SDN/management platform to communicate with it; these are certificate-authenticated and described as not a security exposure of the VNet (FAQ). Recommends enabling DDoS Protection on the VNet. Not a customer data-plane endpoint."
+    },
+    "privateEndpoint": {
+      "availability": "not-supported",
+      "text": "Not supported/not listed in Private Link availability."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – deployed in a dedicated subnet named `RouteServerSubnet` (dedicated \"Yes\" in VNet-integration table; min /26 per security best-practice article); only one Route Server per VNet; NSG and UDR association on RouteServerSubnet NOT supported; don't associate service endpoint policies. Subnet-peering spokes aren't supported for route maps."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable. (System routes for VNet/peering/service endpoints are preferred over BGP routes; UDRs still needed to override.)"
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "BGP only: peers with NVAs in the VNet (multi-hop eBGP; NVA ASN must differ from Route Server ASN 65515; reserved ASNs 65515, 65517-65520). Doesn't forward data traffic. Branch-to-branch option exchanges routes with ExpressRoute/VPN gateways (VPN gateway must be active-active with ASN 65515). Keep BGP control-plane traffic out of firewall inspection."
+    }
+  },
+  "caveats": "No customer-configurable BGP MD5 authentication documented. Routes with 65515 in AS_PATH are dropped. Don't route BGP between Route Server and gateways through a firewall.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/route-server/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/route-server/route-server-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/route-server/secure-route-server"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; BGP peering with NVAs has no documented encryption/authentication options, and the management public endpoint is only described as certificate-authenticated.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "internal",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internal (1) with moderate impact (1): 1 + 1 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "bgp-peering-with-nvas-expressroute-and-vpn-gateways",
+      "title": "BGP peering with NVAs / ExpressRoute and VPN gateways (RouteServerSubnet, multi-hop eBGP)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "BGP only; Route Server doesn't forward data traffic. Docs state that no customer-configurable BGP MD5 authentication option is described; TLS/IPsec on the peering: Not documented. IPsec only appears as a separate NVA-to-NVA tunnel the customer builds.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: Route Server overview, FAQ, secure-route-server; MicrosoftDocs/azure-docs route-server folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Secure Azure Route Server > BGP route integrity guidance",
+          "url": "https://learn.microsoft.com/azure/route-server/secure-route-server",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Route Server FAQ",
+          "url": "https://learn.microsoft.com/azure/route-server/route-server-faq",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "public-ip-with-opened-ports-used-by-azure-s-sdn-management",
+      "title": "Public IP with opened ports used by Azure's SDN/management platform",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Platform connectivity is certificate-authenticated (certificate signed by an internal CA); TLS version/ciphers/groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Not a customer data-plane endpoint.",
+      "sources": [
+        {
+          "title": "Azure Route Server FAQ > Why does Azure Route Server require a public IP address with opened ports?",
+          "url": "https://learn.microsoft.com/azure/route-server/route-server-faq#why-does-azure-route-server-require-a-public-ip-address-with-opened-ports",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

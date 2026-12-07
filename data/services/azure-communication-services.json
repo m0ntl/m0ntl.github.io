@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-communication-services",
+  "name": "Azure Communication Services",
+  "categories": [
+    "mobile",
+    "web"
+  ],
+  "description": "Build multichannel communication experiences.",
+  "url": "https://azure.microsoft.com/en-us/products/communication-services/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Resource endpoint (`<resource>.communication.azure.com` / connection string, HTTPS) for chat, SMS, email, identity, call automation, plus client SDK connectivity. Client firewall requirements: media traffic to `20.202.0.0/16` over UDP 3478–3481 and TCP 443; signaling/telemetry/registration to `*.skype.com`, `*.microsoft.com`, `*.azure.net`, `*.azure.com`, `*.office.com` on TCP 443/80; Call Automation media `52.112.0.0/14`, `52.122.0.0/15`, `2603:1063::/38` UDP 3478–3481; callback URLs `*.lync.com`, `*.teams.cloud.microsoft`, `*.teams.microsoft.com` and the same ranges (TCP 443/80, UDP 443). GCC High has separate endpoints. Direct routing: SBC needs a public IP, public FQDN/DNS and TLS 1.2; SBC connects to `sip.pstnhub.microsoft.com`, `sip2.`, `sip3.` (TCP 5061 to SIP proxy) with IP ranges `52.112.0.0/14`, `52.122.0.0/15`; media UDP/SRTP 49152–53247 to `52.112.0.0/14`, `52.120.0.0/14`."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (ACS isn't in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "**Network Security Perimeter (public preview)**: set `publicNetworkAccess` to `SecuredByPerimeter` and associate the ACS resource with an NSP profile with inbound IPv4 CIDR access rules (documented for Email; requires the `AllowNSPInPublicPreview` feature flag, form submission, and `Microsoft.Network` re-registration). ExpressRoute: integrate via Microsoft peering with route filters that include Azure Communication Services. Split-tunnel VPN recommended (bypass VPN for media; UDP required). Azure Event Grid used for events/push notifications."
+    }
+  },
+  "caveats": "NSP supports IPv4 only and CIDR ranges (not single IPs); NSP is in public preview. Real-time media requires UDP; VPNs/NAT/port exhaustion degrade calls. DNS must resolve the listed domains.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/communication-services/concepts/voice-video-calling/network-requirements"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/communication-services/quickstarts/network-security-perimeter"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/communication-services/tutorials/integrate-express-route"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/communication-services/concepts/telephony/direct-routing-infrastructure"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/communication-services/quickstarts/email/send-email"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/communication-services/concepts/notifications"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "No PQC documented. Docs state signaling uses HTTPS/TLS 1.2, media uses SRTP with DTLS-derived keys (and TLS 1.2 + AES-256-GCM signaling channel), and direct routing supports only TLS 1.2 with classical ECDHE-RSA suites and AES_CM_128_HMAC_SHA1_80 SRTP.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 1). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "resource-rest-endpoint-and-client-signaling-https-resource",
+      "title": "Resource REST endpoint and client signaling - HTTPS (`<resource>.communication.azure.com`, `*.skype.com`, etc., TCP 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Signaling ... is handled with HTTPS REST (TLS). Azure Communication Services uses TLS 1.2.\" No TLS 1.3, cipher suite or key-exchange group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Call networking internals > Signaling and media protocols",
+          "url": "https://learn.microsoft.com/azure/communication-services/concepts/call-flows#signaling-and-media-protocols",
+          "role": "cited"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/communication-services (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/communication-services",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "real-time-media-udp-tcp-srtp-with-dtls-key-negotiation-media-to",
+      "title": "Real-time media - UDP/TCP SRTP with DTLS key negotiation (media to `20.202.0.0/16` UDP 3478-3481, TCP 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Media encrypted with SRTP; keys derived from a DTLS handshake; for peer endpoints, keys are negotiated over signaling carried in a \"TLS 1.2 and AES-256 (in GCM mode) encrypted UDP/TCP channel\". DTLS version and key-exchange groups are not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Real-time media goes directly to Microsoft media relays/processors.",
+      "sources": [
+        {
+          "title": "Call flow topologies > Media encryption",
+          "url": "https://learn.microsoft.com/azure/communication-services/concepts/detailed-call-flows#media-encryption",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "direct-routing-sip-signaling-and-srtp-sbc-to-sip-pstnhub",
+      "title": "Direct routing SIP signaling and SRTP (SBC to `sip.pstnhub.microsoft.com`, TCP 5061; media UDP 49152-53247)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "\"Direct routing supports only TLS 1.2\" with four SIP signaling suites: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256; for SRTP media only AES_CM_128_HMAC_SHA1_80 is supported. TLS 1.3 is therefore not supported on this leg.",
+      "algorithms": {
+        "text": "None documented (only the classical suites above are listed; the docs do not state PQ is unsupported in so many words)"
+      },
+      "notes": "SBC certificates must chain to a Microsoft Trusted Root Program CA.",
+      "sources": [
+        {
+          "title": "Azure direct routing infrastructure requirements > SBC certificates and domain names",
+          "url": "https://learn.microsoft.com/azure/communication-services/concepts/telephony/direct-routing-infrastructure#sbc-certificates-and-domain-names",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-network-security-perimeter-expressroute",
+      "title": "Private endpoint / Network Security Perimeter / ExpressRoute Microsoft peering paths",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No Private Link support documented; NSP and ExpressRoute pages cover access rules/routing only, with no TLS or PQ content.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Network Security Perimeter quickstart",
+          "url": "https://learn.microsoft.com/azure/communication-services/quickstarts/network-security-perimeter",
+          "role": "checked"
+        },
+        {
+          "title": "Integrate with ExpressRoute",
+          "url": "https://learn.microsoft.com/azure/communication-services/tutorials/integrate-express-route",
+          "role": "checked"
+        },
+        {
+          "title": "Network requirements for voice and video calling",
+          "url": "https://learn.microsoft.com/azure/communication-services/concepts/voice-video-calling/network-requirements",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(all checked: no PQC content)"
+    }
+  ]
+}

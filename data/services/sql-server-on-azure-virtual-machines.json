@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "sql-server-on-azure-virtual-machines",
+  "name": "SQL Server on Azure Virtual Machines",
+  "categories": [
+    "compute",
+    "databases"
+  ],
+  "description": "Migrate SQL Server workloads to the cloud at lower total cost of ownership (TCO).",
+  "url": "https://azure.microsoft.com/en-us/products/virtual-machines/sql-server/",
+  "descriptionByCategory": {
+    "databases": "Migrate SQL Server workloads to the cloud at lower total cost of ownership."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Optional. Portal \"SQL connectivity\" options: Public (portal opens SQL TCP port, default 1433, via NSG/firewall rule; clients connect via VM public IP or DNS label), Private (same config but no NSG rule allowing outside traffic on the SQL port), and Local. Management ports should be closed; docs recommend Azure Bastion, Azure Firewall, NSGs and ASGs."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for SQL Server on VMs (VM itself isn't a Private Link target; the SQL Server IaaS extension has no PE documented in reviewed pages)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Runs in a VM in your VNet subnet (no dedicated subnet). Private connectivity within VNet, peering, or site-to-site VPN/ExpressRoute for hybrid."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented as target; VM's subnet may use service endpoints for outbound to other services."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Local VM firewall must allow inbound 1433 (or custom port). Microsoft Defender for SQL on machines / Defender for Cloud integration. Other VM exposure same as Linux/Windows VMs (168.63.129.16, IMDS)."
+    }
+  },
+  "caveats": "Public connectivity relies on SQL authentication; use non-default port to reduce scanning (doc suggestion).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/ways-to-connect-to-sql"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/security-considerations-best-practices"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.3 documented for the SQL Server TDS endpoint (SQL Server 2022+ with TDS 8.0); PQC not documented. No PQ findings (guest Windows OS has opt-in ML-KEM groups, not tied to SQL docs).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "sql-server-tds-endpoint-tcp-1433-or-custom-public-private-or",
+      "title": "SQL Server TDS endpoint (TCP 1433 or custom; public, private or local connectivity)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TDS over TLS; TLS 1.3 supported only with TDS 8.0 (strict encryption) on SQL Server 2022 and later; TLS 1.2 still required for satellite services; SQL Server 2019 and earlier don't support TLS 1.3",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 is a prerequisite for hybrid ML-KEM in TLS but the SQL docs do not state PQ support. Searches of MicrosoftDocs/sql-docs for MLKEM, ML-KEM and post-quantum returned no results.",
+      "sources": [
+        {
+          "title": "TLS 1.3 support - SQL Server",
+          "url": "https://learn.microsoft.com/sql/relational-databases/security/networking/tls-1-3",
+          "role": "cited"
+        },
+        {
+          "title": "TDS 8.0",
+          "url": "https://learn.microsoft.com/sql/relational-databases/security/networking/tds-8",
+          "role": "cited"
+        },
+        {
+          "title": "Connect to SQL Server on Azure VM",
+          "url": "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/ways-to-connect-to-sql",
+          "role": "cited"
+        },
+        {
+          "title": "TLS Supported Groups in Windows 11 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "vm-management-rdp-ssh-azure-bastion-tls-443-jit",
+      "title": "VM management - RDP/SSH, Azure Bastion (TLS 443), JIT",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "RDP/SSH; Bastion tunnels over TLS 443; no PQ statement",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See Virtual Machines.",
+      "sources": [
+        {
+          "title": "Security considerations and best practices for SQL Server on Azure VMs",
+          "url": "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/security-considerations-best-practices",
+          "role": "cited"
+        },
+        {
+          "title": "What is Azure Bastion? > Key benefits",
+          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-vnet-access-peering-vpn-expressroute-private-link",
+      "title": "Hybrid / VNet access (peering, VPN, ExpressRoute); Private Link / service endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Private Link/service-endpoint target not documented for SQL Server on VMs; VPN/ExpressRoute crypto as in ExpressRoute docs (MACsec GCM-AES, IPsec)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Ways to connect to SQL Server on Azure VMs",
+          "url": "https://learn.microsoft.com/azure/azure-sql/virtual-machines/windows/ways-to-connect-to-sql",
+          "role": "checked"
+        },
+        {
+          "title": "About encryption for Azure ExpressRoute",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-digital-twins",
+  "name": "Azure Digital Twins",
+  "categories": [
+    "internet-of-things",
+    "mixed-reality"
+  ],
+  "description": "Use IoT spatial intelligence to create models of physical environments.",
+  "url": "https://azure.microsoft.com/en-us/products/digital-twins/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes (`<name>.api.<region>.digitaltwins.azure.net`, HTTPS 443); public network access flag can be set to Disabled (then public REST calls return 403) or \"All networks\" (portal, `az dt create --public-network-access`, ARM `publicNetworkAccess`). IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes for the data-plane REST API; target sub-resource `API`, resource type `Microsoft.DigitalTwins/digitalTwinsInstances`, DNS zone `privatelink.digitaltwins.azure.net`. Status conflict in docs: [X1] marks it **Preview** (its link points to the APIM article), while the Digital Twins articles don't label it preview; \"available in all regions where Azure Digital Twins is available\". Max 10 private endpoints per instance; cross-tenant scenarios unsupported; PE must be in same region as the VNet; TCP 443 must be allowed to the PE. Not applicable to egress via event routes."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "None."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureDigitalTwins` (Inbound, not regional, Azure Firewall yes) – use to restrict access of event-route endpoints (Event Hubs/Service Bus/Event Grid); trusted-Microsoft-service bypass for egress to Event Hubs/Service Bus (requires system-assigned managed identity + \"Allow trusted Microsoft services to bypass this firewall\"). Listed as trusted service in Service Bus firewall."
+    }
+  },
+  "caveats": "Azure Digital Twins Explorer can't reach instances with public access disabled (can be self-hosted privately). Event routing uses public endpoints of destinations.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/digital-twins/how-to-enable-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/digital-twins/concepts-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/digital-twins/how-to-monitor"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-ip-filtering"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – docs only state data in transit is encrypted by default; no TLS version, cipher or PQC statement.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-data-plane-rest-api-name-api-region-digitaltwins-azure",
+      "title": "Public data-plane REST API (`<name>.api.<region>.digitaltwins.azure.net`, HTTPS 443) and Private Link (`API` sub-resource, `privatelink.digitaltwins.azure.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS 443; \"encryption of data at rest and in-transit … using a Microsoft-managed encryption key\" (statement in the at-rest section); baseline: data-in-transit encryption supported and on by default; TLS versions/ciphers not listed",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private endpoint is described as a network path only.",
+      "sources": [
+        {
+          "title": "Azure Digital Twins security > Encryption of data at rest",
+          "url": "https://learn.microsoft.com/azure/digital-twins/concepts-security#encryption-of-data-at-rest",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Azure Digital Twins > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-digital-twins-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Enable private access with Private Link",
+          "url": "https://learn.microsoft.com/azure/digital-twins/how-to-enable-private-link",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-event-routes-to-event-hubs-service-bus-event-grid",
+      "title": "Outbound – event routes to Event Hubs / Service Bus / Event Grid endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (destination services' TLS applies; trusted-service bypass with managed identity)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Service tag `AzureDigitalTwins` used for destination firewalling only.",
+      "sources": [
+        {
+          "title": "Azure Digital Twins security > Using service tags for accessing event route endpoints",
+          "url": "https://learn.microsoft.com/azure/digital-twins/concepts-security#using-service-tags-for-accessing-event-route-endpoints",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/digital-twins",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/digital-twins",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

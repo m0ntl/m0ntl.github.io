@@ -1,0 +1,166 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-quantum",
+  "name": "Azure Quantum",
+  "categories": [
+    "compute"
+  ],
+  "description": "Jump in and explore a diverse selection of today's quantum hardware, software, and solutions.",
+  "url": "https://azure.microsoft.com/en-us/products/quantum/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Workspace is reached over public Azure endpoints via Microsoft Entra auth or workspace access keys / connection string (primary + secondary key). Disabling public network access / IP firewall rules for the workspace: Not documented. Ports/protocols: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (Azure Quantum is not in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented (Azure Quantum is not in the service-endpoint list)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Each workspace has an associated Azure Storage account (managed or customer-provided) accessed with the workspace's system-assigned identity; the create-workspace doc states the selected storage account \"must be enabled for public internet access\". Storage account is part of the workspace security boundary. Azure Quantum has no service tag in the service-tags overview."
+    }
+  },
+  "caveats": "Anyone with workspace data access can access all jobs and all data in the associated storage account (no per-job ACLs). Deleting a workspace with managed storage deletes the storage account.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/how-to-create-workspace"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/security-workspace-storage-boundaries"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/quantum/how-to-connect-workspace"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. No Azure Quantum doc describes TLS versions, cipher suites or PQC for the workspace endpoint; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-workspace-rest-https-data-plane-entra-id-or",
+      "title": "Public endpoint - workspace REST/HTTPS data plane (Entra ID or workspace access key / connection string)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (the Azure Quantum doc set, incl. quantum-docs repo, has no TLS-version, cipher-suite or encryption-in-transit statement; TLS 1.3: not documented)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The only \"quantum\" content in the docs concerns quantum computing workloads, not cryptography of the service endpoint. A scan of all MicrosoftDocs/quantum-docs markdown for MLKEM, ML-KEM, ML-DSA, post-quantum, quantum-safe, Kyber, PQC, CNSA found no cryptographic PQ statements.",
+      "sources": [
+        {
+          "title": "Create an Azure Quantum workspace",
+          "url": "https://learn.microsoft.com/azure/quantum/how-to-create-workspace",
+          "role": "checked"
+        },
+        {
+          "title": "Workspace and storage security boundaries",
+          "url": "https://learn.microsoft.com/azure/quantum/security-workspace-storage-boundaries",
+          "role": "checked"
+        },
+        {
+          "title": "Connect to a workspace",
+          "url": "https://learn.microsoft.com/azure/quantum/how-to-connect-workspace",
+          "role": "checked"
+        },
+        {
+          "title": "What is Azure Quantum?",
+          "url": "https://learn.microsoft.com/azure/quantum/overview-azure-quantum",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (no TLS/PQC content)"
+    },
+    {
+      "id": "workspace-associated-azure-storage-account-accessed-by",
+      "title": "Workspace-associated Azure Storage account (accessed by workspace system-assigned identity; storage must allow public internet access)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in Azure Quantum docs (Azure Storage's own transport-security docs are outside this service's docs and were not assessed here)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Storage is part of the workspace security boundary.",
+      "sources": [
+        {
+          "title": "Workspace and storage security boundaries",
+          "url": "https://learn.microsoft.com/azure/quantum/security-workspace-storage-boundaries",
+          "role": "checked"
+        },
+        {
+          "title": "Create an Azure Quantum workspace",
+          "url": "https://learn.microsoft.com/azure/quantum/how-to-create-workspace",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-service-endpoint-vnet-integration",
+      "title": "Private endpoint / service endpoint / VNet integration",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Not offered per the docs (Azure Quantum is not listed as a Private Link target)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No private connectivity path is documented, so there is nothing to assess.",
+      "sources": [
+        {
+          "title": "Azure Private Link availability",
+          "url": "https://learn.microsoft.com/azure/private-link/availability",
+          "role": "cited"
+        },
+        {
+          "title": "Virtual network integration for Azure services",
+          "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

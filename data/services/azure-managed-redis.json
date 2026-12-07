@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-managed-redis",
+  "name": "Azure Managed Redis",
+  "categories": [
+    "databases"
+  ],
+  "description": "Take advantage of a fully managed, in-memory database with the latest Redis innovations.",
+  "url": "https://azure.microsoft.com/en-us/products/managed-redis",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes by default – `<cachename>.<region>.redis.azure.net`, TLS port 10000; with OSS clustering policy, client also connects to shard nodes on ports in the 85xx range (can change; discovered by CLUSTER NODES). The `publicNetworkAccess` property (Enabled/Disabled, API 2025-07-01) lets you enable or disable public access independently of private endpoints; caches created before that API have a NULL value and can't be reset to NULL once set. API versions before 2025-07-01 deprecated in October 2026. If you delete all private endpoints, networking defaults to public access. IP firewall rules: not documented in the pages consulted."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes – resource type `Microsoft.Cache/redisEnterprise`, group ID `redisEnterprise`; private DNS zone `privatelink.redis.azure.net` (auto-created; connect with `<cachename>.<region>.redis.azure.net`, not `<cachename>.privatelink.redis.azure.net`). Limit 84 private links per cache. Cross-subscription requires registering Microsoft.Cache. Multiple endpoints in different VNets need manual DNS zone linking before creation. Recommended method to secure the cache at the network layer. (The older Azure Cache for Redis Enterprise zone is `privatelink.redisenterprise.cache.azure.net`.)"
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented (no VNet injection described; Private Link is the recommended path)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented beyond the above."
+    }
+  },
+  "caveats": "Azure Cache for Redis (the predecessor) is being retired in September 2028, with new cache creation unavailable from April 2026; Microsoft recommends migrating to Azure Managed Redis (per the Private Link availability page).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/redis/private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/redis/architecture"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.2 and 1.3 supported on all tiers with a documented classical cipher-suite list; no PQC/hybrid group documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-cachename-region-redis-azure-net-tls-port-10000",
+      "title": "Public endpoint `<cachename>.<region>.redis.azure.net` TLS port 10000 (plus OSS-cluster shard ports 85xx) and Private Link endpoint (`redisEnterprise`, `privatelink.redis.azure.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Redis protocol over TLS; \"only supports TLS 1.2 and 1.3\"; TLS 1.3 supported on all tiers but cannot be enforced as a minimum. TLS 1.2 suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384_P384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256_P256; TLS 1.3 suites: TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384 (ChaCha20 removed). TLS required by default; non-TLS can be enabled on the same port 10000.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Cipher suites listed (TLS 1.2 suites carry P384/P256 suffixes); TLS 1.3 key-exchange groups are not listed, so PQ cannot be assessed. Private Link uses the same cache endpoint FQDN via DNS.",
+      "sources": [
+        {
+          "title": "Configure TLS > TLS 1.3 support / TLS cipher suites",
+          "url": "https://learn.microsoft.com/azure/redis/tls-configuration#tls-13-support",
+          "role": "cited"
+        },
+        {
+          "title": "Scope of availability",
+          "url": "https://learn.microsoft.com/azure/redis/tls-configuration#scope-of-availability",
+          "role": "cited"
+        },
+        {
+          "title": "Secure Azure Managed Redis > Data protection",
+          "url": "https://learn.microsoft.com/azure/redis/secure-azure-managed-redis#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Private Link",
+          "url": "https://learn.microsoft.com/azure/redis/private-link",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

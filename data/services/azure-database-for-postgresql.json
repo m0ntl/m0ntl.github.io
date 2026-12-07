@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-database-for-postgresql",
+  "name": "Azure Database for PostgreSQL",
+  "categories": [
+    "databases",
+    "hybrid-multicloud"
+  ],
+  "description": "Innovate with a fully managed, intelligent, and scalable PostgreSQL database.",
+  "url": "https://azure.microsoft.com/en-us/products/postgresql/",
+  "descriptionByCategory": {
+    "hybrid-multicloud": "Fully managed, intelligent, and scalable PostgreSQL."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Flexible server: choose at creation either \"Public access (allowed IP addresses) and private endpoint\" or \"Private access (VNet integration)\". Public: publicly resolvable DNS name; traffic over general internet paths; server-level firewall rules (IPv4 only; no IPv6 rules); option \"Allow public access from any Azure service within Azure to this server\" (allows all Azure incl. other customers' subscriptions). Client port TCP 5432; built-in PgBouncer on 6432 (8432 for elastic clusters). With VNet integration public access is denied/no public endpoint."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Flexible server: yes, GA, all public/Gov/China regions; group `postgresqlServer`; zone `privatelink.postgres.database.azure.com` (auto-config only with this naming). Only for servers created in public-access mode – not supported on servers created with VNet integration. Works with PgBouncer; can be combined with public access firewall rules. Reachable from peered VNets and on-premises via ExpressRoute private peering/VPN. Single server (Microsoft.DBforPostgreSQL/servers) also listed with Private Link (General Purpose/Memory Optimized tiers) in the availability table."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Flexible server: yes (inbound VNet injection) into a subnet delegated to `Microsoft.DBforPostgreSQL/flexibleServers` (dedicated to the service; min /28; HA uses 4 addresses). VNet must be in same region; can't move server to another VNet/subnet or grow the subnet after deployment; reserved subnet names not allowed. Private DNS zone is required (names ending `postgres.database.azure.com`); cross-VNet clients need the zone linked. NSG must allow destination port 5432 within the subnet and outbound to the `Storage` tag (TCP 443 for cross-region replicas) and Entra ID tag when Entra auth is used; NSGs with ASGs in the rule aren't supported; custom route tables must not break replication/Entra traffic."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Not offered for locking the server to subnets. The `Microsoft.Storage` service endpoint is automatically configured on the delegated subnet (for WAL upload to Azure Storage)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "ExpressRoute/VPN to reach private-access servers; DNS Private Resolver for cross-premises DNS; service tags `Storage`, Microsoft Entra ID for NSG outbound rules."
+    }
+  },
+  "caveats": "Networking mode (public vs VNet integration) is chosen at creation. Cross-region replicas need non-overlapping VNet address space. PostgreSQL Single server shown in the availability table; (retirement not verified in pages consulted).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-public"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/connectivity/concepts-pgbouncer"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.2 and 1.3 supported (TLS 1.3 recommended via `ssl_min_protocol_version`); no PQC/hybrid key exchange documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "client-connections-public-access-5432-pgbouncer-6432-8432",
+      "title": "Client connections - public access (5432, PgBouncer 6432/8432), private endpoint (`postgresqlServer`), VNet-integrated (delegated subnet)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "All client connections require TLS; \"supports TLS versions 1.2 and 1.3\"; TLS 1.0/1.1 denied; `require_secure_transport` can be set OFF; `ssl_min_protocol_version=TLSv1.3` recommended; cipher suites negotiated (list not given); no mTLS or custom server certificates.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Same TLS statements apply whichever network mode is used (docs do not distinguish). Single Server also appears in availability tables but is not covered here.",
+      "sources": [
+        {
+          "title": "TLS in Azure Database for PostgreSQL > Other considerations for TLS > Insecure and secure TLS versions",
+          "url": "https://learn.microsoft.com/azure/postgresql/security/security-tls#insecure-and-secure-tls-versions",
+          "role": "cited"
+        },
+        {
+          "title": "Recommended configurations for TLS",
+          "url": "https://learn.microsoft.com/azure/postgresql/security/security-tls#recommended-configurations-for-tls",
+          "role": "cited"
+        },
+        {
+          "title": "TLS features not available",
+          "url": "https://learn.microsoft.com/azure/postgresql/security/security-tls#tls-features-not-available-in-azure-database-for-postgresql",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "service-initiated-outbound-replication-traffic-azure-storage",
+      "title": "Service-initiated outbound/replication traffic (Azure Storage `Microsoft.Storage` service endpoint for WAL, Entra ID, cross-region replicas over VNet peering/ExpressRoute/VPN)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Documented only as NSG/port requirements (TCP 443 to `Storage`); no cryptographic details.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Network-path (ExpressRoute/VPN) encryption not described.",
+      "sources": [
+        {
+          "title": "Private access (VNet integration)",
+          "url": "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-private",
+          "role": "checked"
+        },
+        {
+          "title": "Public access networking",
+          "url": "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-public",
+          "role": "checked"
+        },
+        {
+          "title": "Private Link",
+          "url": "https://learn.microsoft.com/azure/postgresql/network/concepts-networking-private-link",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

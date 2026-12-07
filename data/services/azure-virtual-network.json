@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-virtual-network",
+  "name": "Azure Virtual Network",
+  "categories": [
+    "networking"
+  ],
+  "description": "Create your own private network infrastructure in the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/virtual-network/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "A VNet itself has no public endpoint; resources inside get outbound internet access by default (default outbound access) or via NAT gateway/public IP/public LB; inbound requires public IP/LB assignment. Default outbound access is being retired: for the API version released after March 31, 2026, new VNets default to private subnets (`defaultOutboundAccess=false`); existing VNets unchanged; explicit outbound method required."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "VNet hosts private endpoints (see Azure Private Link). VNet itself is not a private-endpoint target."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "VNet is the injection target: services deployed into subnets (some require dedicated and/or delegated subnets, e.g. via subnet delegation; see vnet-integration doc list). Azure reserves 5 IPs per subnet. NSGs/ASGs/UDRs for filtering and routing; peering, VPN Gateway, ExpressRoute for connectivity; VNet encryption available between VMs."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – subnet-level service endpoints (GA: Microsoft.Storage, Microsoft.Storage.Global, Microsoft.Sql, Microsoft.AzureCosmosDB, Microsoft.KeyVault, Microsoft.ServiceBus, Microsoft.EventHub, Microsoft.Web, Microsoft.CognitiveServices, Microsoft.ContainerRegistry; Microsoft.Sql also covers Synapse dedicated SQL pools and MariaDB). Standard service endpoint (with network identifiers and NSP integration) is public preview for Storage, Key Vault, SQL (preview), Cosmos DB (preview). Service-endpoint-secured resources aren't reachable from on-prem unless NAT/public IPs are allowed in the service firewall; enabling switches source IP to private IPv4 (existing IP firewall rules stop working); service endpoint policies available."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags in NSG/Azure Firewall/UDR (Internet, VirtualNetwork, AzureLoadBalancer, etc.); platform virtual IP 168.63.129.16 (DNS, health probes) and 169.254.169.254 (IMDS) allowed by default; on-prem via S2S VPN, P2S VPN, ExpressRoute; peering across regions."
+    }
+  },
+  "caveats": "Overlapping address spaces can't be linked/peered; reserved addresses; Private subnet default for new VNets after Mar 31, 2026; VMSS Flexible has no default outbound access.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/subnet-delegation-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; VNet encryption uses a DTLS tunnel and peering traffic between datacenters uses MACsec, with no PQ algorithms stated.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "vnet-encryption-vm-to-vm-traffic-in-a-vnet-and-across-peered",
+      "title": "VNet encryption (VM-to-VM traffic in a VNet and across peered VNets)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Virtual network encryption encrypts and decrypts traffic between VMs \"by creating a DTLS tunnel\"; GA in public regions, preview in Azure Government/21Vianet; only AllowUnencrypted enforcement at GA. DTLS version, ciphers, key exchange: not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Supported VM sizes only; traffic to unsupported VMs is unencrypted.",
+      "sources": [
+        {
+          "title": "What is Azure Virtual Network encryption?",
+          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview",
+          "role": "cited"
+        },
+        {
+          "title": "same page > Availability",
+          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview#availability",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "vnet-peering-platform-backbone-links",
+      "title": "VNet peering / platform backbone links",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "When Azure traffic moves between datacenters outside physical boundaries Microsoft doesn't control, the underlying network hardware uses MACsec data-link layer encryption; this applies to VNet peering traffic. Cipher suites/key management: not documented on this page.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Platform-managed.",
+      "sources": [
+        {
+          "title": "Virtual network FAQ > Is virtual network peering traffic encrypted?",
+          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq#is-virtual-network-peering-traffic-encrypted",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "service-endpoints-private-endpoints-hosted-in-the-vnet-and-s2s",
+      "title": "Service endpoints / private endpoints hosted in the VNet and S2S/P2S/ExpressRoute connectivity",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "VNet baseline guidance: require TLS 1.2 or higher, IPsec for VPN connections; the encryption of each path is covered by the owning service (see Azure VPN Gateway, Azure Private Link entries). No PQ statements.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: VNet overview, FAQ, secure virtual network article, service endpoints overview; MicrosoftDocs/azure-docs virtual-network folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Secure Azure Virtual Network > Data protection",
+          "url": "https://learn.microsoft.com/azure/virtual-network/secure-virtual-network#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Virtual network FAQ",
+          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

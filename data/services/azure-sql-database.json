@@ -1,0 +1,155 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-sql-database",
+  "name": "Azure SQL Database",
+  "categories": [
+    "databases",
+    "hybrid-multicloud"
+  ],
+  "description": "Build apps that scale with a managed and intelligent SQL database in the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-sql/database/",
+  "descriptionByCategory": {
+    "hybrid-multicloud": "Build apps that scale with managed and intelligent SQL database in the cloud."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – logical server `<server>.database.windows.net`, port 1433 (1434 for DAC). Server denies all connections by default until IP firewall rules are added (server-level rules max 256 via portal; database-level rules via T-SQL, default max 256 per database; changes take up to 5 minutes). \"Allow Azure services and resources to access this server\" (off by default in the portal) adds a 0.0.0.0 rule and allows any Azure resource including other customers'. Public network access can be disabled (\"Deny public network access\"; not selected by default even after adding a private endpoint)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA, all public/Gov/China regions; group `sqlServer`; zone `privatelink.database.windows.net`. Public routing isn't blocked by default when a private endpoint is added. Supports Redirect (recommended) or Proxy connection policy – for Redirect allow inbound/outbound flows on ports 1433–65535 to the private endpoint VNet. Default policy not recommended with private endpoints (use Redirect, or Proxy as fallback). Redirect is supported in ODBC, OLE DB, .NET SqlClient, JDBC ≥9.4; other drivers are proxied. IPv6 over Private Link is in preview."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "No (multitenant logical server); VNet access via virtual network rules (service endpoint) or Private Link."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – `Microsoft.Sql`, GA all regions; the VNet must be in the same region as the server (rules limited to the endpoint's region); both subscriptions need Microsoft.Sql registered. From on-premises via ExpressRoute public/Microsoft peering you must allow the NAT public IPs in the IP firewall. \"Standard service endpoint\" with NSP integration is Preview for SQL Database."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Connection policy Default/Proxy/Redirect; clients must reach `Sql.<region>` service tag ranges for Redirect (Proxy needs all regional gateway IPs). Network Security Perimeter (preview) governs inbound and outbound traffic with Storage/Key Vault etc. Outbound firewall rules restrict destinations the logical server can reach. Data Sync needs Sql service-tag IP rules if \"Allow Azure services\" is off; Import/Export needs it on."
+    }
+  },
+  "caveats": "Hostname CNAME aliasing isn't supported (use DNS aliases). Service endpoint blob-auditing impact if the audit storage uses VNet restrictions.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/network-access-controls-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/firewall-configure"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-architecture"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/vnet-service-endpoint-rule-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/network-security-perimeter"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.2 and 1.3 accepted (TLS 1.2 minimum, always enforced); no PQC/hybrid key exchange documented on any endpoint.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-logical-server-server-database-windows-net-tds",
+      "title": "Public endpoint - logical server `<server>.database.windows.net` (TDS 1433/1434 DAC; Redirect/Proxy connection policy)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TDS over TLS, always enforced. \"Choosing TLS 1.2 means only connections with TLS 1.2 or TLS 1.3 are accepted\"; lowest supported minimum is TLS 1.2 (`minimalTlsVersion`); TLS 1.0/1.1 retired Aug 31, 2025. Cipher suites/groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 accepted is a prerequisite only; PQC is not mentioned.",
+      "sources": [
+        {
+          "title": "Connectivity settings > Minimum TLS version",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/connectivity-settings#minimum-tls-version",
+          "role": "cited"
+        },
+        {
+          "title": "Security overview > Transport Layer Security (encryption-in-transit)",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/security-overview#transport-layer-security-encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Security best practices > Encrypt data in transit",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/security-best-practice#encrypt-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-group-sqlserver-and-virtual-network-service",
+      "title": "Private endpoint (group `sqlServer`) and virtual network service endpoint `Microsoft.Sql`; ExpressRoute/VPN paths",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same server-level TLS enforcement as the public endpoint; the private-endpoint and VNet-rule pages state no separate crypto settings.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Redirect policy uses ports 1433-65535 to the private endpoint; no encryption statements for VPN/ExpressRoute.",
+      "sources": [
+        {
+          "title": "Private endpoint overview",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Virtual network service endpoints and rules",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/vnet-service-endpoint-rule-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Connectivity architecture",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/connectivity-architecture",
+          "role": "checked"
+        },
+        {
+          "title": "Connectivity settings > Minimum TLS version",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/connectivity-settings#minimum-tls-version",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

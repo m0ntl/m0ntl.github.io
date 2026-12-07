@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "api-management",
+  "name": "API Management",
+  "categories": [
+    "integration",
+    "internet-of-things",
+    "mobile",
+    "web"
+  ],
+  "description": "Publish APIs to developers, partners, and employees securely and at scale.",
+  "url": "https://azure.microsoft.com/en-us/products/api-management/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes by default – \"accessed from the internet at a public endpoint\" (gateway, developer portal, management endpoint; gateway on 443, 80 optional). Public network access can be disabled (`publicNetworkAccess=Disabled`) only on instances configured with a private endpoint (not with other networking configs), only after the PE exists and only on existing instances (not at deployment); classic tiers via `az apim update`/REST, Standard v2 in portal, Premium v2 via REST. IP filtering at API level via `ip-filter` policy."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes (GA, all public regions in [X1]); sub-resource/group `Gateway` only; DNS zone `privatelink.azure-api.net`. Tiers: Developer, Basic, Standard, Standard v2, Premium, Premium v2. Limits: gateway endpoint only (not developer portal/management); max 100 Private Link connections per instance; not supported on self-hosted gateway or workspace gateway; in classic tiers (Developer/Premium) a PE isn't supported when the instance is VNet-injected (external/internal). Azure Front Door Premium Private Link can front Standard v2/Premium v2 with any VNet config. PE subnet can't be delegated. Auto vs manual approval by RBAC."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Classic Developer/Premium: VNet injection external or internal mode (dedicated subnet; NSG required; gateway, developer portal, management plane, Git). Premium v2: VNet injection into a subnet delegated to `Microsoft.ApiManagement/service` (set at creation only; dedicated single-instance subnet; min /27, recommended /24; same region & subscription; inbound NSG rules apply; gateway only). Standard v2 and Premium v2: outbound VNet integration (Standard v2 subnet delegated to `Microsoft.Web/serverFarms`; Premium v2 to `Microsoft.ApiManagement/service`; dedicated subnet; gateway/dev portal/management stay public). Can't switch between injection and integration on Premium v2."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented for locking APIM to subnets (APIM not in the service-endpoint list [X3]). Classic injected instances need outbound NSG rules to `Storage` and `Sql` (and optionally `EventHub`) service tags; regional versions of these tags may be used (service-tag NSG rules, not APIM service endpoint)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `ApiManagement` (Inbound, regional, Azure Firewall yes) for management traffic; classic VNet NSG: Inbound 3443/TCP from `ApiManagement`, 443 (and 80) from Internet for external mode, 6390 from `AzureLoadBalancer`, `AzureTrafficManager` 443 for multi-region; Outbound: 443 to `Storage`, `AzureActiveDirectory`, `AzureKeyVault`, `AzureMonitor` (1886,443), `AzureConnectors`, `EventHub`; `Sql` 1433; 80 to Internet for certs; DNS 53; internal cache 6381-6383, rate-limit sync UDP 4290. Works with Application Gateway (WAF) in front of internal-mode instance, ExpressRoute/S2S VPN for on-prem backends. Self-hosted gateway for hybrid. Network security perimeter (NSP) can protect Azure backends fronted by APIM."
+    }
+  },
+  "caveats": "APIM is retiring trusted-service connectivity from the gateway to select backends beginning March 2026 – use NSP/VNet instead (managed identity tokens no longer allow implicit network bypass). The v2 injection/integration subnet can only be used by a single API Management instance (can't be shared with another Azure resource).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/api-management/virtual-network-concepts"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/api-management/private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/api-management/inject-vnet-v2"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/api-management/integrate-vnet-outbound"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/api-management/virtual-network-reference"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/api-management/using-network-security-perimeter"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X2"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.3 documented (client and backend sides, all tiers) but no PQC / hybrid key-exchange statement on any API Management endpoint; Not documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 5,
+      "exposure": "internet-facing",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Gateway for external API traffic, tokens and subscription keys."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "gateway-data-plane-client-managed-gateway-azure-api-net-custom",
+      "title": "Gateway data plane – client → managed gateway (`*.azure-api.net` / custom domain, HTTPS 443/80), incl. VNet-injected, VNet-integrated and Private Link (`Gateway` sub-resource) access",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"TLS versions up to TLS 1.3 for client and backend connectivity\"; TLS 1.3 available in all tiers and \"permanently enabled by default for client-side connections\" in most instances (not enabled by default where client-certificate renegotiation is detected, since TLS 1.3 has no renegotiation); TLS 1.2 also enabled by default; TLS 1.0/1.1 retired. Protocol/cipher toggles are configurable under Protocols + ciphers, except Consumption, Basic v2, Standard v2 and Premium v2 (no cipher changes) and workspace gateways. No supported-groups / key-exchange setting is documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private endpoint traffic is described only as a network path; no separate TLS behavior stated. Azure Front Door Premium can front API Management via Private Link, but Front Door's own key-exchange policy applies only to the client→Front Door hop and the APIM docs don't describe it.",
+      "sources": [
+        {
+          "title": "Manage protocols and ciphers in API Management > TLS 1.3 support",
+          "url": "https://learn.microsoft.com/azure/api-management/api-management-howto-manage-protocols-ciphers#tls-13-support",
+          "role": "cited"
+        },
+        {
+          "title": "Secure your API Management deployment > TLS and HTTPS",
+          "url": "https://learn.microsoft.com/azure/api-management/secure-api-management#tls-and-https",
+          "role": "cited"
+        },
+        {
+          "title": "Retirement of TLS 1.0 and 1.1",
+          "url": "https://learn.microsoft.com/azure/api-management/breaking-changes/tls-versions-retirement-oct-2025",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "gateway-backend-outbound-https-to-backend-services",
+      "title": "Gateway → backend (outbound HTTPS to backend services)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Backend-side TLS 1.2 enabled by default; backend-side TLS 1.3 is optional (enable on Protocols + ciphers > Backend protocol); some backend protocol/cipher changes require the REST API `customProperties`",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Enabling backend TLS 1.3 breaks backends relying on client-certificate renegotiation.",
+      "sources": [
+        {
+          "title": "Manage protocols and ciphers > Backend-side TLS 1.3",
+          "url": "https://learn.microsoft.com/azure/api-management/api-management-howto-manage-protocols-ciphers#backend-side-tls-13",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "developer-portal-portal-azure-api-net-and-management-endpoint",
+      "title": "Developer portal (`*.portal.azure-api.net`) and management endpoint / ARM management plane (3443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Management-plane calls go through Azure Resource Manager over TLS; no version/group details for developer portal or direct management endpoint",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Developer portal/management stay public even with PE/VNet integration on v2 tiers.",
+      "sources": [
+        {
+          "title": "Azure security baseline for API Management > DP-3 Encrypt sensitive data in transit",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/api-management-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "self-hosted-gateway-hybrid-multicloud-customer-run-container",
+      "title": "Self-hosted gateway (hybrid/multicloud, customer-run container)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 by default (TLS 1.0/1.1 optionally enabled for custom domains); supported cipher list includes TLS 1.3 suites (`TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`) plus ECDHE/DHE/RSA TLS 1.2 suites; setting `…Backend.Protocols.Tls13` (v2.0+, default `true`) controls TLS 1.3 to the backend",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Cipher suites can be managed (see \"Managing cipher suites\"); no supported-groups option.",
+      "sources": [
+        {
+          "title": "Self-hosted gateway overview > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/api-management/self-hosted-gateway-overview#transport-layer-security-tls",
+          "role": "cited"
+        },
+        {
+          "title": "Self-hosted gateway settings reference",
+          "url": "https://learn.microsoft.com/azure/api-management/self-hosted-gateway-settings-reference",
+          "role": "cited"
+        },
+        {
+          "title": "azure-docs/articles/api-management",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/api-management",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

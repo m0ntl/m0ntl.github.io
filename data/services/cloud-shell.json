@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "cloud-shell",
+  "name": "Cloud Shell",
+  "categories": [
+    "management-and-governance"
+  ],
+  "description": "Streamline Azure administration with a browser-based shell.",
+  "url": "https://azure.microsoft.com/en-us/get-started/azure-portal/cloud-shell/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Browser-based; reached via the Azure portal and `shell.azure.com`. Needs HTTPS and websocket access to `*.console.azure.com` and `*.servicebus.windows.net` (Azure Government: `*.console.azure.us`, `*.servicebus.usgovcloudapi.net`); terminal connections use Azure Relay (hostnames like `ccon-prod-<region>-aci-XX.servicebus.windows.net`). By default sessions run in a container on a Microsoft network separate from your resources, so they can't reach private-IP-only resources. Sessions egress from published per-geography public IPv4 addresses (listed in the FAQ) that can be added to a target resource's IP firewall."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Not for the Cloud Shell service itself (Not documented). The Cloud Shell storage account (Azure Files share) can use a private endpoint (`Microsoft.Storage/storageAccounts`) when Cloud Shell is deployed in a VNet; a DNS record for the private endpoint is required."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – \"virtual network isolation\": Cloud Shell container is deployed into your VNet (ACI-based). Three subnets: container subnet (delegated to `Microsoft.ContainerInstance/containerGroups`), relay subnet (private endpoint for Azure Relay, ≥1 IP), storage subnet (storage private endpoint). Requires resource providers `Microsoft.CloudShell`, `Microsoft.ContainerInstance`, `Microsoft.Relay` registered, and the Azure Container Instance Service principal Object ID; one Azure Relay hybrid connection per active admin. Supported regions: listed Americas/Europe/Asia Pacific/Middle East & Africa regions and US Gov Arizona/Texas/Virginia; session runs in the VNet's region."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented (private endpoints are used for storage/relay)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Users can be restricted to open Cloud Shell only from the VNet. Private-DNS-zone/on-premises DNS for `servicebus` can break terminal requests; workaround is an A record for the Cloud Shell Relay hostname or deploying private Cloud Shell. Relay is a paid service."
+    }
+  },
+  "caveats": "VNet-isolated start is slower; container subnet IPs limit concurrent sessions; Azure Relay and network resources incur cost. Policy blocking storage creation or Entra-only subscriptions break storage setup.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/deployment"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/how-to-use-private-endpoint-storage"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-shell/faq-troubleshooting"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/troubleshooting"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Only the security baseline statement that in-transit encryption is on by default and not customer-configurable; no protocol/version/PQ information.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Administrator sessions with the user's Azure credentials."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-browser-portal-https-and-websocket-shell-azure",
+      "title": "Public endpoint - browser/portal HTTPS and WebSocket (`shell.azure.com`, `*.console.azure.com`) and Azure Relay terminal connection (`*.servicebus.windows.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS and WebSocket; baseline: data-in-transit encryption supported, enabled by default, \"not configurable by the customer\". No TLS version, cipher or supported-group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Browser-to-front-end negotiation is not described.",
+      "sources": [
+        {
+          "title": "Azure security baseline for Cloud Shell > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cloud-shell-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Cloud Shell virtual network overview",
+          "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Cloud Shell FAQ and troubleshooting",
+          "url": "https://learn.microsoft.com/azure/cloud-shell/faq-troubleshooting",
+          "role": "checked"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/cloud-shell (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/cloud-shell",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "pages checked (no TLS/PQC content)"
+    },
+    {
+      "id": "vnet-isolated-deployment-aci-container-subnet-azure-relay",
+      "title": "VNet-isolated deployment (ACI container subnet, Azure Relay private endpoint, storage private endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; docs cover subnets, delegation and DNS only.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Relay and storage private endpoints are covered by those services' own docs.",
+      "sources": [
+        {
+          "title": "Deploy Cloud Shell into a virtual network",
+          "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/deployment",
+          "role": "checked"
+        },
+        {
+          "title": "Use private endpoint for Cloud Shell storage",
+          "url": "https://learn.microsoft.com/azure/cloud-shell/vnet/how-to-use-private-endpoint-storage",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(both checked: no TLS/PQC content)"
+    }
+  ]
+}

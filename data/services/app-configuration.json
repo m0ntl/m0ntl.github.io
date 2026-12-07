@@ -1,0 +1,177 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "app-configuration",
+  "name": "App Configuration",
+  "categories": [
+    "containers",
+    "developer-tools",
+    "mobile",
+    "web"
+  ],
+  "description": "Fast, scalable parameter storage for app configuration.",
+  "url": "https://azure.microsoft.com/en-us/products/app-configuration/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes (`<store>.azconfig.io`). Public network access options: Automatic (default; enabled until a PE exists, then auto-disabled; creation-time only), Enabled, Disabled (PE only), Secured by perimeter (network security perimeter). Outbound public access allowed except under perimeter. IP-firewall rules: Not documented in reviewed pages."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA, all public/Gov/China regions; sub-resource/group ID `configurationStores`; requires Developer, Standard or Premium tier (not Free). One PE reaches all geo-replicas but PEs are regional (create one per replica for resilience). Private DNS zone `privatelink.azconfig.io` (records `<store>.privatelink.azconfig.io`, `<store>-<replica>.privatelink.azconfig.io`). Use the normal connection string, not the privatelink URL. Adding a PE denies public access by default. Register Microsoft.AppConfiguration RP in the PE subscription."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable (PaaS)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Not in the service-endpoint list."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AppConfiguration` (outbound, not regional, Azure Firewall supported). Network security perimeter integration (Secured by perimeter)."
+    }
+  },
+  "caveats": "Public access mode \"Automatic\" can't be re-selected once changed.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-disable-public-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-set-up-private-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Docs state requests must use TLS and all network communication is over TLS 1.2 or TLS 1.3; no cipher suites/groups or PQC; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2. Mostly read by the customer's own workloads; holds settings and feature flags, not primary data."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-rest-data-plane-store-azconfig-io-entra",
+      "title": "Public endpoint - HTTPS REST data plane (<store>.azconfig.io; Entra ID bearer or HMAC-SHA256 auth)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Requests must be transmitted over TLS for both Entra ID and HMAC authentication; FAQ: all network communication is over TLS 1.2 or TLS 1.3; cipher suites / groups not documented; HMAC-SHA256 is an authentication scheme, not key exchange",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Scan of all azure-app-configuration docs for MLKEM, ML-KEM, ML-DSA, post-quantum, quantum-safe, Kyber, PQC: no matches.",
+      "sources": [
+        {
+          "title": "HMAC authentication - REST API reference",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/rest-api-authentication-hmac#hmac-authentication---rest-api-reference",
+          "role": "cited"
+        },
+        {
+          "title": "Microsoft Entra authentication - REST API reference",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/rest-api-authentication-azure-ad",
+          "role": "cited"
+        },
+        {
+          "title": "What is Azure App Configuration? > Why use App Configuration?",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/overview#why-use-app-configuration",
+          "role": "cited"
+        },
+        {
+          "title": "App Configuration FAQ > Does App Configuration encrypt my data?",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/faq#does-app-configuration-encrypt-my-data",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-configurationstores-privatelink-azconfig-io",
+      "title": "Private endpoint (configurationStores; privatelink.azconfig.io)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same HTTPS/TLS data plane via the normal connection string; no crypto detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Using private endpoints for Azure App Configuration",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Disable public access",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-public-access",
+          "role": "checked"
+        },
+        {
+          "title": "FAQ",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/faq",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "network-security-perimeter-secured-by-perimeter-and",
+      "title": "Network security perimeter (Secured by perimeter) and AppConfiguration service tag",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Access-control features, no cryptographic channel of their own documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Set up a network security perimeter for App Configuration",
+          "url": "https://learn.microsoft.com/azure/azure-app-configuration/howto-set-up-network-security-perimeter",
+          "role": "cited"
+        },
+        {
+          "title": "Virtual network service tags",
+          "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-adaptive-virtual-patching",
+  "name": "Azure Adaptive Virtual Patching",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "description": "Help protect your Azure resources before a software patch is deployed.",
+  "url": "https://azure.microsoft.com/en-us/products/adaptive-virtual-patching",
+  "lifecycle": "preview",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented as a customer-facing endpoint. It's an Azure resource (Adaptive Shield; resource provider `Microsoft.NetworkSecurity`, preview feature `AdaptiveVirtualPatchingPreview`) managed via ARM. The agent communicates outbound from protected VMs to \"required service endpoints\" (specific FQDNs/ports/service tags: Not documented in pages consulted)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented / not listed in Private Link availability."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not injected. Protects Azure Linux/Ubuntu VMs and uniform VMSS (kernel ≥ 4.19) by installing the Neuron extension; mitigations are enforced at the network on the VM (per diagram). Requirements: protected resource running, has outbound connectivity (public IP, load balancer, or NAT gateway), system-assigned managed identity with required permissions; NSG rules and network policies must not block the Neuron extension; route/outbound config must reach required endpoints. Agent polls about every 15 minutes."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag(s)/FQDN list for the agent: Not documented in pages consulted. Managed identity network paths: Not documented."
+    }
+  },
+  "caveats": "Public preview; test environments only. Regions: West Central US, East US 2, West US, West US 2, Australia East, Southeast Asia, Japan East (+ EUAP). Windows, VMSS Flex, Kubernetes/containers unsupported. Max 2 Adaptive Shields per subscription, 40 VMs/instances each; High/Critical findings only; 50% price during preview. Doesn't remediate or replace patching.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/adaptive-virtual-patching/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/adaptive-virtual-patching/deploy-adaptive-shield-portal"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/adaptive-virtual-patching/troubleshoot-adaptive-virtual-patching"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - docs (public preview) describe no transport crypto or PQC for the agent's outbound communication.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "neuron-extension-agent-outbound-connections-from-protected-vms",
+      "title": "Neuron extension / agent outbound connections from protected VMs to required service endpoints; ARM management plane",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Agent polls roughly every 15 minutes over required outbound connectivity; endpoints/FQDNs, protocol and TLS version are not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: overview, deploy Adaptive Shield in portal, troubleshooting; MicrosoftDocs/azure-docs adaptive-virtual-patching folder (4 articles) searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Azure Adaptive Virtual Patching overview",
+          "url": "https://learn.microsoft.com/azure/adaptive-virtual-patching/overview",
+          "role": "cited"
+        },
+        {
+          "title": "Deploy Adaptive Shield in the portal",
+          "url": "https://learn.microsoft.com/azure/adaptive-virtual-patching/deploy-adaptive-shield-portal",
+          "role": "cited"
+        },
+        {
+          "title": "Troubleshoot Adaptive Virtual Patching",
+          "url": "https://learn.microsoft.com/azure/adaptive-virtual-patching/troubleshoot-adaptive-virtual-patching",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

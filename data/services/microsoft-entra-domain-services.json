@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-entra-domain-services",
+  "name": "Microsoft Entra Domain Services",
+  "categories": [
+    "identity",
+    "security"
+  ],
+  "description": "Manage your domain controllers in the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/microsoft-entra-ds",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Managed domain DCs are VMs in your subnet; the service uses a dynamic Standard public IP to talk to the sync/management service, plus a Standard load balancer (NAT/LB). Optional secure LDAP over the internet on TCP 636 (load-balancer rules created); docs recommend an NSG rule restricting 636 to specific source IPs. Inbound required: WinRM 5986 from service tag `AzureActiveDirectoryDomainServices`; RDP 3389 from `CorpNetSaw` (optional, Microsoft support, set Deny unless needed)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not listed in [X1]; Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – deployed into a subnet of your VNet (same region; one managed domain per Entra tenant, single region; can't move to another VNet). Must be in its own subnet (existing subnet, GatewaySubnet or \"remote gateways\" setting unsupported); needs 3–5 IPs; auto-created NSG (don't use custom NSG/own rules; don't edit/delete); misconfigured NSG/UDR breaks sync/patching and voids SLA. VNet DNS must use the managed domain's DNS IPs (conditional forwarders for other namespaces). Connect other VNets via peering or VPN (S2S/VNet-to-VNet) / ExpressRoute; on-prem reachable via VPN gateway. Don't lock/modify LB, NAT rules, NICs. Note [X2] table lists \"Dedicated subnet: No\" whereas the Entra DS doc says it must be deployed in its own subnet."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Outbound 443 to tags `AzureActiveDirectoryDomainServices`, `AzureMonitor`, `Storage`, `AzureActiveDirectory`, `GuestAndHybridManagement` (add `EventHub` if Log Analytics export used). Intra-subnet ports for replication (135, 53, 88, 389, 636, 3268/3269, 445, RPC 1024-65535) must stay open between DCs."
+    }
+  },
+  "caveats": "`AzureUpdateDelivery`/`AzureFrontDoor.FirstParty` tags deprecated as of July 1, 2024. Public IPs for the VNet address space are strongly discouraged.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/entra/identity/domain-services/network-considerations"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/identity/domain-services/alert-ldaps"
+    },
+    {
+      "ref": "X2"
+    },
+    {
+      "ref": "X4"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – docs cover TLS 1.2-only mode and weak-cipher hardening for LDAPS; no TLS 1.3 or PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "customer-network",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with critical impact (3): 2 + 3 - 1 = 4. Kerberos and LDAP authentication for domain-joined workloads."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "secure-ldap-ldaps-endpoint-tcp-636-vnet-internal-and-optional",
+      "title": "Secure LDAP (LDAPS) endpoint, TCP 636 (VNet-internal and optional internet exposure)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "LDAP over TLS/SSL; \"TLS 1.2 Only Mode\" (TLS 1.0/1.1 supported but disabled by default; the ability to disable TLS 1.2-only mode was removed); Azure Policy \"should use TLS 1.2 only mode\". TLS 1.3 not documented. The LDAPS certificate must be valid for TLS server authentication (customer-supplied; RSA/EC choice not specified in the pages read).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Managed domain controllers are Windows Server VMs, but the Entra DS docs do not state that the Windows ML-KEM supported groups (disabled by default on Windows) are available or enabled for LDAPS.",
+      "sources": [
+        {
+          "title": "Enforce TLS 1.2 for Domain Services",
+          "url": "https://learn.microsoft.com/entra/identity/domain-services/reference-domain-services-tls-enforcement",
+          "role": "cited"
+        },
+        {
+          "title": "Harden a Domain Services managed domain",
+          "url": "https://learn.microsoft.com/entra/identity/domain-services/secure-your-domain",
+          "role": "cited"
+        },
+        {
+          "title": "Tutorial: Configure LDAPS",
+          "url": "https://learn.microsoft.com/entra/identity/domain-services/tutorial-configure-ldaps",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "management-sync-plane-outbound-443-to-service-tags-inbound",
+      "title": "Management/sync plane – outbound 443 to service tags, inbound WinRM 5986 from `AzureActiveDirectoryDomainServices`",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS 443 and WinRM over HTTPS (5986); no TLS/crypto details",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Network considerations for Domain Services",
+          "url": "https://learn.microsoft.com/entra/identity/domain-services/network-considerations",
+          "role": "checked"
+        },
+        {
+          "title": "entra-docs/docs/identity/domain-services",
+          "url": "https://github.com/MicrosoftDocs/entra-docs/tree/main/docs/identity/domain-services",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(searched, no PQC matches)"
+    },
+    {
+      "id": "intra-vnet-hybrid-dc-protocols-kerberos-88-ldap-389-636-gc-3268",
+      "title": "Intra-VNet / hybrid DC protocols (Kerberos 88, LDAP 389/636, GC 3268/3269, SMB 445, RPC) over peering / VPN / ExpressRoute",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Ports listed only; NTLM v1 / weak cipher disablement documented; no IPsec/IKE parameters or PQ statements",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "AD CS has a separate PQC overview for ML-DSA certificates, but it is not stated to apply to Domain Services.",
+      "sources": [
+        {
+          "title": "Network considerations > Network security groups and required ports",
+          "url": "https://learn.microsoft.com/entra/identity/domain-services/network-considerations",
+          "role": "cited"
+        },
+        {
+          "title": "Harden a managed domain",
+          "url": "https://learn.microsoft.com/entra/identity/domain-services/secure-your-domain",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

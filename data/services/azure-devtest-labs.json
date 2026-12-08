@@ -10,15 +10,16 @@
   "description": "Service for creating and managing labs of Azure virtual machines and environments from reusable templates and artifacts, with lab policies such as VM quotas, allowed VM sizes and automatic shutdown.",
   "url": "https://azure.microsoft.com/en-us/products/devtest-lab/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented. The optional RDP gateway uses a TLS/SSL certificate and certificate-based token auth; the security baseline lists data-plane in-transit encryption as supported by default.",
+    "status": "pq-hybrid-documented",
+    "summary": "No PQC documented for the DevTest Labs service endpoints. The optional RDP gateway uses a TLS/SSL certificate and certificate-based token auth; the security baseline lists data-plane in-transit encryption as supported by default. Guest-OS-only finding (maintainer assessment): Windows 11 lab VMs have opt-in hybrid ML-KEM TLS groups in Schannel, for TLS terminated in the guest and outbound connections.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 3,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 1 of 3 relevant endpoints with documented evidence (endpoint scores 3). 2 other endpoints are not documented or not scorable and not counted.",
       "coverage": {
-        "scored": 0,
-        "relevant": 2
+        "scored": 1,
+        "relevant": 3
       }
     },
     "criticality": {
@@ -88,6 +89,76 @@
         {
           "title": "Configure a lab to use a Remote Desktop gateway > Gateway machine requirements",
           "url": "https://learn.microsoft.com/azure/devtest-labs/configure-lab-remote-desktop-gateway#gateway-machine-requirements",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "guest-os-terminated-tls-and-tls-client-on-windows-11-lab-vms",
+      "title": "Guest-OS TLS on Windows 11 lab VMs (Schannel): TLS terminated in the guest and outbound connections from the VM",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "operating-system"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 3,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 supported on Windows 11; default enabled groups classical (curve25519, nistP256, nistP384); hybrid ML-KEM groups opt-in via Group Policy ECC curve order, the TLS cmdlets or the Cryptography ConfigureEllipticCurveCryptography policy (Windows 11 24H2 and later)",
+      "algorithms": {
+        "text": "x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024 (TLS 1.3 only; disabled by default)",
+        "items": [
+          {
+            "name": "x25519_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp256r1_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp384r1_mlkem1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          }
+        ]
+      },
+      "notes": "Maintainer assessment: lab VMs are Azure virtual machines created from Azure Marketplace images (for example Windows 11 Pro), custom images or formulas, and the lab user administers the guest OS, so the hybrid ML-KEM groups can be enabled by Group Policy, the TLS cmdlets or Intune. Direction: inbound for TLS that Schannel terminates in the guest (for example HTTPS services hosted on the VM, whatever the network path), and outbound for Schannel TLS client connections from the VM; the peer must also support the groups. RDP and SSH access and the optional Remote Desktop Gateway (a Windows Server machine) are not covered. Minimum builds per the Windows page: 26100.8514 (Windows 11 24H2 and 25H2) and 28000.2173 (26H2); the Windows 11 release information lists the General Availability Channel builds 26100.10248 (24H2) and 26200.10248 (25H2). Windows Server qualifies only from build 29550 (Windows Server 2025, a preview build). The groups are TLS 1.3 only, are not available in legacy FIPS mode, and are used only when the peer also supports them. Applications with their own TLS stack instead of Schannel are not covered.",
+      "sources": [
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Protocols in TLS/SSL (Schannel SSP) > TLS 1.3 note",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-",
+          "role": "cited"
+        },
+        {
+          "title": "Windows 11 release information > Windows 11 current versions by servicing option",
+          "url": "https://learn.microsoft.com/windows/release-health/windows11-release-information#windows-11-current-versions-by-servicing-option",
+          "role": "cited"
+        },
+        {
+          "title": "Manage Transport Layer Security (TLS) in Windows Server > Configure TLS ECC curve order",
+          "url": "https://learn.microsoft.com/windows-server/security/tls/manage-tls#configure-tls-ecc-curve-order",
+          "role": "cited"
+        },
+        {
+          "title": "Create and add a VM to a lab > Configure basic settings",
+          "url": "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-add-vm#configure-basic-settings",
           "role": "cited"
         }
       ]

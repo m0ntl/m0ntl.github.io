@@ -10,15 +10,16 @@
   "description": "Desktop and application virtualization service that delivers Windows desktops and remote apps from session hosts on Azure to remote clients, with Microsoft operating the connection broker, gateway and web feed components.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-desktop/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. TLS 1.2 minimum and TLS 1.3 documented for control-plane and reverse-connect connections (same ciphers as Azure Front Door), but no PQC statement for any AVD endpoint; no PQ findings.",
+    "status": "pq-hybrid-documented",
+    "summary": "No PQC documented for any Azure Virtual Desktop service endpoint: TLS 1.2 minimum and TLS 1.3 documented for control-plane and reverse-connect connections (same ciphers as Azure Front Door), but no PQC statement. Guest-OS-only finding (maintainer assessment): Windows 11 session hosts have opt-in hybrid ML-KEM TLS groups in Schannel, usable for outbound connections from the session host.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 3,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 1 of 6 relevant endpoints with documented evidence (endpoint scores 3). 5 other endpoints are not documented or not scorable and not counted.",
       "coverage": {
-        "scored": 0,
-        "relevant": 5
+        "scored": 1,
+        "relevant": 6
       }
     },
     "criticality": {
@@ -159,6 +160,81 @@
         {
           "title": "About encryption for Azure ExpressRoute > Which cipher suites are supported for encryption?",
           "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "guest-os-tls-client-on-windows-11-session-hosts-schannel-outbound",
+      "title": "Guest-OS TLS client on Windows 11 session hosts (Schannel), outbound connections from the session host",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "operating-system"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 3,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 supported on Windows 11; default enabled groups classical (curve25519, nistP256, nistP384); hybrid ML-KEM groups opt-in via Group Policy ECC curve order, the TLS cmdlets or the Cryptography ConfigureEllipticCurveCryptography policy (Windows 11 24H2 and later)",
+      "algorithms": {
+        "text": "x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024 (TLS 1.3 only; disabled by default)",
+        "items": [
+          {
+            "name": "x25519_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp256r1_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp384r1_mlkem1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          }
+        ]
+      },
+      "notes": "Maintainer assessment: the customer chooses the session host image (Windows 11 Enterprise or Windows 11 Enterprise multi-session, from Azure Marketplace or a custom image) and administers the guest OS, so the hybrid ML-KEM groups can be enabled by Group Policy, the TLS cmdlets or Intune. Direction: outbound only, for Schannel TLS client connections from the session host to servers that also support the groups. Inbound user connections go through the Azure Virtual Desktop gateway and broker or RDP Shortpath, which are separate endpoints with no documented PQC; the session host's own reverse-connect connection to the gateway is not covered either. Minimum builds per the Windows page: 26100.8514 (Windows 11 24H2 and 25H2) and 28000.2173 (26H2); the Windows 11 release information lists the General Availability Channel builds 26100.10248 (24H2) and 26200.10248 (25H2). Windows Server qualifies only from build 29550 (Windows Server 2025, a preview build). The groups are TLS 1.3 only, are not available in legacy FIPS mode, and are used only when the peer also supports them. Applications with their own TLS stack instead of Schannel are not covered.",
+      "sources": [
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Protocols in TLS/SSL (Schannel SSP) > TLS 1.3 note",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-",
+          "role": "cited"
+        },
+        {
+          "title": "Windows 11 release information > Windows 11 current versions by servicing option",
+          "url": "https://learn.microsoft.com/windows/release-health/windows11-release-information#windows-11-current-versions-by-servicing-option",
+          "role": "cited"
+        },
+        {
+          "title": "Manage Transport Layer Security (TLS) in Windows Server > Configure TLS ECC curve order",
+          "url": "https://learn.microsoft.com/windows-server/security/tls/manage-tls#configure-tls-ecc-curve-order",
+          "role": "cited"
+        },
+        {
+          "title": "Cryptography Policy CSP > ConfigureEllipticCurveCryptography",
+          "url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-cryptography#configureellipticcurvecryptography",
+          "role": "cited"
+        },
+        {
+          "title": "Prerequisites for Azure Virtual Desktop > Operating systems and licenses",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/prerequisites#operating-systems-and-licenses",
           "role": "cited"
         }
       ]

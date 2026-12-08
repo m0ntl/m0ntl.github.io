@@ -44,7 +44,7 @@
       "algorithms": {
         "text": "None documented"
       },
-      "notes": "Scan of cloud-services-extended-support docs for PQ terms: no matches. Certificates are kept in Key Vault.",
+      "notes": "Maintainer assessment: role code runs on the Guest OS, but the newest Guest OS family is Family 7 (Windows Server 2022), which the Windows hybrid ML-KEM groups page does not cover, and the service retires on March 31, 2027. No guest-OS endpoint is recorded. Scan of cloud-services-extended-support docs for PQ terms: no matches. Certificates are kept in Key Vault.",
       "sources": [
         {
           "title": "Guest OS update matrix > Family 6 releases",
@@ -60,6 +60,16 @@
           "title": "Deployment prerequisites",
           "url": "https://learn.microsoft.com/azure/cloud-services-extended-support/deploy-prerequisite",
           "role": "checked"
+        },
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Guest OS releases and SDK compatibility matrix > Family 7 releases",
+          "url": "https://learn.microsoft.com/azure/cloud-services-extended-support/cloud-services-guestos-update-matrix",
+          "role": "cited"
         }
       ]
     },

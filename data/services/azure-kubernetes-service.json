@@ -110,6 +110,7 @@
       "algorithms": {
         "text": "None documented"
       },
+      "notes": "Maintainer assessment: control of the node OS does not make AKS nodes PQ-capable today. Windows node pools run Windows Server 2022 or Windows Server 2025; the Windows hybrid ML-KEM groups require Windows Server 2025 build 29550 (a preview build) and are not available in legacy FIPS mode, and AKS documents that Windows Server 2025 node images are FIPS-enabled by default. AKS supports node changes only through Kubernetes-native mechanisms such as DaemonSets. Linux node OS PQC is not documented.",
       "sources": [
         {
           "title": "Security concepts for AKS > Node deployment",
@@ -124,6 +125,21 @@
         {
           "title": "Control egress traffic for AKS",
           "url": "https://learn.microsoft.com/azure/aks/limit-egress-traffic",
+          "role": "cited"
+        },
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Upgrade the OS version for AKS Windows workloads > In-place migration considerations",
+          "url": "https://learn.microsoft.com/azure/aks/upgrade-windows-os#in-place-migration-considerations",
+          "role": "cited"
+        },
+        {
+          "title": "Support policies for AKS > Shared responsibility",
+          "url": "https://learn.microsoft.com/azure/aks/support-policies#shared-responsibility",
           "role": "cited"
         }
       ]

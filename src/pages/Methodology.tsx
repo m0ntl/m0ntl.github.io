@@ -306,6 +306,18 @@ export default function MethodologyPage() {
           </li>
         </ul>
         <p>
+          <strong>Services with customer-controlled operating systems.</strong> A service gets such a guest-OS endpoint when the
+          customer chooses and administers a guest operating system whose TLS stack is documented with post-quantum support in
+          a generally available build. At dataset 2.0.0 that is Windows 11 (Schannel, version 24H2 and later): Virtual
+          Machines and the services built on them, plus Azure Virtual Desktop, Microsoft Dev Box, Azure DevTest Labs and Azure
+          Lab Services. Windows Server qualifies only from a preview build, and no Linux distribution is documented. For the
+          last four services the endpoint is a maintainer assessment, and its notes state the direction it covers:{' '}
+          <strong>outbound</strong> TLS client connections from the machine, and <strong>inbound</strong> TLS only when
+          Schannel in the guest terminates it. Connections through a service-operated gateway or broker, RDP and SSH are not
+          covered. Services whose customers control the OS but have no qualifying OS documented (Azure Kubernetes Service,
+          Batch, Cloud Services and Data Science Virtual Machines) get no guest-OS endpoint, and their notes explain why.
+        </p>
+        <p>
           <strong>Control-plane-only services are Not applicable.</strong> The Azure control plane (the Azure portal and Azure
           Resource Manager, <code>management.azure.com</code>) is assessed once, in the Azure Resource Manager record. A service
           that is reached only through that control plane, with no data-plane endpoint, agent, client or connection of its own,
@@ -556,7 +568,12 @@ export default function MethodologyPage() {
             “Maintainer assessment:”, so these findings stay distinguishable from documented ones. Services reached only through
             the control plane are Not applicable by this rule (see Unit of assessment). One further assessment concerns a network
             route: a private endpoint to an Azure Functions app is assessed to support PQC like the App Service front end it
-            reaches, recorded as a “Maintainer assessment:” note on that front-end endpoint.
+            reaches, recorded as a “Maintainer assessment:” note on that front-end endpoint. The maintainer also assessed that
+            the customer controls a qualifying guest operating system in Azure Virtual Desktop, Microsoft Dev Box, Azure DevTest
+            Labs and Azure Lab Services. Each of these services has a guest-OS endpoint (PQ hybrid documented, provided by the
+            operating system, score 3), and the documented capability comes from the Windows documentation. Azure Kubernetes
+            Service, Batch, Cloud Services and Data Science Virtual Machines have “Maintainer assessment:” notes explaining why
+            they don’t have one.
           </li>
         </ul>
       </Sec>

@@ -105,7 +105,7 @@
       "algorithms": {
         "text": "None documented by Batch (Windows OS-level ML-KEM groups are available in Windows Insider Preview builds and are disabled by default; see Windows doc)"
       },
-      "notes": "Batch docs do not link node OS PQ groups to Batch.",
+      "notes": "Maintainer assessment: tasks can run with Admin elevation, so the customer controls the node OS, but the Batch docs reviewed document no Windows 11 node images, and Windows Server qualifies for the Windows hybrid ML-KEM groups only from build 29550 (a preview build). Linux node OS PQC is not documented. No guest-OS endpoint is recorded. Batch docs do not link node OS PQ groups to Batch.",
       "sources": [
         {
           "title": "Batch security best practices > Windows OS Transport Layer Security (TLS)",
@@ -115,6 +115,11 @@
         {
           "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
           "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Run tasks under user accounts in Batch > Elevated access for tasks",
+          "url": "https://learn.microsoft.com/azure/batch/batch-user-accounts#elevated-access-for-tasks",
           "role": "cited"
         }
       ]

@@ -11,15 +11,16 @@
   "description": "Service that provides cloud-hosted developer workstations, created from preconfigured images in project-based pools and accessed through remote desktop.",
   "url": "https://azure.microsoft.com/en-us/products/dev-box/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented for any Dev Box endpoint; the remote-desktop path is documented (in the Azure Virtual Desktop docs that Dev Box network requirements point to) as TLS 1.2 minimum / TLS 1.3 capable, but no hybrid/PQ key exchange is mentioned.",
+    "status": "pq-hybrid-documented",
+    "summary": "No PQC documented for any Dev Box service endpoint; the remote-desktop path is documented (in the Azure Virtual Desktop docs that Dev Box network requirements point to) as TLS 1.2 minimum / TLS 1.3 capable, but no hybrid/PQ key exchange is mentioned. Guest-OS-only finding (maintainer assessment): Windows 11 dev boxes have opt-in hybrid ML-KEM TLS groups in Schannel, usable for outbound connections from the dev box.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 3,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 3). 3 other endpoints are not documented or not scorable and not counted.",
       "coverage": {
-        "scored": 0,
-        "relevant": 3
+        "scored": 1,
+        "relevant": 4
       }
     },
     "criticality": {
@@ -123,6 +124,81 @@
           "title": "Azure encryption overview > TLS encryption",
           "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#tls-encryption",
           "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "guest-os-tls-client-on-windows-11-dev-boxes-schannel-outbound",
+      "title": "Guest-OS TLS client on Windows 11 dev boxes (Schannel), outbound connections from the dev box",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "operating-system"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 3,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 supported on Windows 11; default enabled groups classical (curve25519, nistP256, nistP384); hybrid ML-KEM groups opt-in via Group Policy ECC curve order, the TLS cmdlets or the Cryptography ConfigureEllipticCurveCryptography policy (Windows 11 24H2 and later)",
+      "algorithms": {
+        "text": "x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024 (TLS 1.3 only; disabled by default)",
+        "items": [
+          {
+            "name": "x25519_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp256r1_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp384r1_mlkem1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          }
+        ]
+      },
+      "notes": "Maintainer assessment: dev boxes are created from Windows 11 Enterprise images (Azure Marketplace or a custom Azure Compute Gallery image) that the customer controls, so the hybrid ML-KEM groups can be enabled in the image, by Group Policy or by the Intune Cryptography/ConfigureEllipticCurveCryptography policy. Direction: outbound only, for Schannel TLS client connections from the dev box to servers that also support the groups. Inbound remote desktop connections go through the Azure Virtual Desktop gateway and broker or RDP Shortpath, which are separate endpoints with no documented PQC; the dev box's own connections to those services are not covered either. Minimum builds per the Windows page: 26100.8514 (Windows 11 24H2 and 25H2) and 28000.2173 (26H2); the Windows 11 release information lists the General Availability Channel builds 26100.10248 (24H2) and 26200.10248 (25H2). Windows Server qualifies only from build 29550 (Windows Server 2025, a preview build). The groups are TLS 1.3 only, are not available in legacy FIPS mode, and are used only when the peer also supports them. Applications with their own TLS stack instead of Schannel are not covered.",
+      "sources": [
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Protocols in TLS/SSL (Schannel SSP) > TLS 1.3 note",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-",
+          "role": "cited"
+        },
+        {
+          "title": "Windows 11 release information > Windows 11 current versions by servicing option",
+          "url": "https://learn.microsoft.com/windows/release-health/windows11-release-information#windows-11-current-versions-by-servicing-option",
+          "role": "cited"
+        },
+        {
+          "title": "Manage Transport Layer Security (TLS) in Windows Server > Configure TLS ECC curve order",
+          "url": "https://learn.microsoft.com/windows-server/security/tls/manage-tls#configure-tls-ecc-curve-order",
+          "role": "cited"
+        },
+        {
+          "title": "Cryptography Policy CSP > ConfigureEllipticCurveCryptography",
+          "url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-cryptography#configureellipticcurvecryptography",
+          "role": "cited"
+        },
+        {
+          "title": "Configure Azure Compute Gallery for Microsoft Dev Box > Image version requirements",
+          "url": "https://learn.microsoft.com/azure/dev-box/how-to-configure-azure-compute-gallery#image-version-requirements",
+          "role": "cited"
         }
       ]
     }

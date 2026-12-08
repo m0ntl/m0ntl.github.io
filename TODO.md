@@ -68,7 +68,10 @@ This future feature should allow users to distinguish between:
 
 ## Continuous integration and deployment
 
-- [x] CI and Pages workflow: [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) runs the data checks, lint, type checking, unit tests, build and Playwright e2e tests on pushes to `main` and `feature/pqc-azure` and on pull requests, and deploys `dist/` to GitHub Pages on pushes only. A failing check blocks deployment. It has not run yet (nothing has been pushed).
+- [x] CI and Pages workflow: [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) runs the data checks, lint, type checking, unit tests, build and Playwright e2e tests on pushes to `main` and on pull requests. Only pushes and manual dispatches on `main` deploy `dist/` to GitHub Pages. A failing check blocks deployment. Existing CI and the latest `main` deployment succeeded.
+- [x] Repository protections: all external fork contributors require workflow approval; `main` requires PRs, resolved conversations and up-to-date CI without bypass; only the owner may create upstream branches; the Pages environment allows only `main`. The trusted collaborator retains write access and no independent merge approval is required, by the owner's decision.
+- [x] Restrict allowed actions to the six official actions used by the CI/Pages workflow.
+- [ ] After merging the SHA-pinned workflow into `main`, enable repository-wide full-length SHA pin enforcement in Actions settings. Do not enable it while `main` still references action tags.
 - [ ] A separate, non-blocking scheduled or manual link-check workflow (for example lychee over `data/**/*.json` and the Markdown files) that reports broken documentation links instead of removing them. Not added (owner's decision).
 
 ## Validation not yet performed
@@ -76,10 +79,9 @@ This future feature should allow users to distinguish between:
 - [ ] **Usability testing** with representative architecture, security and non-specialist risk users, against the task-based acceptance criteria in Design.md §15. Automated checks do not prove comprehensibility; record observed failures and iterate.
 - [ ] **Manual screen reader verification** with at least one desktop and one mobile screen reader (touch exploration), as required by Design.md §15. Automated axe checks are necessary but not sufficient.
 - [ ] **Lighthouse audit** on the live site (target 90 or higher for Performance, Accessibility, Best Practices and SEO on the dashboard).
-- [ ] **Live deployment verification.** The owner chose a local-only commit, so these manual steps are pending:
-  - [ ] Push the `feature/pqc-azure` branch.
-  - [ ] Open a pull request from `feature/pqc-azure` to `main`.
-  - [ ] Set the repository's Pages source to **GitHub Actions** (Settings → Pages). It is currently "Deploy from a branch" (`main`, root), which would serve the unbuilt source and show a blank page.
-  - [ ] Check that the first workflow run passes (Actions tab).
-  - [ ] If the `github-pages` environment restricts deployment branches, add `feature/pqc-azure` to its allowed branches.
+- [ ] **Live deployment verification.**
+  - [x] Push the implementation branch and merge its pull request to `main`.
+  - [x] Set the repository's Pages source to **GitHub Actions** (Settings → Pages).
+  - [x] Check that the workflow and latest `main` deployment pass.
+  - [x] Restrict the `github-pages` environment to `main` only.
   - [ ] Verify the published site at <https://m0ntl.github.io/>, including a direct load and refresh of a deep link (for example a service details URL).

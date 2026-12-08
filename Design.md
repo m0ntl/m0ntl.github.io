@@ -84,7 +84,7 @@ The repository already contains the data layer (`data/`) and its tooling (`tools
 1. Inspect the existing repository and its Git configuration.
 2. Create a new branch named `feature/pqc-azure`.
 3. If that branch already exists, create a uniquely suffixed branch (for example, `feature/pqc-azure-2`).
-4. Perform all development on this new branch.
+4. Perform all development on this new branch. External contributors must create it in a fork; only the owner may create upstream branches.
 5. Preserve the repository's existing Git history.
 6. Do not modify the default branch (`main`) directly.
 
@@ -103,17 +103,27 @@ We are creating a completely new website.
 ### Step 3: Deploy
 
 1. Configure GitHub Pages deployment using a GitHub Actions workflow (`actions/upload-pages-artifact` and `actions/deploy-pages`).
-2. The workflow must run on pushes to `feature/pqc-azure` and to `main`, and must run lint, type checking, tests, the data checks (`python tools/validate_data.py` and `python -m unittest tools.test_schema`, which need `pip install jsonschema`), and the build before deploying. A failing check must block deployment.
+2. The workflow must run on pushes to `main`, and must run lint, type checking, tests, the data checks (`python tools/validate_data.py` and `python -m unittest tools.test_schema`, which need `pip install jsonschema`), and the build before deploying. A failing check must block deployment. Pin actions to full commit SHAs and disable persisted checkout credentials.
 3. Pull requests must run all checks but must not deploy.
 4. Build and validate the website locally before pushing.
 5. Commit and push all changes to the new branch.
 6. Set the repository's Pages source to **GitHub Actions** (Settings → Pages), if permissions allow.
-7. The `github-pages` environment may restrict deployments to the default branch. If so, add `feature/pqc-azure` to the environment's allowed deployment branches, if permissions allow.
-8. Deploy the website from the feature branch if repository permissions and settings permit.
-9. Open a pull request from the feature branch to `main` that summarizes the change, so the site keeps deploying after the branch is merged.
+7. Restrict the `github-pages` environment to the `main` branch only, with no tag policies.
+8. Feature branches and pull requests must not deploy. Manual workflow dispatch may deploy only from `main`.
+9. Open a pull request from the feature branch to `main` that summarizes the change; merging after successful checks triggers deployment.
 10. Verify that the published website is accessible and functional at `https://m0ntl.github.io/`, including a direct load of a deep link (for example, a service detail URL).
 
 If permissions prevent any of these steps, report the exact blocker and the required manual action. Do not claim deployment succeeded unless verified.
+
+### Repository security policy
+
+Require approval for **all external contributors** before fork pull request workflows run. Review the latest submitted code, scripts, dependencies and workflow changes before approving execution; workflow approval is separate from merge approval. Keep the default token read-only and Actions PR creation/approval disabled. Never run untrusted PR code with `pull_request_target`, privileged credentials or self-hosted runners.
+
+Allow only `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/upload-artifact`, `actions/upload-pages-artifact` and `actions/deploy-pages` in repository Actions settings. Enable repository-wide full-SHA pin enforcement only after the pinned workflow has merged into `main`, to avoid blocking the older workflow during rollout.
+
+The `main` ruleset requires pull requests, resolved conversations and the up-to-date `Data checks, lint, types, tests and build` check from GitHub Actions, blocks deletion and force pushes, and has no bypass actors. No independent review is required, allowing owner-authored PRs to merge after CI. A separate ruleset restricts creation of any upstream branch to the administrator (owner). `adammontlake` retains trusted write access by the owner's decision; external contributors use forks. This permits trusted writers to merge passing PRs and is not an owner-only merge policy.
+
+Main-only deployment replaces the earlier feature-branch publishing requirement. Before this restriction was applied, the latest production deployment had already succeeded from `main`, and `feature/pqc-azure` was fully merged. Restricting future deployment branches does not remove the existing published site.
 
 ---
 
@@ -1343,7 +1353,7 @@ The website is implemented on the `feature/pqc-azure` branch. This section recor
 
 | Area | Specification | Implementation and reason |
 |---|---|---|
-| Deployment (§3 steps 3–10, §16) | GitHub Actions workflow, push, pull request, Pages source, live verification | The workflow exists (`.github/workflows/deploy.yml`, using `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`; CI runs Playwright with Chromium). Push, pull request, switching the Pages source from "Deploy from a branch" to GitHub Actions, and live verification are not done (the owner chose to commit and push manually); see `TODO.md`. |
+| Deployment (§3 steps 3–10, §16) | GitHub Actions workflow, push, pull request, Pages source, live verification | Pages uses GitHub Actions and the latest deployment succeeded from `main`. Production deployment is restricted to `main`; the former feature-branch deployment path is intentionally removed. CI runs Playwright with Chromium. See §3 for repository protections and `TODO.md` for remaining validation. |
 | Dark Unknown fill (§5.3) | `#334155` | `#2C3C52`. With `#334155`, score 5 (`#0F766E`) vs Unknown is ΔE 18.4 under deuteranopia (Machado 2009), below the ΔE ≥ 20 rule. `#2C3C52` differs from `#334155` by ΔE 2.7, keeps every pair at ΔE ≥ 21 and has 11.2:1 contrast with white. `tests/contrast.test.ts` checks both rules. |
 | Score 0 fill (§5.3, implementer's choice) | Dark gray with crimson border, or black | Light: `#18181B` with a 2 px crimson (`#B4232A`) border; dark: `#000000` with the same border. Checked by the same ΔE test. |
 | Tile accessible name (§15) | Name and score label; coverage in the accessible description | The name repeats the visible tile text in reading order, for example "Azure Front Door, 5, Ready by default. Score based on 1 of 4 relevant endpoints. Remaining endpoints unscored". WCAG 2.5.3 (Label in Name, axe `label-content-name-mismatch`) requires the name to contain the visible text, which includes the coverage. The description carries the search "Matched in" excerpt. |
@@ -1355,4 +1365,4 @@ The website is implemented on the `feature/pqc-azure` branch. This section recor
 
 **Verified locally** (Node 26, Windows on Arm, Microsoft Edge): data checks, Ajv validation, lint, type checking, 103 unit tests, 43 Playwright tests (including axe WCAG 2.2 AA checks in light and dark themes, keyboard flows, responsive overflow at 320–1280 px, error states, and a 500-service performance check of about 20–40 ms per search update), and the production build. Bundle at dataset 2.0.0: initial JavaScript about 154 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB (Inter and JetBrains Mono, Latin), `data/services.json` about 0.70 MB raw and 139 KB gzipped.
 
-**Not verified:** manual screen reader testing, usability testing with representative users, a Lighthouse audit and the live deployment (see `TODO.md`).
+**Not verified:** manual screen reader testing, usability testing with representative users, a Lighthouse audit and live deep-link navigation (see `TODO.md`). The latest `main` deployment succeeded and the production homepage returned HTTP 200 during the security-settings rollout.

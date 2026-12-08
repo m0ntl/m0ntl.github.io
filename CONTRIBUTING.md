@@ -61,8 +61,11 @@ Open a [Report an inaccurate assessment](https://github.com/m0ntl/m0ntl.github.i
 
 ## Git workflow
 
-- Never commit directly to `main`. Work on a feature branch (the site rebuild uses `feature/pqc-azure`) and open a pull request to `main`.
-- Pull requests run all checks but do not deploy. A failing check blocks deployment.
+- Fork the repository, create a feature branch in your fork, and open a pull request to `main`. Outside contributors do not need collaborator access. New branches in the upstream repository are restricted to its owner; `adammontlake` retains trusted write access.
+- Never commit directly to `main`. Its ruleset requires a pull request, resolved review conversations and the up-to-date CI check. No second-person approval is required, so the owner can merge owner-authored pull requests after checks pass.
+- All external contributors require approval before fork pull request workflows run. Maintainers must inspect the latest submitted code, scripts, dependencies and workflow changes before approving execution; approval to run is not approval to merge.
+- Pull requests run all checks but do not deploy. Only pushes or manual runs on `main` can deploy, and the `github-pages` environment independently allows only `main`. A failing check blocks deployment.
+- Keep actions pinned to full commit SHAs when updating their versions. Do not execute untrusted pull request code with `pull_request_target`, privileged tokens or self-hosted runners.
 - Never commit secrets. Do not add analytics, tracking, cookies or third-party runtime dependencies (the site is fully static and loads no CDN assets at runtime).
 
 ## Run the checks locally

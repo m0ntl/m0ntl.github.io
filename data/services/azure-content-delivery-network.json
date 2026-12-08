@@ -10,14 +10,15 @@
   "description": "Content delivery network that caches web content at edge locations and serves it to users from the nearest point of presence; the classic offerings are being retired in favour of Azure Front Door.",
   "url": "https://azure.microsoft.com/en-us/products/cdn/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented for Azure CDN (classic); the PQ key exchange policy documentation applies only to Azure Front Door Standard/Premium.",
+    "status": "classical-only-documented",
+    "summary": "No PQC for Azure CDN (classic). Hybrid PQ key exchange is documented only for Azure Front Door Standard/Premium, a different product (maintainer assessment).",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -33,19 +34,20 @@
   "endpoints": [
     {
       "id": "public-cdn-edge-endpoint-https-client-cdn-endpoint-custom",
-      "title": "Public CDN edge endpoint - HTTPS (client -> CDN endpoint / custom domain), Azure CDN from Microsoft (classic)",
+      "title": "Public CDN edge endpoint - HTTPS (client -> CDN endpoint / custom domain)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "HTTPS; TLS 1.0/1.1 not supported; for Front Door classic and Microsoft CDN classic the minimum TLS version is configurable (minimum 1.2) and negotiation attempts TLS 1.3 first, then TLS 1.2; clients using TLS 1.3 must support curves secp384r1/secp256r1/secp521r1 (classical EC curves). The TLS key exchange policy page states \"Applies to: Front Door Standard / Premium\" only.",
+      "protocols": "TLS 1.2 minimum; negotiation tries TLS 1.3 first. TLS 1.3 clients must support classical EC curves (secp384r1/secp256r1/secp521r1). The PQ key exchange policy applies only to Front Door Standard/Premium.",
       "algorithms": {
-        "text": "None documented for CDN (classic)"
+        "text": "None"
       },
-      "notes": "Azure CDN from Microsoft (classic) is being retired (Sept 30, 2027); Azure Front Door Standard/Premium is the migration target and is where hybrid ML-KEM groups are documented (see the Azure Front Door entry). Pages checked: CDN overview, custom HTTPS tutorial, HTTP/2 page; MicrosoftDocs/azure-docs cdn folder searched for PQC terms with no hits.",
+      "notes": "Maintainer assessment: no PQC support. Azure CDN from Microsoft (classic) retires on Sept 30, 2027; Azure Front Door Standard/Premium is the migration target.",
       "sources": [
         {
           "title": "TLS encryption with Azure Front Door > Supported TLS versions",
@@ -53,18 +55,8 @@
           "role": "cited"
         },
         {
-          "title": "Configure an Azure Front Door TLS policy (states Front Door classic and Microsoft CDN classic keep minimum TLS 1.2)",
-          "url": "https://learn.microsoft.com/azure/frontdoor/tls-policy",
-          "role": "cited"
-        },
-        {
           "title": "TLS key exchange policy in Azure Front Door (Applies to)",
           "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
-          "role": "cited"
-        },
-        {
-          "title": "What is a content delivery network on Azure?",
-          "url": "https://learn.microsoft.com/azure/cdn/cdn-overview",
           "role": "cited"
         }
       ]
@@ -73,17 +65,18 @@
       "id": "cdn-origin-web-app-storage-custom-origin",
       "title": "CDN -> origin (Web App, Storage, custom origin)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "For Front Door classic / Microsoft CDN classic, when initiating TLS to the origin it negotiates the best TLS version the origin accepts (1.2/1.3); no group/PQ statements.",
+      "protocols": "TLS 1.2 or 1.3, whichever the origin accepts. No PQ key exchange is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Origin side is not covered by any PQ statement.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "TLS encryption with Azure Front Door > Supported TLS versions",

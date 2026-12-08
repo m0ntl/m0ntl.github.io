@@ -261,7 +261,6 @@
         "azure-managed-grafana",
         "azure-network-watcher",
         "azure-traffic-manager",
-        "azure-automanage",
         "azure-resource-mover",
         "update-management-center",
         "azure-sre-agent",
@@ -337,8 +336,7 @@
         "azure-virtual-wan",
         "azure-vpn-gateway",
         "azure-enclave",
-        "azure-multicloud-interconnect",
-        "azure-adaptive-virtual-patching"
+        "azure-multicloud-interconnect"
       ]
     },
     {
@@ -364,8 +362,7 @@
         "azure-vpn-gateway",
         "azure-web-application-firewall",
         "microsoft-azure-attestation",
-        "microsoft-security-copilot",
-        "azure-adaptive-virtual-patching"
+        "microsoft-security-copilot"
       ]
     },
     {

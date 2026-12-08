@@ -36,21 +36,21 @@ describe('counting rules', () => {
   it('matches the documented reference values for dataset 2.0.0', () => {
     if (data.meta.dataset.datasetVersion !== '2.0.0') return;
     const s = summarize(data.services);
-    expect(s.total).toBe(191);
-    expect(s.byScore).toMatchObject({ '5': 2, '4': 0, '3': 6, '2': 2, '1': 20, '0': 1, unknown: 147, 'not-applicable': 13 });
-    expect(s.numeric).toBe(31);
-    expect(s.relevant).toBe(178);
+    expect(s.total).toBe(189);
+    expect(s.byScore).toMatchObject({ '5': 2, '4': 0, '3': 6, '2': 2, '1': 27, '0': 1, unknown: 136, 'not-applicable': 15 });
+    expect(s.numeric).toBe(38);
+    expect(s.relevant).toBe(174);
     expect(s.numericIncomplete).toBe(26);
-    expect(s.endpoints).toBe(452);
+    expect(s.endpoints).toBe(450);
   });
 
-  it('Group by Category renders one tile per listing (271) for the unique services (191)', () => {
+  it('Group by Category renders one tile per listing (268) for the unique services (189)', () => {
     const groups = buildGroups(data.services, data.categories, idx.byId, 'category', effectiveSort(null, 'heatmap', 'category'), []);
     const tiles = groups.reduce((n, g) => n + g.services.length, 0);
     const listings = data.categories.reduce((n, c) => n + c.serviceIds.length, 0);
     expect(tiles).toBe(listings);
     expect(new Set(groups.flatMap((g) => g.services.map((s) => s.id))).size).toBe(data.services.length);
-    if (data.meta.dataset.datasetVersion === '2.0.0') expect(tiles).toBe(271);
+    if (data.meta.dataset.datasetVersion === '2.0.0') expect(tiles).toBe(268);
   });
 
   it('Group by Readiness score shows each service exactly once', () => {

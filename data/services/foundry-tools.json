@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "foundry-tools",
+  "name": "Foundry Tools",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Build cutting-edge, market-ready AI applications with customizable tools, APIs, and models.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Umbrella for `Microsoft.CognitiveServices/accounts` resources (Anomaly Detector, OpenAI, Content Moderator, Content Understanding, Custom Vision, Document Intelligence, Face, LUIS, Personalizer, Speech, Language, QnA Maker, Translator per [CSVN]). Default: \"accept connections from clients on any network\". Per-resource Networking: All networks / Selected Networks and Private Endpoints / Disabled. Up to 100 VNet rules + 100 IP rules; IPv4 public ranges only (no 10/8, 172.16/12, 192.168/16); /31 and /32 not supported; rules enforced for REST and WebSocket; with firewall on, requests from Azure portal test consoles, other Azure services, logging/metrics are blocked unless allowed. Custom subdomain required for VNet rules/PEs."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA, all public and Government regions ([PL]). Type `Microsoft.CognitiveServices/accounts`, sub-resource `account`; zones `privatelink.cognitiveservices.azure.com`, `privatelink.openai.azure.com`, `privatelink.services.ai.azure.com` (Gov: `privatelink.cognitiveservices.azure.us`); must call the custom-subdomain URL, not the `privatelink` name. Speech requires a separate endpoint form. Owner-created PEs auto-approve. PEs can coexist in subnets that use service endpoints."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented for the data plane (access is via PE or service endpoint). Foundry (the Microsoft Foundry resource) has agent VNet injection – see Microsoft Foundry entry."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` GA in all regions where Foundry Tools are available ([SE]); enabling it routes all Foundry Tools traffic from that subnet over the backbone so every resource used from that subnet must allow the VNet; cross-tenant subnets configurable only via PowerShell/CLI/REST."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `CognitiveServicesManagement`, `CognitiveServicesFrontend` ([TAGS]); for portals/studios from a VNet also `AzureActiveDirectory`, `AzureFrontDoor.Frontend`, `AzureResourceManager`, `Storage` (Speech Studio only). Trusted-services bypass for Azure OpenAI (Microsoft.CognitiveServices, Microsoft.MachineLearningServices, Microsoft.Search). On-premises: allow-list on-prem public egress IPs, or PE via VPN/ExpressRoute."
+    }
+  },
+  "caveats": "Disabling PNA / selecting private endpoints blocks Azure portal/Studio test consoles unless networks are allowed; changing default action to Deny without prior allow rules blocks all data access.",
+  "sources": [
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "SE"
+    },
+    {
+      "ref": "TAGS"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/speech-service/speech-service-vnet-service-endpoint"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; all Foundry Tools HTTP endpoints enforce TLS 1.2 with optional TLS 1.3.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-private-endpoint-account-and-microsoft",
+      "title": "Public endpoint, private endpoint (`account`) and `Microsoft.CognitiveServices` service-endpoint path – HTTPS / WebSocket data plane",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"All of the Foundry Tools endpoints exposed over HTTP enforce the TLS 1.2 protocol, or optionally TLS 1.3\"; clients must support TLS 1.2/1.3. Data-in-transit encryption supported and default. No cipher/group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Applies to the umbrella of Cognitive Services accounts; TLS 1.3 optional.",
+      "sources": [
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cognitive-services-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools virtual networks",
+          "url": "https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "on-premises-access-public-egress-ip-allow-list-or-private",
+      "title": "On-premises access (public egress IP allow-list, or private endpoint over VPN / ExpressRoute)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Data-plane TLS as above; tunnel crypto not described in Foundry Tools docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Tunnel layer is the customer's VPN/ExpressRoute.",
+      "sources": [
+        {
+          "title": "Foundry Tools virtual networks",
+          "url": "https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks",
+          "role": "checked"
+        },
+        {
+          "title": "VPN Gateway cryptographic requirements",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-compliance-crypto",
+          "role": "checked"
+        },
+        {
+          "title": "ExpressRoute encryption options",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

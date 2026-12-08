@@ -1,0 +1,181 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-storage-mover",
+  "name": "Azure Storage Mover",
+  "categories": [
+    "hybrid-multicloud",
+    "migration",
+    "storage"
+  ],
+  "description": "Explore Azure Storage Mover to migrate data to Azure from on-premises or another cloud. Simplify migration with safe, scalable transfers built for modernization.",
+  "url": "https://azure.microsoft.com/en-us/products/storage-mover",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Agent (VM on-prem/your network, Arc-enabled server) talks HTTPS 443 to public endpoints that do NOT support private endpoints: Microsoft Artifact Registry `mcr.microsoft.com` (updates), Storage Mover service `<region>.agentgateway.prd.azsm.azure.com` (heartbeats/job assignment), Event Hubs `evhns-sm-ur-prd-<region>.servicebus.windows.net` (copy logs), Entra ID `login.microsoftonline.com`+`pas.windows.net`, ARM `management.azure.com`. SMB 445/TCP and NFS 2049/TCP from agent to source shares; 443 to Blob/File targets. Control messages, progress telemetry and copy logs can't go through Private Link (go to the storage mover resource's public endpoint)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a PE target itself. Data path agent→storage account (`*.blob`, `*.dfs`, `*.file.core.windows.net`) and Key Vault (`*.vault.azure.net`) can use PEs; Arc registration can use an Azure Arc Private Link Scope (`*.his.arc.azure.com`, `*.guestconfiguration.azure.com`). Cloud-to-cloud (AWS S3): Storage Mover \"private connections\" use Private Link Service Direct Connect (IP-based PLS) + auto-created PE that you approve; limit 10 private connections per subscription per region; PLS can't be created from Storage Mover (create first). Private DNS zones for target services (not for Storage Mover): create/link per Private Endpoint docs."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "None for the service; agent VM sits in your network (hybrid link via S2S VPN or ExpressRoute, hub-spoke recommended)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented for Storage Mover. Service tag `StorageMover` (Outbound, regional supported, Azure Firewall supported) [X4]."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Agent supports external HTTP/HTTPS proxy (configured in agent shell). SSL inspection breaks the agent (custom certs unsupported) → bypass required endpoints. Required public endpoints can be reached over ExpressRoute Microsoft peering."
+    }
+  },
+  "caveats": "Private-link-for-S3 feature (doc 03/2026) relies on Private Link Service Direct Connect, listed as Public Preview in [X1]. Doesn't validate AWS VPC/S3 mapping.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage-mover/network-prerequisites"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage-mover/migrations-requiring-private-connections"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X4"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented – all agent/service traffic is HTTPS (443) plus SMB/NFS to sources; docs give no TLS versions, groups or PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "agent-service-public-https-endpoints-region-agentgateway-prd",
+      "title": "Agent → service public HTTPS endpoints (`<region>.agentgateway.prd.azsm.azure.com`, Event Hubs `*.servicebus.windows.net`, `login.microsoftonline.com`, `management.azure.com`, `mcr.microsoft.com`) and Storage Mover control/telemetry path",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Azure Storage Mover communication occurs over HTTPS\"; TLS version / cipher / key-exchange not documented. SSL inspection by a proxy breaks the agent (custom certificates unsupported).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Agent supports external HTTP/HTTPS proxy. Some of these endpoints don't support private endpoints.",
+      "sources": [
+        {
+          "title": "Storage Mover networking prerequisites > Networking overview / SSL inspection",
+          "url": "https://learn.microsoft.com/azure/storage-mover/network-prerequisites",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "agent-azure-storage-targets-key-vault-arc-over-private-link-443",
+      "title": "Agent → Azure Storage targets / Key Vault / Arc over Private Link (443/HTTPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS 443 over Private Link; no TLS detail in Storage Mover docs (target services' own docs govern)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Hybrid link to Azure is VPN/ExpressRoute (not described cryptographically).",
+      "sources": [
+        {
+          "title": "Storage Mover networking prerequisites > Private networking requirements",
+          "url": "https://learn.microsoft.com/azure/storage-mover/network-prerequisites#private-networking-requirements",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "agent-on-premises-sources-smb-445-tcp-nfs-2049-tcp",
+      "title": "Agent → on-premises sources (SMB 445/TCP, NFS 2049/TCP)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SMB 2.x/3.x supported as source (SMB 1.x unsupported); NFS 2049; no SMB-encryption/Kerberos-crypto or PQC statement",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Source-side protocols only.",
+      "sources": [
+        {
+          "title": "Storage Mover networking prerequisites > Required ports",
+          "url": "https://learn.microsoft.com/azure/storage-mover/network-prerequisites#required-ports",
+          "role": "cited"
+        },
+        {
+          "title": "Migrate on-premises SMB shares to Azure Files",
+          "url": "https://learn.microsoft.com/azure/storage-mover/agentless-on-premises-files-migration",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "cloud-to-cloud-private-connection-aws-s3-s3-compatible-via",
+      "title": "Cloud-to-cloud private connection (AWS S3 / S3-compatible via Private Link Service Direct Connect) and S3 HTTPS endpoint",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "S3 endpoint must present a publicly trusted CA-signed TLS certificate (self-signed/private CA unsupported); TLS version/groups not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private connections are preview.",
+      "sources": [
+        {
+          "title": "On-premises private network configuration (S3-compatible) > TLS certificate requirements",
+          "url": "https://learn.microsoft.com/azure/storage-mover/on-premises-private-network-configuration",
+          "role": "cited"
+        },
+        {
+          "title": "Migrations requiring private connections",
+          "url": "https://learn.microsoft.com/azure/storage-mover/migrations-requiring-private-connections",
+          "role": "cited"
+        },
+        {
+          "title": "azure-docs/articles/storage-mover",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/storage-mover",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

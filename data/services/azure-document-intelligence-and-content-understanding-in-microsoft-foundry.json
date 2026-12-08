@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-document-intelligence-and-content-understanding-in-microsoft-foundry",
+  "name": "Azure Document Intelligence and Content Understanding in Microsoft Foundry",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Turn documents, images, audio, and video into accurate, verifiable data that powers automation and AI agents.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/document-intelligence",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, `Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN]. Document Intelligence Studio custom-model training needs storage access (Studio sets CORS; add your client IP to the storage firewall)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported via shared Foundry Tools PE (sub-resource `account`; GA). Official secure-access tutorial: disable public access on the resource and create a PE; secure storage with PE/selected networks."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented (access via PE/service endpoint). Tutorial covers: client app in VNet → Document Intelligence resource, and resource → storage account (managed identity)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Document Intelligence and Content Understanding both included in `CognitiveServicesManagement`. Storage account must be in same region as the resource and VNet; storage firewall needs \"Allow Azure services on the trusted services list\" and Storage Blob Data Contributor for the resource's managed identity."
+    }
+  },
+  "caveats": "Prebuilt/Read models don't need storage access; custom-model training needs the additional storage configuration. API version (v2.1/v3.0) retirements apply per overview page.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/authentication/managed-identities-secured-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/overview"
+    },
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "SE"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-private-endpoint-account-and-service-endpoint",
+      "title": "Public endpoint, private endpoint (`account`) and service-endpoint path – HTTPS data plane",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; TLS 1.2 enforced, TLS 1.3 optional; no cipher/group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Shared Foundry Tools statement.",
+      "sources": [
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cognitive-services-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Document Intelligence overview",
+          "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/overview",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "outbound-to-customer-storage-account-managed-identity-trusted",
+      "title": "Outbound to customer Storage account (managed identity, trusted-service bypass) for custom-model training",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No TLS/PQ statement for this hop.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Storage endpoint crypto is covered by Storage docs (outside this batch).",
+      "sources": [
+        {
+          "title": "Secure access with managed identities and private endpoints",
+          "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/authentication/managed-identities-secured-access",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

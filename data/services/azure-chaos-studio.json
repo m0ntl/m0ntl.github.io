@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-chaos-studio",
+  "name": "Azure Chaos Studio",
+  "categories": [
+    "analytics",
+    "management-and-governance"
+  ],
+  "description": "Improve application resilience by simulating outages and other disruptions through fault injection.",
+  "url": "https://azure.microsoft.com/en-us/products/chaos-studio/",
+  "descriptionByCategory": {
+    "management-and-governance": "Improve application resilience by introducing faults and simulating outages."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Management plane is Azure Resource Manager (`management.azure.com`) – \"All user interactions with Chaos Studio happen through Azure Resource Manager\"; most service-direct faults run through ARM and need no allowlisted endpoints (AKS Chaos Mesh faults need access to the cluster's Kubernetes API server). Agent-based faults: the VM/VMSS agent needs outbound access to `https://acs-prod-<region>.chaosagent.trafficmanager.net` (agent service) and a user-assigned managed identity for auth. Service tag `ChaosStudio` (both directions; add `AzureMonitor` if Application Insights integration on the agent is enabled)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Experiments (classic): agent Private Link is **preview** (resource type `Microsoft.Chaos/privateAccesses`, only via 2023-10-27-preview REST API; no support in GA-stable API) for agent-based experiments. **Chaos Studio Workspaces** (current model): service-direct Scenarios work via ARM with private-networked targets (no Private Link needed); agent-based Scenarios (CPU/Physical Memory Pressure) require **public outbound connectivity** from the VM to the Chaos Studio service – VMs restricted to private networking aren't supported."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "**Virtual network injection** (Experiments classic): Chaos Studio provisions containerized workloads (Azure Container Instances) and an Azure Relay into the customer VNet so targets without public endpoints (private AKS clusters, Key Vault) can be faulted. Requires `Microsoft.ContainerInstance` and `Microsoft.Relay` registered, two subnets (container subnet delegated to `Microsoft.ContainerInstance/containerGroups`, and a relay subnet), each ≥ /28; portal only recognizes `ChaosStudioContainerSubnet`/`ChaosStudioRelaySubnet`; NSGs must allow the required ports. Supported targets: AKS (all Chaos Mesh faults) and Key Vault (Disable Certificate, Increment Certificate Version, Update Certificate Policy)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Relay/ACI resources created in your subscription carry the experiment's tags. Experiments (classic) is being replaced by Workspaces (no new features)."
+    }
+  },
+  "caveats": "Private-networking support for classic experiments is preview/limited; Workspaces limits listed above.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-private-networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-private-link-agent-service"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-permissions-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-workspaces-limitations"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - Chaos Studio docs describe ARM management, an agent endpoint and VNet-injection paths with no TLS/PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "management-plane-azure-resource-manager-management-azure-com",
+      "title": "Management plane - Azure Resource Manager (`management.azure.com`) for service-direct faults",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS to ARM; TLS details not in Chaos Studio docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "All user interactions go through ARM.",
+      "sources": [
+        {
+          "title": "Chaos Studio permissions and security",
+          "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-permissions-security",
+          "role": "checked"
+        },
+        {
+          "title": "Chaos Studio overview",
+          "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-overview",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "agent-based-faults-vm-vmss-agent-outbound-to-acs-prod-region",
+      "title": "Agent-based faults - VM/VMSS agent outbound to `acs-prod-<region>.chaosagent.trafficmanager.net` (and agent Private Link preview, `Microsoft.Chaos/privateAccesses`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Outbound HTTPS to the agent service; TLS details not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Agent Private Link is preview and available only through a preview API.",
+      "sources": [
+        {
+          "title": "Private link for agent service",
+          "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-private-link-agent-service",
+          "role": "checked"
+        },
+        {
+          "title": "Chaos Studio private networking",
+          "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-private-networking",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "virtual-network-injection-aci-azure-relay-into-customer-vnet",
+      "title": "Virtual network injection (ACI + Azure Relay into customer VNet) for private AKS / Key Vault targets",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Network and subnet requirements only.",
+      "sources": [
+        {
+          "title": "Chaos Studio private networking",
+          "url": "https://learn.microsoft.com/azure/chaos-studio/chaos-studio-private-networking",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "sdks",
+  "name": "SDKs",
+  "categories": [
+    "developer-tools"
+  ],
+  "description": "Get the SDKs and command-line tools you need.",
+  "url": "https://azure.microsoft.com/en-us/downloads/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a hosted service – client libraries and command-line tools (downloads page) that run on your machine/app and call each Azure service's own endpoints (ARM `management.azure.com` and data-plane endpoints). No endpoint of its own."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable (the SDK uses whichever endpoints/DNS the target service exposes, e.g. private endpoints via DNS)."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Proxy support: e.g. Azure SDK for Python honors `HTTP_PROXY`/`HTTPS_PROXY` environment variables or a per-client `proxies` argument; Azure CLI has documented proxy guidance. Network requirements depend on the services called."
+    }
+  },
+  "caveats": "Downloads page not analyzed for network details.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/azure-sdk-configure-proxy"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cli/azure/use-azure-cli-successfully"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented for SDK network paths (SDKs use each target service's endpoints); non-transport PQ support exists in the libraries/runtime (ML-DSA/ML-KEM/SLH-DSA APIs in .NET 10, ML-DSA key algorithms in the Key Vault Keys client).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "curated",
+      "rationale": "SDKs are client libraries with no endpoint or cryptographic channel of their own; the quantum readiness of a connection is determined by the target service and the runtime or operating system the library uses."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "outbound-calls-to-arm-management-azure-com-and-service-data",
+      "title": "Outbound calls to ARM (`management.azure.com`) and service data-plane endpoints (optional HTTP/HTTPS proxy)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SDK docs checked describe only proxy configuration; TLS versions/groups are determined by the target service and the runtime/OS TLS stack, which the SDK pages do not describe.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Hybrid PQ key exchange on any call would require both client TLS stack and server endpoint support; see the target service entries (only Front Door, App Service and Functions document it in this research).",
+      "sources": [
+        {
+          "title": "Configure proxies for the Azure SDK for Python",
+          "url": "https://learn.microsoft.com/azure/developer/python/sdk/azure-sdk-configure-proxy",
+          "role": "checked"
+        },
+        {
+          "title": "Use the Azure CLI successfully",
+          "url": "https://learn.microsoft.com/cli/azure/use-azure-cli-successfully",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "client-side-cryptography-apis-exposed-by-sdks-runtime-not-a",
+      "title": "Client-side cryptography APIs exposed by SDKs/runtime (not a network endpoint)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "N/A (library APIs).",
+      "algorithms": {
+        "text": ".NET 10: \"Post-quantum cryptography support has been expanded with ... CNG support, enhanced ML-DSA ... HashML-DSA support, plus Composite ML-DSA\". Azure.Security.KeyVault.Keys: `AkpAlgorithm` values MLDsa44/MLDsa65/MLDsa87 (FIPS 204) for Akp/AkpHsm keys."
+      },
+      "notes": "These are signature/key APIs, not TLS key exchange; the Key Vault service-side docs (About keys) also include a \"Quantum-resistant ... post-quantum cryptography\" section, which only states AES-256 symmetric keys are quantum-resistant.",
+      "sources": [
+        {
+          "title": "What's new in .NET 10 > Libraries > Post-quantum cryptography (PQC)",
+          "url": "https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries#post-quantum-cryptography-pqc",
+          "role": "cited"
+        },
+        {
+          "title": "What's new in .NET 10 (overview)",
+          "url": "https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/overview",
+          "role": "cited"
+        },
+        {
+          "title": "AkpAlgorithm Struct (Azure.Security.KeyVault.Keys)",
+          "url": "https://learn.microsoft.com/dotnet/api/azure.security.keyvault.keys.akpalgorithm",
+          "role": "cited"
+        },
+        {
+          "title": "About keys - Azure Key Vault > Quantum-resistant, quantum-safe, or post-quantum cryptography",
+          "url": "https://learn.microsoft.com/azure/key-vault/keys/about-keys#quantum-resistant-quantum-safe-or-post-quantum-cryptography",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

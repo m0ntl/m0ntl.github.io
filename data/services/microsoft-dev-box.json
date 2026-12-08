@@ -1,0 +1,167 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-dev-box",
+  "name": "Microsoft Dev Box",
+  "categories": [
+    "developer-tools",
+    "devops",
+    "virtual-desktop-infrastructure"
+  ],
+  "description": "Streamline development with secure, ready-to-code workstations in the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/dev-box/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Users connect to dev boxes over the internet from any device/location (Windows App/RDP; built on Azure Virtual Desktop and Windows 365 infrastructure). Dev boxes need outbound access to required FQDNs/endpoints (Dev Box-specific: `*.agentmanagement.dc.azure.com`; the rest are the Windows 365/AVD/Intune endpoints); Microsoft doesn't support deployments where these are blocked. Optional RDP Shortpath (UDP). Ports for firewall: see Windows 365 network requirements (not repeated in Dev Box doc). Disabling public access / IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (Dev Box is not in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Two network options. (1) Microsoft-hosted network connection: Microsoft hosts/manages the network; no customer VNet; security via Intune. (2) Azure network connection (customer-managed): you provide a VNet + subnet with free IP space in the region where dev boxes should be deployed; dev box NICs are placed in your subnet; Microsoft Entra joined or Entra hybrid joined (hybrid needs DNS resolving AD DS + line of sight to a domain controller in Azure/on-prem). Network connection is attached to the dev center. No delegated subnet requirement is documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented as a Dev Box feature. Troubleshooting note: the `Microsoft.AzureActiveDirectory` service endpoint must NOT be enabled on the VNet/subnet (it converts IPv4 to IPv6 and causes problems)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `WindowsVirtualDesktop`, `AzureActiveDirectory`, `MicrosoftIntune` for NSG/Azure Firewall; `Windows365` FQDN tag for Azure Firewall; UDRs using AVD service tags for RDP broker optimisation. On-prem access via hub-and-spoke with ExpressRoute, S2S VPN or P2S VPN, spoke VNet peered to hub. TLS inspection/deep packet inspection can break provisioning/connectivity. Validate endpoint access with the AVD Agent URL tool."
+    }
+  },
+  "caveats": "NICs can't be moved to a different VNet/subnet after provisioning. Plan extra IPs (one per dev box plus health checks/infrastructure) when updating a dev box definition. Retirement: Microsoft Dev Box retires September 18, 2028 (per ADE retirement guide).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/dev-box/concept-dev-box-network-requirements"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/dev-box/how-to-configure-network-connections"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented for any Dev Box endpoint; the remote-desktop path is documented (in the Azure Virtual Desktop docs that Dev Box network requirements point to) as TLS 1.2 minimum / TLS 1.3 capable, but no hybrid/PQ key exchange is mentioned.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-remote-desktop-windows-app-rdp-over-tcp-reverse",
+      "title": "Public endpoint - remote desktop (Windows App / RDP over TCP reverse-connect via the Azure Virtual Desktop gateway and broker)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Dev Box docs do not state TLS details. The Azure Virtual Desktop docs state TLS is used for all connections; TLS 1.2 is the minimum and TLS 1.3 can be used if the client OS supports it; AVD uses the same TLS 1.2/1.3 ciphers as Azure Front Door; the nested client-to-session-host TLS connection (using the session host's self-generated certificate) negotiates up to TLS 1.3 (TLS 1.3 supported from Windows 11 21H2 / Windows Server 2022).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The TLS facts come from AVD documentation (Dev Box network requirements reference AVD RDP broker endpoints, not a Dev Box-specific TLS statement). The AVD page says ciphers match Azure Front Door, but does not say AVD uses Front Door's PQ key-exchange policy. Dev Box docs warn that TLS decryption / deep packet inspection breaks provisioning and connectivity.",
+      "sources": [
+        {
+          "title": "Azure Virtual Desktop network connectivity > Connection security",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/network-connectivity#connection-security",
+          "role": "cited"
+        },
+        {
+          "title": "Dev Box network requirements > RDP optimization",
+          "url": "https://learn.microsoft.com/azure/dev-box/concept-dev-box-network-requirements#rdp-optimization",
+          "role": "cited"
+        },
+        {
+          "title": "Dev Box network requirements > Traffic interception technologies",
+          "url": "https://learn.microsoft.com/azure/dev-box/concept-dev-box-network-requirements#traffic-interception-technologies",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "rdp-shortpath-udp-direct-path",
+      "title": "RDP Shortpath (UDP) direct path",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS over reliable UDP between client and session host, using the session host's certificate (self-generated by the OS by default; CA-issued certificates not supported). TLS version for this path is not stated on the page.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Optional path; Dev Box page only links to the AVD / Windows 365 Shortpath docs.",
+      "sources": [
+        {
+          "title": "RDP Shortpath for Azure Virtual Desktop > Connection security",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath#connection-security",
+          "role": "cited"
+        },
+        {
+          "title": "Dev Box network requirements > RDP Shortpath",
+          "url": "https://learn.microsoft.com/azure/dev-box/concept-dev-box-network-requirements#rdp-shortpath",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-connections-from-dev-boxes-dev-box-agent-management",
+      "title": "Outbound connections from dev boxes (Dev Box agent management `*.agentmanagement.dc.azure.com`, Windows 365 / AVD / Intune endpoints) incl. customer VNet (Azure network connection) and ExpressRoute / VPN paths",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in Dev Box docs (endpoint/port lists only).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Dev Box is not a Private Link target and has no documented service-endpoint support, so there is no private-endpoint crypto to assess. Pages checked: all 82 Dev Box articles in MicrosoftDocs/azure-docs were scanned for TLS / quantum / cipher / MLKEM terms; the only hit is the traffic-interception note. Azure-wide statement (not Dev Box specific) is TLS 1.2 or later.",
+      "sources": [
+        {
+          "title": "Dev Box network requirements",
+          "url": "https://learn.microsoft.com/azure/dev-box/concept-dev-box-network-requirements",
+          "role": "checked"
+        },
+        {
+          "title": "Configure network connections for Dev Box",
+          "url": "https://learn.microsoft.com/azure/dev-box/how-to-configure-network-connections",
+          "role": "checked"
+        },
+        {
+          "title": "Azure encryption overview > TLS encryption",
+          "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#tls-encryption",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

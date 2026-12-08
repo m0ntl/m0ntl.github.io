@@ -1,0 +1,190 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-sentinel",
+  "name": "Microsoft Sentinel",
+  "categories": [
+    "hybrid-multicloud",
+    "security"
+  ],
+  "description": "Cloud-native SIEM and intelligent security analytics.",
+  "url": "https://azure.microsoft.com/en-us/products/microsoft-sentinel/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "SaaS SIEM built on a Log Analytics workspace; workspace uses Azure Monitor endpoints (see Azure Monitor entry). Portal: Defender portal; support in the Azure portal ends after March 31, 2027 (Sentinel only in Microsoft Defender portal). Data connectors/collection endpoints depend on connector (Not documented as a single list)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Via the underlying Log Analytics workspace using Azure Monitor Private Link Scope (see Azure Monitor entry; group ID `azuremonitor`). Sentinel-specific Private Link article: Not found in sources reviewed."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable. Standard-plan Logic Apps playbooks can be given inbound access restrictions in their Networking settings."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureSentinel` (inbound) to allow Sentinel to call playbooks (Logic App access restriction rule type \"Service Tag\" = `AzureSentinel`); service tag `Scuba` (inbound) for data connectors for Microsoft security products. Hybrid/on-prem sources collect through Azure Monitor Agent/Arc."
+    }
+  },
+  "caveats": "Network security perimeters aren't supported for Log Analytics workspaces enabled for Sentinel; if enabled on the workspace, analytic rules are automatically disabled. Defender portal onboarding for new customers since July 2025.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/sentinel/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/sentinel/prerequisites"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/sentinel/automation/define-playbook-access-restrictions"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/network-security-perimeter"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented for Sentinel-specific endpoints; the underlying Log Analytics endpoints document TLS 1.2 or higher only. No PQC documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Security logs and incident data for the whole estate."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-log-analytics-workspace-ingestion-and-query",
+      "title": "Public endpoints - Log Analytics workspace ingestion and query APIs (Azure Monitor endpoints) used by Sentinel",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Log Analytics enforces TLS 1.2 or higher (since July 1, 2025) for query; Logs Ingestion API enforces TLS 1.2 or higher (since March 1, 2026). TLS 1.3 support, ciphers and groups not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "These statements are in Azure Monitor docs about the workspace Sentinel is built on; Sentinel docs themselves have no TLS statements.",
+      "sources": [
+        {
+          "title": "Azure Monitor network access > Logs Query API endpoints",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/azure-monitor-network-access#logs-query-api-endpoints",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Monitor network access > Logs Ingestion API endpoints",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/azure-monitor-network-access#logs-ingestion-api-endpoints",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "defender-portal-sentinel-management-experience-and-data",
+      "title": "Defender portal (Sentinel management experience) and data connectors / Azure Monitor Agent / Arc collection paths",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in Sentinel docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Connector transports vary; for Arc-based collection see the Azure Arc entry (TLS 1.2 / 1.3 classical suites documented).",
+      "sources": [
+        {
+          "title": "Microsoft Sentinel overview",
+          "url": "https://learn.microsoft.com/azure/sentinel/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Microsoft Sentinel prerequisites",
+          "url": "https://learn.microsoft.com/azure/sentinel/prerequisites",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Microsoft Sentinel",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/microsoft-sentinel-security-baseline",
+          "role": "checked"
+        },
+        {
+          "title": "Azure encryption overview > TLS encryption",
+          "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#tls-encryption",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-via-azure-monitor-private-link-scope-on-the",
+      "title": "Private endpoint (via Azure Monitor Private Link Scope on the Log Analytics workspace)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; no Sentinel-specific Private Link article exists in the pages reviewed.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link changes the network path, not documented crypto.",
+      "sources": [
+        {
+          "title": "Azure Private Link for Azure Monitor > Basic concepts",
+          "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security#basic-concepts",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "inbound-from-sentinel-to-logic-apps-playbooks-azuresentinel",
+      "title": "Inbound from Sentinel to Logic Apps playbooks (`AzureSentinel` service tag)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Access restriction by service tag only.",
+      "sources": [
+        {
+          "title": "Define playbook access restrictions",
+          "url": "https://learn.microsoft.com/azure/sentinel/automation/define-playbook-access-restrictions",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "visual-studio-code",
+  "name": "Visual Studio Code",
+  "categories": [
+    "developer-tools"
+  ],
+  "description": "A powerful, lightweight code editor for cloud development.",
+  "url": "https://azure.microsoft.com/en-us/products/visual-studio-code/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Desktop editor (not a hosted service). Needs outbound HTTPS to e.g. `update.code.visualstudio.com`, `marketplace.visualstudio.com`, `*.gallery.vsassets.io`, `*.gallerycdn.vsassets.io`, `*.vscode-cdn.net`, `*.vscode-unpkg.net`, `vscode.dev` (login fallback), `vsmarketplacebadges.dev` for updates, extensions, telemetry and sign-in."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Uses Chromium's network stack: system proxy settings picked up automatically; `--proxy-server`/`--proxy-bypass-list` CLI arguments; authenticated HTTP proxies supported (SOCKS5 proxy auth not implemented); certificates via OS trust store. Managed-device guidance to coordinate firewall/proxy changes."
+    }
+  },
+  "caveats": "Source is the official VS Code docs site (code.visualstudio.com), not learn.microsoft.com.",
+  "sources": [
+    {
+      "url": "https://code.visualstudio.com/docs/setup/network"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; the network doc only states VS Code uses Electron/Chromium's networking stack and the OS certificate trust store.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "outbound-https-to-update-marketplace-gallery-cdn-vscode-dev-and",
+      "title": "Outbound HTTPS to update, Marketplace, gallery CDN, `vscode.dev` and telemetry/sign-in services",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS via Chromium network stack; TLS versions/groups not documented; proxy HTTPS inspection and OS trust store covered under \"SSL certificates\".",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Source is the Microsoft-managed VS Code docs site (code.visualstudio.com), not learn.microsoft.com. Chromium/Edge PQ statements in Microsoft Edge release notes were not linked to VS Code by any VS Code doc, so none is inferred here.",
+      "sources": [
+        {
+          "title": "Network connections in Visual Studio Code",
+          "url": "https://code.visualstudio.com/docs/setup/network",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

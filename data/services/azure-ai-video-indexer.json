@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-ai-video-indexer",
+  "name": "Azure AI Video Indexer",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Easily extract meaningful insights from audio and video files using media AI.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-video-indexer/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – account API at `api.videoindexer.ai` (`<account>.api.videoindexer.ai`) ([DNS], PE doc). A Video Indexer firewall can be manually configured to block all connections from the public endpoint; if public access is disabled the account can't be used via the Video Indexer web app."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA, all public regions ([PL]). Resource type `Microsoft.VideoIndexer/accounts`, sub-resource `account`, zone `privatelink.api.videoindexer.ai`. Consent request goes to account owner (auto-approved if requester is owner). Supports Video Indexer API; Player widget supported only with `accountName` query param and iframe `allow=\"local-network-access\"`; Insights and Editor widgets not supported with PEs. On-prem access via VPN/ExpressRoute private peering."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented for the Video Indexer account. For the associated storage account, trusted-service access via managed identity is documented (storage must be Standard general-purpose v2)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `VideoIndexer` (Both; global tag only; replaces old `AzureVideoAnalyzerForMedia`; not available for trial accounts; Switzerland North IPs not in the tag). Used in NSG rules so VI callbacks/indexing reach your resources."
+    }
+  },
+  "caveats": "Cloud-based VI only. Web app unusable with public access disabled. Service tag unsupported for Switzerland North accounts.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-video-indexer/private-endpoint-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-video-indexer/network-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-video-indexer/storage-behind-firewall"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; TLS 1.2 minimum enforced, cipher suites not customer-controllable.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-api-web-app-https-api-videoindexer-ai-and",
+      "title": "Public endpoint – API / web app HTTPS (`api.videoindexer.ai`) and private endpoint (`account`, `privatelink.api.videoindexer.ai`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Client-to-account traffic encrypted with TLS; \"Video Indexer enforces a minimum of TLS v1.2. Customers can't control the cipher suits\"; picks the first match between client and server from strong to weaker. TLS 1.3 not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The private-endpoint pages do not state a different TLS configuration.",
+      "sources": [
+        {
+          "title": "Video Indexer FAQ > How is network traffic encrypted by Azure AI Video Indexer?",
+          "url": "https://learn.microsoft.com/azure/azure-video-indexer/faq#how-is-network-traffic-encrypted-by-azure-ai-video-indexer",
+          "role": "cited"
+        },
+        {
+          "title": "Secure your Video Indexer deployment > Data protection",
+          "url": "https://learn.microsoft.com/azure/azure-video-indexer/security-baseline-video-indexer#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Private endpoint overview",
+          "url": "https://learn.microsoft.com/azure/azure-video-indexer/private-endpoint-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Network security",
+          "url": "https://learn.microsoft.com/azure/azure-video-indexer/network-security",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "connection-to-customer-storage-account-trusted-service-access",
+      "title": "Connection to customer storage account (trusted-service access via managed identity)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Docs advise requiring secure transfer on the storage account; no TLS version or PQ statement for this hop in the Video Indexer pages.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Storage endpoint crypto is governed by the Storage service docs (outside this batch).",
+      "sources": [
+        {
+          "title": "Secure your Video Indexer deployment > Data protection",
+          "url": "https://learn.microsoft.com/azure/azure-video-indexer/security-baseline-video-indexer#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Storage behind firewall",
+          "url": "https://learn.microsoft.com/azure/azure-video-indexer/storage-behind-firewall",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

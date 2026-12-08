@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-security-copilot",
+  "name": "Microsoft Security Copilot",
+  "categories": [
+    "ai-machine-learning",
+    "security"
+  ],
+  "description": "Protect at the speed and scale of AI with a generative AI-powered assistant.",
+  "url": "https://www.microsoft.com/en-us/security/business/ai-machine-learning/microsoft-security-copilot",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – multitenant, cloud-native SaaS \"designed to operate securely over public endpoints\"; TLS 1.2+; Microsoft Entra authentication. Specific FQDNs/ports: Not documented on pages reviewed."
+    },
+    "privateEndpoint": {
+      "availability": "not-supported",
+      "text": "Not supported and \"not required\" (official article \"Understand why Azure Private Link isn't needed for Security Copilot\")."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "No – \"can't be deployed into a customer's private network or virtual network\"."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented/not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service-to-service traffic (e.g., with Microsoft Sentinel or Defender) stays on Microsoft's internal network. For plugin integrations, outbound calls from Copilot can be restricted by allow-listing Security Copilot egress IP ranges (published per region, e.g. Australia East 4.237.91.160/29, East US 48.211.114.168/29 …; see egress IP page). No inbound exposure of customer systems required. Data stored in customer's home region, tenant-isolated."
+    }
+  },
+  "caveats": "Network-level isolation not offered; relies on application-layer controls. Not an Azure resource in the classic sense.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/copilot/security/security-copilot-azure-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/copilot/security/plugin-ip-address"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; docs state TLS 1.2+ on public endpoints.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-multitenant-saas-over-the-public-internet",
+      "title": "Public endpoints – multitenant SaaS over the public internet (Entra-authenticated)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"All traffic is secured with TLS 1.2+ encryption\"; data in transit protected with TLS 1.2+. TLS 1.3 and cipher/group details not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link not supported/needed; cannot be deployed into a customer VNet.",
+      "sources": [
+        {
+          "title": "Why Private Link isn't needed for Security Copilot > Secure-by-design architecture",
+          "url": "https://learn.microsoft.com/copilot/security/security-copilot-azure-private-link#secure-by-design-architecture",
+          "role": "cited"
+        },
+        {
+          "title": "same article > Compliance and data protection",
+          "url": "https://learn.microsoft.com/copilot/security/security-copilot-azure-private-link#compliance-and-data-protection",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-plugin-calls-from-published-security-copilot-egress-ip",
+      "title": "Outbound plugin calls from published Security Copilot egress IP ranges",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Page lists egress IP ranges only; no protocol statement.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Customer-side endpoints determine crypto.",
+      "sources": [
+        {
+          "title": "Security Copilot plugin IP addresses",
+          "url": "https://learn.microsoft.com/copilot/security/plugin-ip-address",
+          "role": "checked"
+        },
+        {
+          "title": "Data privacy and security in Security Copilot",
+          "url": "https://learn.microsoft.com/copilot/security/privacy-data-security",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

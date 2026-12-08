@@ -1,0 +1,159 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-container-storage",
+  "name": "Azure Container Storage",
+  "categories": [
+    "containers",
+    "storage"
+  ],
+  "description": "Manage persistent volumes for stateful container applications.",
+  "url": "https://azure.microsoft.com/en-us/products/container-storage/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a standalone endpoint-bearing service; it's a Kubernetes (AKS) storage orchestration layer (v2.x supports local NVMe and Elastic SAN, plus distributed accelerator for cloud storage (preview); v1.x also covers Azure Disks/ephemeral). No service-owned public endpoint documented; the backing storage's endpoints apply."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for Azure Container Storage itself. With Elastic SAN backing, a StorageClass can use `networkEndpointType: \"privateEndpoint\"` – the CSI driver creates private endpoints for the Elastic SAN volume group at provisioning time (kubelet managed identity needs Network Contributor on the AKS node resource group)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Runs inside the AKS cluster (pods/CSI drivers on nodes in the cluster's VNet). Elastic SAN volumes are mounted over NVMe-oF/iSCSI from node subnets."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Elastic SAN default network endpoint type is service endpoint: subnets need `Microsoft.Storage` service endpoint and must be listed in the volume group's virtual-network rules (all node-pool subnets must be included; other subnets blocked). Endpoint type is fixed at volume group creation and can't be changed (service-endpoint groups can't be used with private-endpoint StorageClasses and vice versa)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Outbound FQDN allow-listing required when using Azure Firewall (see AKS outbound FQDN rules and Azure Arc-enabled Kubernetes network requirements); exact FQDNs not listed in the FAQ itself. Installed as an AKS/Arc extension; DACS is a separate managed extension on the AKS managed-cluster resource (no Arc needed)."
+    }
+  },
+  "caveats": "Elastic SAN available only in selected regions. DACS is preview. v1.x install via Azure Arc CLI is legacy. No per-service Private Link/public-access toggle documented.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-elastic-san"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/storage/container-storage/install-container-storage-aks"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/storage/container-storage/install-container-storage-azure-arc"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. With Elastic SAN backing, Elastic SAN docs state encryption in transit is not supported, so no cryptographic channel exists on that data path; other paths not documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "elastic-san-volume-attachment-iscsi-nvme-of-from-aks-nodes-via",
+      "title": "Elastic SAN volume attachment (iSCSI/NVMe-oF from AKS nodes; via `Microsoft.Storage` service endpoint or private endpoint StorageClass)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Elastic SAN volumes are mounted over iSCSI; the Elastic SAN feature-support table lists \"Encryption in transit\" as not supported. No TLS applies to this path.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Elastic SAN statement is about the Elastic SAN service (Azure Container Storage v2 backs onto it); Azure Container Storage docs themselves say nothing about in-transit encryption.",
+      "sources": [
+        {
+          "title": "What is Azure Elastic SAN? > Support for Azure Storage features",
+          "url": "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-introduction#support-for-azure-storage-features",
+          "role": "cited"
+        },
+        {
+          "title": "Use Azure Container Storage with Elastic SAN",
+          "url": "https://learn.microsoft.com/azure/storage/container-storage/use-container-storage-with-elastic-san",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Container Storage FAQ",
+          "url": "https://learn.microsoft.com/azure/storage/container-storage/container-storage-faq",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "local-nvme-ephemeral-disk-and-azure-disks-backends-in-node-no",
+      "title": "Local NVMe / ephemeral disk and Azure Disks backends (in-node, no service-owned network endpoint)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Orchestration layer inside the AKS cluster; the introduction describes no service endpoint of its own.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Backing-store endpoints (e.g., Azure Disks) are governed by those services' docs, not by Azure Container Storage.",
+      "sources": [
+        {
+          "title": "Azure Container Storage introduction > Supported storage types",
+          "url": "https://learn.microsoft.com/azure/storage/container-storage/container-storage-introduction#supported-storage-types",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "extension-install-management-and-outbound-fqdn-dependencies-aks",
+      "title": "Extension install/management and outbound FQDN dependencies (AKS/Arc extension)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Relies on AKS/Arc outbound rules; no crypto statements.",
+      "sources": [
+        {
+          "title": "Install Azure Container Storage on AKS",
+          "url": "https://learn.microsoft.com/azure/storage/container-storage/install-container-storage-aks",
+          "role": "checked"
+        },
+        {
+          "title": "Install on Azure Arc-enabled Kubernetes",
+          "url": "https://learn.microsoft.com/azure/storage/container-storage/install-container-storage-azure-arc",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

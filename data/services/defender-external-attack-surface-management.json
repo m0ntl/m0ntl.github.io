@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "defender-external-attack-surface-management",
+  "name": "Defender External Attack Surface Management",
+  "categories": [
+    "management-and-governance"
+  ],
+  "description": "Safeguard the digital experience by discovering all internet-exposed resources with Microsoft Defender External Attack Surface Management (EASM).",
+  "url": "https://azure.microsoft.com/en-us/products/defender-external-attack-surface-management/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "SaaS Azure resource (`Microsoft.Easm` workspace) managed through the Azure portal/ARM; it scans the public internet (domains, IP blocks, hosts, email contacts, ASNs, WHOIS orgs starting from \"discovery seeds\") from Microsoft-run infrastructure. Customer-facing FQDN/public-access toggle/IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented / not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Data connections export asset/insight data to Log Analytics workspaces and Azure Data Explorer (subject to those platforms' pricing); data connections don't support private links or networks. EASM only observes internet-exposed assets. Source IPs of scanners / service tags: Not documented."
+    }
+  },
+  "caveats": "Network connectivity guidance for EASM itself is Not documented; discovery is purely an external, internet-facing view.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/external-attack-surface-management/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/external-attack-surface-management/what-is-discovery"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/external-attack-surface-management/data-connections"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/templates/microsoft.easm/workspaces"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. No TLS, cipher or PQ information in the EASM docs.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-portal-arm-management-plane-microsoft-easm-workspace",
+      "title": "Azure portal / ARM management plane (`Microsoft.Easm` workspace)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in EASM docs (ARM endpoint requires TLS 1.2 or later per ARM docs).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "EASM scans internet-facing assets from Microsoft-run infrastructure; scanner transport crypto is not described.",
+      "sources": [
+        {
+          "title": "Defender EASM overview",
+          "url": "https://learn.microsoft.com/azure/external-attack-surface-management/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Understanding asset discovery",
+          "url": "https://learn.microsoft.com/azure/external-attack-surface-management/what-is-discovery",
+          "role": "checked"
+        },
+        {
+          "title": "Data connections",
+          "url": "https://learn.microsoft.com/azure/external-attack-surface-management/data-connections",
+          "role": "checked"
+        },
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (no TLS/PQC content)"
+    },
+    {
+      "id": "outbound-data-connections-log-analytics-workspace-azure-data",
+      "title": "Outbound data connections (Log Analytics workspace, Azure Data Explorer)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; EASM data connections don't support private links or networks.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Destination services' PQ posture is covered in their own entries, not here.",
+      "sources": [
+        {
+          "title": "Data connections",
+          "url": "https://learn.microsoft.com/azure/external-attack-surface-management/data-connections",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

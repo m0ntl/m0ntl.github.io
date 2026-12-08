@@ -1,0 +1,280 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "app-service",
+  "name": "App Service",
+  "categories": [
+    "compute",
+    "mobile",
+    "web"
+  ],
+  "description": "Quickly create powerful cloud apps for web and mobile.",
+  "url": "https://azure.microsoft.com/en-us/products/app-service/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, on by default – `<app>.azurewebsites.net` (plus `<app>.scm.azurewebsites.net` Kudu); ports HTTP 80 / HTTPS 443, FTP/FTPS 21, 990, 10001–10300, management 454/455 (platform). **Access restrictions**: priority-ordered allow/deny list of IPs/CIDRs, service tags and VNet subnets (implicit deny-all when any rule exists) subnet rules use `Microsoft.Web` service endpoints. Public network access can be disabled (recommended when using private endpoints). App-assigned (dedicated) inbound address for IP-based SSL."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA, all public regions (and China North 2 & East 2). Sub-resource `sites` (slots: `sites-<slot-name>`). Plans: Basic, Standard, Premium v2, Premium v3, Premium v4, Isolated v2 and Functions Premium (Elastic Premium); Windows and Linux (incl. containers). Up to 100 PEs per slot; PE can be in a different region than the app. Private DNS zone `privatelink.azurewebsites.net` (also `scm.privatelink.azurewebsites.net` for Kudu; Gov `privatelink.azurewebsites.us`). ASE v3 requires enabling PE support at the ASE level (`--allow-new-private-endpoint-connections true`). Limitations: inbound only; no FTP, no remote debugging via PE; IP-based TLS unsupported; apps with PE can't receive traffic from `Microsoft.Web` service-endpoint subnets / service-endpoint-based rules."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "(1) **Regional VNet integration** (outbound): subnet delegated to `Microsoft.Web/serverFarms`, same region, dedicated subnet, ≥ one IP per plan instance (recommend /26 or larger; five IPs reserved; MPSJ possible), Basic/Standard/Premium v2/v3/v4/Elastic Premium plans (Isolated via ASE); up to 2 VNet integrations per plan; routes private (RFC1918) + service-endpoint traffic by default or \"route all\"; supports NSG, UDR, NAT gateway, peering, ExpressRoute; can't use service endpoint policies on the subnet; Windows worker-IP overlap caveat. Gateway-required VNet integration is legacy (migrate). (2) **App Service Environment v3** (Isolated v2): single-tenant injection into your VNet, subnet delegated to `Microsoft.Web/hostingEnvironments`, empty, /24 recommended; internal (ILB) or external VIP; own inbound address supported. (3) Hybrid Connections for non-VNet private networks."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – `Microsoft.Web` service endpoint lets you lock the app to subnets (GA all regions; doesn't work for apps in an ASE). Outbound: VNet-integrated apps can reach services secured with service endpoints on the integration subnet."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags `AppService` (outbound; excludes IP-SSL addresses), `AppServiceManagement` (ASE management). Front-door patterns: Application Gateway (with PE/service endpoints), Azure Front Door with access restrictions. ExpressRoute/VPN reachable through VNet integration/ASE. Linux continuous deployment needs outbound `oryx-cdn.microsoft.io:443` (and PyPI hosts for Python)."
+    }
+  },
+  "caveats": "Cannot delete a VNet with an integrated app; PE and service-endpoint access restrictions are mutually exclusive for traffic; private key vault TLS cert import via VNet not supported.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/app-service/networking-features"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/app-service/overview-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/app-service/overview-vnet-integration"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/app-service/app-service-ip-restrictions"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/app-service/environment/networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/app-service/environment/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "pq-hybrid-documented",
+    "summary": "PQ hybrid documented on the inbound client-to-front-end HTTPS endpoints (X25519MLKEM768, TLS 1.3, public Azure) including App Service Environment v3; other hops and Private Endpoint not documented.",
+    "score": {
+      "state": "scored",
+      "value": 5,
+      "basis": "derived",
+      "rationale": "Derived from 2 of 5 relevant endpoints with documented evidence (endpoint scores 5, 5). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 2,
+        "relevant": 5
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-app-azurewebsites-net-app-scm",
+      "title": "Public endpoint - HTTPS (`<app>.azurewebsites.net`, `<app>.scm.azurewebsites.net` Kudu, custom domains, mTLS)",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "service"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 5,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 fully supported (cipher suites `TLS_AES_256_GCM_SHA384`, `TLS_AES_128_GCM_SHA256`), TLS 1.2 default minimum, TLS 1.1/1.0 legacy; minimum inbound TLS version configurable up to 1.3.",
+      "algorithms": {
+        "text": "`X25519MLKEM768` (X25519 + ML-KEM-768) TLS supported group.",
+        "items": [
+          {
+            "name": "X25519MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "Platform-managed and automatic; needs a TLS 1.3 client that supports the group, others fall back to classical."
+          }
+        ]
+      },
+      "notes": "Scope: inbound client-to-App Service front-end connection only, for Web Apps and Azure Functions apps on App Service infrastructure (Windows/Linux, applicable plans), in public Azure. Platform-managed and automatic: no setting to enable or require it; requires a TLS 1.3 client that supports the group, others fall back to classical. Min TLS 1.3 does not require PQ. No new/PQ certificate needed. Azure Functions on Azure Container Apps are excluded. Cipher-suite settings do not control supported groups.",
+      "sources": [
+        {
+          "title": "TLS encryption in Azure App Service > Post-quantum hybrid key exchange",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-tls#post-quantum-hybrid-key-exchange",
+          "role": "cited"
+        },
+        {
+          "title": "Configure TLS settings > Do I need to change my TLS certificate or binding for post-quantum key exchange?",
+          "url": "https://learn.microsoft.com/azure/app-service/configure-ssl-bindings",
+          "role": "cited"
+        },
+        {
+          "title": "Set minimum TLS version > Does setting the minimum TLS version to 1.3 require post-quantum key exchange?",
+          "url": "https://learn.microsoft.com/azure/app-service/tls-minimum-version#does-setting-the-minimum-tls-version-to-13-require-post-quantum-key-exchange",
+          "role": "cited"
+        },
+        {
+          "title": "App Service security overview",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-security",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "app-service-environment-v3-internal-external-vip-inbound-https",
+      "title": "App Service Environment v3 - internal/external VIP inbound HTTPS (VNet-injected, Isolated v2)",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "service"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 5,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 supported; ASE cipher-suite order cluster setting (`FrontEndSSLCipherSuiteOrder`) must keep the TLS 1.3 AES suites.",
+      "algorithms": {
+        "text": "`X25519MLKEM768`, managed by the platform on the client-to-front-end connection in both ASE v3 and multitenant App Service.",
+        "items": [
+          {
+            "name": "X25519MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "Managed by the platform on the client-to-front-end connection in both ASE v3 and multitenant App Service."
+          }
+        ]
+      },
+      "notes": "Cipher-suite changes do not enable, disable or require the hybrid group; ASE certificate/root-certificate settings are unaffected.",
+      "sources": [
+        {
+          "title": "App Service Environment v3 and multitenant comparison > Post-quantum TLS 1.3 hybrid key exchange",
+          "url": "https://learn.microsoft.com/azure/app-service/environment/ase-multi-tenant-comparison#post-quantum-tls-13-hybrid-key-exchange",
+          "role": "cited"
+        },
+        {
+          "title": "ASE custom settings > Change TLS cipher suite order",
+          "url": "https://learn.microsoft.com/azure/app-service/environment/app-service-app-service-environment-custom-settings#change-tls-cipher-suite-order",
+          "role": "cited"
+        },
+        {
+          "title": "ASE certificates > Post-quantum key exchange",
+          "url": "https://learn.microsoft.com/azure/app-service/environment/overview-certificates#post-quantum-key-exchange",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-sub-resource-sites-privatelink-azurewebsites",
+      "title": "Private endpoint (sub-resource `sites`, `privatelink.azurewebsites.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "The inbound TLS statements for the app/front end apply, but the PQ section does not state whether Private Endpoint traffic negotiates the hybrid group.",
+      "algorithms": {
+        "text": "None documented specifically for this path"
+      },
+      "notes": "The PQ section covers \"inbound client-to-App Service front-end TLS connections ... across applicable hosting plans\" without distinguishing private endpoints; no inference made.",
+      "sources": [
+        {
+          "title": "TLS encryption in Azure App Service > Post-quantum hybrid key exchange",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-tls#post-quantum-hybrid-key-exchange",
+          "role": "checked"
+        },
+        {
+          "title": "Using private endpoints for App Service apps",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-private-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "App Service networking features",
+          "url": "https://learn.microsoft.com/azure/app-service/networking-features",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "front-end-to-worker-hop-end-to-end-tls-inside-app-service",
+      "title": "Front-end-to-worker hop (end-to-end TLS) inside App Service",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "End-to-end TLS encryption available on Basic, Standard, Premium and Isolated tiers; supported groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Docs explicitly state this connection \"negotiates independently; this hybrid key exchange support doesn't extend to that connection\".",
+      "sources": [
+        {
+          "title": "TLS encryption in Azure App Service > Post-quantum hybrid key exchange",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-tls#post-quantum-hybrid-key-exchange",
+          "role": "cited"
+        },
+        {
+          "title": "End-to-end TLS encryption",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-tls#end-to-end-tls-encryption",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-connections-and-regional-vnet-integration-outbound-to-on",
+      "title": "Hybrid Connections and regional VNet integration (outbound to on-premises / VNet resources)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Security guidance: hybrid connections with TLS 1.2, or VNet integration with site-to-site VPN; IPsec/IKE parameters and PQC not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Outbound hops from the app are not covered by the PQ section.",
+      "sources": [
+        {
+          "title": "App Service security overview > Data protection",
+          "url": "https://learn.microsoft.com/azure/app-service/overview-security#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for App Service",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/app-service-security-baseline",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

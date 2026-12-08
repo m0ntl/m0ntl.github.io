@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-app-testing",
+  "name": "Azure App Testing",
+  "categories": [
+    "developer-tools",
+    "devops"
+  ],
+  "description": "Optimize app performance with high-scale load testing.",
+  "url": "https://azure.microsoft.com/en-us/products/app-testing/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Umbrella for Azure Load Testing (and Playwright Workspaces). Load Testing is a managed service whose test engines by default generate load from the service's own infrastructure against public endpoints; hosted app can be anywhere (Azure, on-premises, other clouds). Disabling public access to the Load Testing resource itself: Not documented in the pages consulted."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented as a target (not in availability table) for either Load Testing or Playwright Workspaces."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Azure Load Testing: yes (\"virtual network injection\") – test engine VMs attach to a subnet in your VNet (must be same subscription and same region as the load testing resource; at least one subnet with enough free IPs; subnet must not be delegated to another service (e.g., ACI) and must not have IPv6 enabled). During a test the service injects an ephemeral NSG, Azure Load Balancer and public IP into the subnet (these can be disabled if you restrict them); you're not billed for engine compute but pay for the LB/public IP/traffic. Requires Network Contributor on the VNet. NSG must allow outbound traffic from engine VMs to the Azure Load Testing service (rule `azure-load-testing-outbound`); allow traffic between the load-testing subnet and the app subnet. Use a NAT gateway on the subnet to give engines fixed public IPs for allow-listing against IP-restricted public endpoints. Reach on-premises apps through ExpressRoute-connected VNet. Playwright Workspaces: supports private/internal sites; for local/private apps use Playwright `exposeNetwork` to tunnel client-machine networks to remote browsers (no extra firewall config)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Load tests can use Key Vault secrets/certificates (PKCS12) for authenticated endpoints."
+    }
+  },
+  "caveats": "Playwright Workspaces private website feature (preview): workspace with Private traffic mode uses a subnet delegated to `Microsoft.App/environments` (minimum /27) in a VNet in the same subscription and region; subnet can't be changed after configuration; no regional affinity. Playwright Workspaces Private Link specifics: Not documented in the pages consulted.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/concept-azure-load-testing-vnet-injection"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/how-to-test-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/overview-what-is-azure-load-testing"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/how-to-test-secured-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/app-testing/playwright-workspaces/overview-what-is-microsoft-playwright-workspaces"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/app-testing/playwright-workspaces/how-to-test-local-applications"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/how-to-access-private-websites"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC or TLS-version detail documented for Azure Load Testing or Playwright Workspaces endpoints.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-load-testing-test-engines-to-target-application-endpoints",
+      "title": "Azure Load Testing - test engines to target application endpoints (public or private via VNet injection/ExpressRoute), client-certificate and Key Vault authentication",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Engines call the customer's endpoints (HTTP/HTTPS as defined in JMeter/Locust scripts); client certificates (PKCS12) can be pulled from Key Vault. No TLS version/algorithm statements.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS negotiation depends on the target app and test engine runtime, which docs do not describe.",
+      "sources": [
+        {
+          "title": "Authenticate load tests with client certificates",
+          "url": "https://learn.microsoft.com/azure/app-testing/load-testing/how-to-test-secured-endpoints#authenticate-with-client-certificates",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Load Testing VNet injection",
+          "url": "https://learn.microsoft.com/azure/app-testing/load-testing/concept-azure-load-testing-vnet-injection",
+          "role": "checked"
+        },
+        {
+          "title": "What is Azure Load Testing?",
+          "url": "https://learn.microsoft.com/azure/app-testing/load-testing/overview-what-is-azure-load-testing",
+          "role": "checked"
+        },
+        {
+          "title": "Test private endpoints",
+          "url": "https://learn.microsoft.com/azure/app-testing/load-testing/how-to-test-private-endpoint",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "load-testing-resource-management-and-engine-to-service",
+      "title": "Load Testing resource management and engine-to-service connectivity (NSG rule `azure-load-testing-outbound`); Playwright Workspaces remote browser connection and `exposeNetwork` tunnel",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "No transport/TLS details in the pages checked; Playwright `exposeNetwork` tunnels client-machine networks to remote browsers.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link/service endpoints are not documented for either service.",
+      "sources": [
+        {
+          "title": "Playwright Workspaces overview",
+          "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/overview-what-is-microsoft-playwright-workspaces",
+          "role": "checked"
+        },
+        {
+          "title": "Test local applications > Configure Playwright to expose local networks",
+          "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/how-to-test-local-applications#configure-playwright-to-expose-local-networks",
+          "role": "checked"
+        },
+        {
+          "title": "Access private websites",
+          "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/how-to-access-private-websites",
+          "role": "checked"
+        },
+        {
+          "title": "Load testing VNet injection",
+          "url": "https://learn.microsoft.com/azure/app-testing/load-testing/concept-azure-load-testing-vnet-injection",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

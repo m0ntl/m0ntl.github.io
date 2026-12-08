@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-network-watcher",
+  "name": "Azure Network Watcher",
+  "categories": [
+    "management-and-governance",
+    "networking"
+  ],
+  "description": "Network performance monitoring and diagnostics solution.",
+  "url": "https://azure.microsoft.com/en-us/products/network-watcher/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Regional management-plane resource (`Microsoft.Network/networkWatchers`, auto-created per region) accessed via ARM; no customer data-plane endpoint. Network Watcher agent VM extension needs outbound TCP to `169.254.169.254` port 80 and `168.63.129.16` port 8037 (Azure platform IPs), not the internet."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for Network Watcher itself (not in Private Link availability list). Flow logs can be sent to a storage account with a private endpoint (supported per FAQ)."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable (monitoring/diagnostic tools operate on your VNets; agent extension runs on VMs)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Flow log storage account can be secured with a service endpoint (secure-network-watcher guidance: firewall + trusted services, private endpoint, or service endpoint)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Storage accounts behind a firewall: enable \"Allow Azure services on the trusted services list\" (Network Watcher falls back from key to token; a 403 may appear in the storage activity log). Virtual network flow logs can use a user-assigned managed identity with Storage Blob Data Contributor. Connection monitor supports Azure and non-Azure (on-premises) sources via agents and Log Analytics. Flow log version 5 (currently limited regions) adds a PLS Link Identifier and PLS SNAT IP/port for Private Link Service traffic captured at the backend (capture at private endpoint NICs isn't supported)."
+    }
+  },
+  "caveats": "Flow-log storage must be in the same region as the monitored VNet/NSG and same Entra tenant; storage in a different subscription allowed within the same tenant.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/network-watcher/secure-network-watcher"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/network-watcher/frequently-asked-questions"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/network-watcher/network-watcher-agent-manage"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Baseline says in-transit encryption is on by default; no protocol/version/PQ information. (Network Watcher can only report observed TLS versions/cipher suites in packet capture insights.)",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "internal",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internal (1) with moderate impact (1): 1 + 1 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "management-plane-via-arm-microsoft-network-networkwatchers-and",
+      "title": "Management plane via ARM (`Microsoft.Network/networkWatchers`) and VM extension to platform IPs `169.254.169.254:80` / `168.63.129.16:8037`",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Baseline: data-plane in-transit encryption supported, enabled by default, Microsoft-managed; no TLS version/cipher/PQ detail. The agent talks to Azure platform IPs on ports 80/8037 (no crypto stated).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "ARM minimum TLS 1.2 per ARM docs.",
+      "sources": [
+        {
+          "title": "Azure security baseline for Network Watcher > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/network-watcher-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        },
+        {
+          "title": "Manage Network Watcher agent",
+          "url": "https://learn.microsoft.com/azure/network-watcher/network-watcher-agent-manage",
+          "role": "checked"
+        },
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "checked"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/network-watcher (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/network-watcher",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    },
+    {
+      "id": "flow-log-packet-capture-storage-and-connection-monitor-to-non",
+      "title": "Flow-log / packet-capture storage and Connection monitor to non-Azure sources (storage private endpoint/service endpoint, Log Analytics)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; packet capture data at rest is encrypted by Storage encryption. Packet capture insights can surface TLS version and cipher suite of observed traffic (e.g., `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` in a sample) - an observability feature, not a statement about Network Watcher's own endpoints.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Packet capture insights record `TlsVersion` and `CipherSuite` fields only.",
+      "sources": [
+        {
+          "title": "Secure Network Watcher",
+          "url": "https://learn.microsoft.com/azure/network-watcher/secure-network-watcher",
+          "role": "cited"
+        },
+        {
+          "title": "Packet capture insights - how to",
+          "url": "https://learn.microsoft.com/azure/network-watcher/packet-capture-insights-how-to",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

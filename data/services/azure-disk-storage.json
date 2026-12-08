@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-disk-storage",
+  "name": "Azure Disk Storage",
+  "categories": [
+    "storage"
+  ],
+  "description": "High-performance, highly durable block storage.",
+  "url": "https://azure.microsoft.com/en-us/products/storage/disks/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Managed disks attached to VMs have no customer-facing network endpoint (disk I/O isn't affected by storage account network rules). Import/export (SAS-based upload/download) uses public endpoints by default; per-disk/snapshot `NetworkAccessPolicy`: AllowAll, AllowPrivate (via disk access + private endpoint), DenyAll (blocks export). Azure Policy \"Configure managed disks to disable public network access\" is available."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "GA (all public, Gov, China regions) for import/export via a `Microsoft.Compute/diskAccesses` resource; sub-resource `disks`; DNS zone `privatelink.blob.core.windows.net`. Limits: ≤100 disks/snapshots concurrently per disk access; can't upload to a disk with both disk access and disk encryption set; disk access must be in same region and subscription as the disk; extra ingress/egress scale targets per disk access. NSG on PE subnet is disabled for private endpoints only."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented. (Storage account firewall rules don't apply to managed disk traffic.)"
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Azure Key Vault trusted services list includes Azure Disk Storage (with disk encryption set) and Azure Disk Encryption. RBAC permissions `Microsoft.Compute/disks/beginGetAccess/action` etc. gate export; Entra-based upload auth available."
+    }
+  },
+  "caveats": "Private Link applies only to import/export, not to VM disk attachment.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-machines/linux/disks-export-import-private-links-cli"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-machines/disks-restrict-import-export-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security-limitations"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. Managed disks attached to VMs expose no customer network endpoint; import/export uses HTTPS SAS URIs (public or Private Link). The only PQC statement is that Azure Disk Encryption has no planned PQC support (at-rest feature, not an endpoint).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "import-export-sas-over-public-network-https-to-blob-core",
+      "title": "Import/export (SAS) over public network - HTTPS to *.blob.core.windows.net SAS URI (NetworkAccessPolicy AllowAll)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SAS URI is an https://...blob.core.windows.net URL used with AzCopy; disk docs state no TLS version/cipher details. The Storage TLS article covers Blob endpoints generally (TLS 1.2 and 1.3).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Whether the Storage TLS article applies verbatim to the disk-export backend is not stated by the disk docs.",
+      "sources": [
+        {
+          "title": "Upload a VHD to Azure or copy a managed disk (CLI) > Generate writable SAS",
+          "url": "https://learn.microsoft.com/azure/virtual-machines/linux/disks-upload-vhd-to-managed-disk-cli#generate-writable-sas",
+          "role": "cited"
+        },
+        {
+          "title": "Restrict import/export access for managed disks",
+          "url": "https://learn.microsoft.com/azure/virtual-machines/disks-restrict-import-export-overview",
+          "role": "cited"
+        },
+        {
+          "title": "Enforce a minimum required version of TLS",
+          "url": "https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-disk-access-resource-sub-resource-disks",
+      "title": "Private endpoint (disk access resource, sub-resource `disks`, privatelink.blob.core.windows.net) for import/export",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not described in the Private Link how-to.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link applies only to import/export, not VM disk attachment.",
+      "sources": [
+        {
+          "title": "Restrict managed disk import/export with Private Link > Limitations",
+          "url": "https://learn.microsoft.com/azure/virtual-machines/disks-enable-private-links-for-import-export-portal#limitations",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    },
+    {
+      "id": "vm-attached-disk-i-o-platform-storage-path",
+      "title": "VM-attached disk I/O (platform storage path)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "No customer-facing endpoint documented; disk I/O is not governed by storage account network rules.",
+      "algorithms": {
+        "text": "None documented. Related at-rest note: \"Azure Disk Encryption (ADE) has no planned support for post-quantum cryptography (PQC)... plan to migrate from ADE\"; ADE retires Sept 15, 2028."
+      },
+      "notes": "The ADE statement concerns data-at-rest encryption, not a network endpoint.",
+      "sources": [
+        {
+          "title": "Azure encryption overview > Azure Disk Encryption",
+          "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#azure-disk-encryption",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

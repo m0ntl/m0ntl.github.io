@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "power-bi-embedded",
+  "name": "Power BI Embedded",
+  "categories": [
+    "analytics"
+  ],
+  "description": "White label Power BI to quickly and easily provide exceptional customer facing dashboards and analytics in your own applications.",
+  "url": "https://azure.microsoft.com/en-us/products/power-bi-embedded/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – embedded content is served by the Power BI service (SaaS) over TCP 443 to the Power BI endpoints in the Power BI URL allowlist (e.g. `*.powerbi.com`, `*.analysis.windows.net`); Power BI Embedded is the Azure offer that sells A-SKU capacities for the Power BI service. No per-capacity IP firewall is documented; tenant-level Private Link controls inbound for the tenant."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes at the Power BI/Fabric **tenant** level (resource `Microsoft.PowerBI/privateLinkServicesForPowerBI`, group `tenant`; zones `privatelink.analysis.windows.net`, `privatelink.pbidedicated.windows.net`, `privatelink.prod.powerquery.microsoft.com`; Gov: `privatelink.analysis.usgovcloudapi.net`, `privatelink.pbidedicated.usgovcloudapi.net`). Tenant settings **Azure Private Links** and **Block Public Internet Access**. Limitations when enabled: Publish to Web unsupported; PDF/PowerPoint export unsupported; trial capacity doesn't work; a new capacity needs up to 24 h for its endpoint to appear in the private DNS zone; email subscriptions unsupported when public access blocked; on-premises data gateway unsupported (use VNet data gateway); Microsoft Purview Information Protection doesn't support Private Link."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "**Virtual network data gateway** (Microsoft-managed gateway injected into a delegated customer subnet) supports Power BI semantic models and paginated reports; available for P, F and **A4 and higher (A4–A7)** SKUs; region fixed to VNet region; not supported in GCC L2."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable (Power BI Premium/Fabric service implements private endpoints, \"not service endpoints\")."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `PowerBI` (both directions, regional) – e.g. NSG rule to let the Power BI service reach SQL Managed Instance public endpoint (data) with TLS 1.2; `PowerQueryOnline` tag (both, non-regional). On-premises data gateway: outbound-only TCP 80, 443, 1433, 5671, 5672, 9350–9354 via Azure Relay; no inbound ports."
+    }
+  },
+  "caveats": "Embedded A-SKUs share the Power BI/Fabric private link tenant behavior; A-SKU/F-SKU/P-SKU offers described in the Power BI Embedded overview.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/power-bi/enterprise/service-security-private-links"
+    },
+    {
+      "url": "https://learn.microsoft.com/power-bi/enterprise/service-premium-service-tags"
+    },
+    {
+      "url": "https://learn.microsoft.com/power-bi/admin/power-bi-allow-list-urls"
+    },
+    {
+      "url": "https://learn.microsoft.com/power-bi/developer/embedded/azure-pbie-what-is-power-bi-embedded"
+    },
+    {
+      "url": "https://learn.microsoft.com/data-integration/vnet/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/data-integration/gateway/service-gateway-communication"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - Power BI service requires TLS 1.2+ for incoming traffic and the gateway uses TLS 1.3 by default; PQC is not documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-embedded-content-served-by-the-power-bi-service",
+      "title": "Public endpoint - embedded content served by the Power BI service over HTTPS 443 (`*.powerbi.com`, `*.analysis.windows.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Power BI requires all incoming HTTP traffic to be encrypted using TLS 1.2 or above\"; TLS 1.1 or lower rejected. TLS 1.3 for client connections not stated; groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Power BI Embedded A-SKUs are capacities of the Power BI service; the security white paper has a dedicated \"Power BI embedded analytics\" section but no TLS/PQC detail.",
+      "sources": [
+        {
+          "title": "Power BI security white paper > Data in transit",
+          "url": "https://learn.microsoft.com/power-bi/guidance/whitepaper-powerbi-security#data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "What is Power BI Embedded in Azure?",
+          "url": "https://learn.microsoft.com/power-bi/developer/embedded/azure-pbie-what-is-power-bi-embedded",
+          "role": "cited"
+        },
+        {
+          "title": "Power BI embedded FAQ",
+          "url": "https://learn.microsoft.com/power-bi/developer/embedded/embedded-faq",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "tenant-level-private-link-privatelink-analysis-windows-net",
+      "title": "Tenant-level Private Link (`privatelink.analysis.windows.net`, `privatelink.pbidedicated.windows.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same service endpoints reached privately; no PE-specific crypto documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Tenant-wide setting shared with Fabric.",
+      "sources": [
+        {
+          "title": "Private links for Fabric tenants",
+          "url": "https://learn.microsoft.com/power-bi/enterprise/service-security-private-links",
+          "role": "checked"
+        },
+        {
+          "title": "Power BI security white paper > Private Link integration",
+          "url": "https://learn.microsoft.com/power-bi/guidance/whitepaper-powerbi-security#private-link-integration",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "gateways-on-premises-data-gateway-outbound-via-azure-relay-and",
+      "title": "Gateways - on-premises data gateway (outbound via Azure Relay) and virtual network data gateway",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"By default, the gateway uses Transport Layer Security (TLS) 1.3 to communicate with the Power BI service\"; HTTPS to Azure Relay can be forced.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 is documented for gateway traffic; PQC groups are not. VNet data gateway: A4 and higher SKUs.",
+      "sources": [
+        {
+          "title": "On-premises data gateway communication > TLS 1.3 for gateway traffic",
+          "url": "https://learn.microsoft.com/data-integration/gateway/service-gateway-communication#tls-13-for-gateway-traffic",
+          "role": "cited"
+        },
+        {
+          "title": "Virtual network data gateways overview",
+          "url": "https://learn.microsoft.com/data-integration/vnet/overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-iot-hub",
+  "name": "Azure IoT Hub",
+  "categories": [
+    "internet-of-things"
+  ],
+  "description": "Connect, monitor, and manage billions of IoT assets.",
+  "url": "https://azure.microsoft.com/en-us/products/iot-hub/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, shared multitenant public endpoint `<hub>.azure-devices.net` (publicly routable IP, subject to change without notice). Ports: MQTT 8883; MQTT/AMQP over WebSockets 443; AMQP 5671; HTTPS 443. Public network access toggle (All networks / Selected IP ranges / Disabled): when Disabled, IP filter ignored, hub reachable only via PE (incl. the Azure portal); endpoint DNS/ports still resolve (isolation per hub). IP filter: IPv4 only (no IPv6), allow-rules without ordering, max 100 rules (raisable), optionally applies to the built-in Event Hubs-compatible endpoint (not on Free F1). Known bug: built-in Event Hubs endpoint can remain publicly accessible when public access is disabled. `restrictOutboundNetworkAccess` + `allowedFqdnList` (API only, not portal) restricts egress to approved FQDNs."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes (GA, all public regions [X1]); group `iotHub`; zones `privatelink.azure-devices.net` plus `privatelink.servicebus.windows.net` (built-in Event Hubs-compatible endpoint); Gov `privatelink.azure-devices.us`. PE in same region as hub. Works for device and service APIs; recommended for on-prem devices (VPN/ExpressRoute), not for WAN devices. Disabling public access breaks Device Update for IoT Hub. TLS 1.3 endpoints (`<hub>.device.azure-devices.net`, `<hub>.service.azure-devices.net`) are additive endpoints (GA for the classic connection profile, preview for the MQTT v5 profile) that must also resolve to the private endpoint (automatic in most cases; manual update for static IP allocation or a full subnet); classic endpoint remains supported for Private Link."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "None (egress uses trusted-service bypass instead of VNet)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented (IoT Hub not in [X3])."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureIoTHub` (Outbound, regional) for device/network firewall allow rules; use `AzureIoTHub.<region>` plus geo-pair for failover. Egress to storage/Event Hubs/Service Bus (routing, file upload, bulk import/export) uses public endpoints and requires the \"trusted Microsoft service\" exception with hub managed identity when targets are firewalled (free). Trusted service in Service Bus firewall."
+    }
+  },
+  "caveats": "Firewall rules may block CLI/PowerShell clients unless allowed. Free hubs can't apply IP filter to the built-in endpoint.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/virtual-network-support"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-public-network-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-ip-filtering"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-restrict-outbound-network-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-understand-ip-address"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-protocols"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-endpoints"
+    },
+    {
+      "ref": "X1"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "ref": "X5"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "TLS 1.3 documented (new device/service endpoints, GA for classic profile); classic endpoint is TLS 1.2 with a closed list of classical cipher suites; no PQC / hybrid key exchange documented.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 1). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4. Internet-connected devices with long lifetimes and device credentials."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "classic-endpoint-hub-azure-devices-net-mqtt-8883-amqp-5671-mqtt",
+      "title": "Classic endpoint `<hub>.azure-devices.net` – MQTT 8883, AMQP 5671, MQTT/AMQP over WebSockets 443, HTTPS 443 (public, IP-filtered or via Private Link)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 (TLS 1.0/1.1 and weak ciphers ended Aug 31, 2025; `minTlsVersion` 1.2 enforcement, public cloud). \"IoT Hub only supports\" eight ECDHE-ECDSA / ECDHE-RSA AES-GCM/CBC suites; RSA server certificate (DigiCert Global Root G2) with an optional ECC server certificate (ECDSA suites, public cloud); mutual TLS with X.509 for AMQP/MQTT; clients must send `supported_groups`.",
+      "algorithms": {
+        "text": "None – no PQ group/algorithm is listed"
+      },
+      "notes": "Classification rests on the closed list of supported suites/TLS 1.2 on this endpoint; the docs don't use the term \"post-quantum\". Private Link uses this classic endpoint.",
+      "sources": [
+        {
+          "title": "TLS support in IoT Hub > Cipher suites",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-support#cipher-suites",
+          "role": "cited"
+        },
+        {
+          "title": "TLS support in IoT Hub > Elliptic Curve Cryptography (ECC) server TLS certificate",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-support#elliptic-curve-cryptography-ecc-server-tls-certificate",
+          "role": "cited"
+        },
+        {
+          "title": "IoT Hub endpoints > TLS 1.3-enabled endpoints",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-endpoints#tls-13-enabled-endpoints",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "tls-1-3-capable-device-endpoint-hub-device-azure-devices-net",
+      "title": "TLS 1.3-capable device endpoint `<hub>.device.azure-devices.net` and service endpoint `<hub>.service.azure-devices.net`",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 (restricted ciphers) + TLS 1.3; SNI required; restricted cipher suites; GA for the classic connection profile, preview for the MQTT v5 profile; \"TLS 1.3-capable doesn't mean TLS 1.3 is required\"; certificates chain to DigiCert Global Root G2 (RSA) or G3 (ECC) in national clouds; hostnames need private DNS records when used over Private Link",
+      "algorithms": {
+        "text": "None documented (global docs only require clients to send `supported_groups` with a valid group; the national-cloud guide requires P-256 or P-384 (P-521 also works); no PQ group listed)"
+      },
+      "notes": "Opt-in, customer-controlled migration; TLS 1.3 is a prerequisite for hybrid ML-KEM in TLS but the docs make no PQ claim. Doc inconsistency: the TLS support, what's-new and endpoints pages describe TLS 1.3 as GA for classic-profile hubs, while a note in the virtual-network-support page still labels TLS 1.3 endpoints \"(Preview)\".",
+      "sources": [
+        {
+          "title": "TLS support in IoT Hub > TLS 1.3 support",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-support#tls-13-support",
+          "role": "cited"
+        },
+        {
+          "title": "What's new in Azure IoT Hub > Use TLS 1.3",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-what-is-new#use-tls-13",
+          "role": "cited"
+        },
+        {
+          "title": "Update private endpoints to enable TLS 1.3",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-1-3-update-private-endpoint",
+          "role": "cited"
+        },
+        {
+          "title": "IoT Hub endpoints > TLS 1.3-enabled endpoints",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-endpoints#tls-13-enabled-endpoints",
+          "role": "cited"
+        },
+        {
+          "title": "Move IoT Hub and DPS off DigiCert Global Root G1 in national clouds",
+          "url": "https://learn.microsoft.com/azure/iot-hub/update-root-certificate-national-clouds",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-iothub-group-privatelink-azure-devices-net",
+      "title": "Private endpoint (`iotHub` group; `privatelink.azure-devices.net`, plus `privatelink.servicebus.windows.net` for the built-in Event Hubs-compatible endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Classic endpoint remains supported over Private Link (TLS 1.2 per above); TLS 1.3 hostnames also resolve privately (automatic in most cases; manual update for static IP allocation or a full subnet)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Virtual network support for IoT Hub",
+          "url": "https://learn.microsoft.com/azure/iot-hub/virtual-network-support",
+          "role": "cited"
+        },
+        {
+          "title": "Update private endpoints for TLS 1.3",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-1-3-update-private-endpoint",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-message-routing-file-upload-bulk-import-export-to",
+      "title": "Outbound – message routing / file upload / bulk import-export to Storage, Event Hubs, Service Bus, Cosmos DB, Fabric (trusted-service bypass; `restrictOutboundNetworkAccess`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in IoT Hub docs",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "IoT Hub endpoints > Custom endpoints for message routing",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-devguide-endpoints#custom-endpoints-for-message-routing",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for IoT Hub > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/iot-hub-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        },
+        {
+          "title": "azure-docs/articles/iot-hub",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/iot-hub",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "folder searched for PQC terms (no matches)"
+    }
+  ]
+}

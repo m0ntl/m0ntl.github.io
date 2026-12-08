@@ -1,0 +1,195 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-entra-external-id",
+  "name": "Microsoft Entra External ID",
+  "categories": [
+    "identity"
+  ],
+  "description": "Personalize and help secure access to any application for customers and partners.",
+  "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-external-id",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "External tenants sign in at `<tenant-name>.ciamlogin.com`. Optional custom URL domain (e.g. `login.contoso.com`) via CNAME to an Azure Front Door default host (`*.azurefd.net`) that proxies to `<tenant>.ciamlogin.com`; the default domain stays reachable unless you open a support ticket to block it. If the client sends `x-forwarded-for` to Front Door, External ID uses it as the user IP for Conditional Access / `{Context:IPAddress}`."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not listed in [X1]; Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented (Entra ID has no native service endpoints [X3])."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureActiveDirectory` applies to Entra services generally [X4]; no External ID-specific tag documented. Native Authentication API V2 requires a tenant-verified custom domain for browser-based apps."
+    }
+  },
+  "caveats": "Custom URL domain relies on a customer-owned Azure Front Door (Standard/Premium) you must configure.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain"
+    },
+    {
+      "ref": "X3"
+    },
+    {
+      "ref": "X4"
+    }
+  ],
+  "pqc": {
+    "status": "pq-hybrid-documented",
+    "summary": "PQ hybrid documented only for the optional customer-owned Azure Front Door in front of a custom URL domain (client→Front Door hop, TLS 1.3, default \"Standard\" policy); the External ID endpoint itself (`*.ciamlogin.com`) and outbound API connectors are not documented for PQC.",
+    "score": {
+      "state": "scored",
+      "value": 2,
+      "basis": "derived",
+      "rationale": "Derived from 2 of 3 relevant endpoints with documented evidence (endpoint scores 3, 1). 1 other endpoint is not documented or not scorable and not counted. A mix of quantum-safe and classical-only paths is capped at 2 (partial).",
+      "coverage": {
+        "scored": 2,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 5,
+      "exposure": "internet-facing",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Customer and partner sign-in from anywhere on the internet."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-tenant-name-ciamlogin-com-sign-in-endpoint",
+      "title": "Public endpoint – `<tenant-name>.ciamlogin.com` sign-in endpoint",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented for External ID itself (the Microsoft Entra platform documents TLS 1.2 + TLS 1.3 rollout for Entra endpoints – see Microsoft Entra ID entry – but the External ID pages don't restate it)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Default domain stays reachable unless blocked via support ticket.",
+      "sources": [
+        {
+          "title": "Custom URL domains in Microsoft Entra External ID",
+          "url": "https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain",
+          "role": "checked"
+        },
+        {
+          "title": "Enable TLS 1.2 support as Microsoft Entra TLS 1.0/1.1 is deprecated",
+          "url": "https://learn.microsoft.com/troubleshoot/entra/entra-id/ad-dmn-services/enable-support-tls-environment",
+          "role": "checked"
+        },
+        {
+          "title": "entra-docs/docs/external-id",
+          "url": "https://github.com/MicrosoftDocs/entra-docs/tree/main/docs/external-id",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(searched, no PQC matches)"
+    },
+    {
+      "id": "custom-url-domain-browser-client-customer-owned-azure-front",
+      "title": "Custom URL domain – browser/client → customer-owned Azure Front Door (e.g., `login.contoso.com` CNAME to `*.azurefd.net`)",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "other-service",
+          "serviceId": "azure-front-door"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 3,
+        "basis": "curated",
+        "rationale": "Hybrid ML-KEM is on by default only in a customer-owned, separately billed Azure Front Door placed in front of a custom URL domain. The customer must deploy and operate that component, which is significant configuration. The External ID endpoint itself is not documented."
+      },
+      "protocols": "Front Door Standard/Premium; TLS 1.3 required for hybrid; TLS 1.2 negotiates a classical group; protocol versions/ciphers governed by the Front Door TLS policy",
+      "algorithms": {
+        "text": "`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024` (supported groups; \"Standard\" policy enables `SecP256r1MLKEM768` and `X25519MLKEM768` plus classical groups)",
+        "items": [
+          {
+            "name": "SecP256r1MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "In the Standard (default) and Enhanced key exchange policies."
+          },
+          {
+            "name": "X25519MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "In the Standard (default) policy and selectable in a Custom policy; not in the Enhanced policy."
+          },
+          {
+            "name": "SecP384r1MLKEM1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in",
+            "note": "Selectable in a Custom key exchange policy; not listed in the Standard or Enhanced policies."
+          }
+        ]
+      },
+      "notes": "Scope is **client → Front Door only**; Front Door → origin (`<tenant>.ciamlogin.com`) is a separate TLS connection not configured by the key exchange policy. \"Standard\" is the default for new and existing profiles (opt-out/custom via policy). The External ID docs only say a reverse proxy \"such as Azure Front Door\" is used; the PQ capability is documented in the Front Door docs, not in the External ID docs. Front Door is a separately billed service.",
+      "sources": [
+        {
+          "title": "TLS key exchange policy in Azure Front Door > Connection scope / Policy options / Supported key exchange methods",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "role": "cited"
+        },
+        {
+          "title": "Custom URL domains in Microsoft Entra External ID > How a custom URL domain works",
+          "url": "https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain#how-a-custom-url-domain-works",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "outbound-external-id-customer-api-connectors-identity-provider",
+      "title": "Outbound – External ID → customer API connectors / identity-provider endpoints (HTTPS)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "External ID points to the TLS/cipher requirements page: endpoints must support TLS 1.2 or TLS 1.3 and at least one of eight listed ECDHE-ECDSA/ECDHE-RSA AES-GCM/CBC cipher suites; TLS 1.0/1.1 deprecated",
+      "algorithms": {
+        "text": "None listed (cipher-suite list is classical ECDHE only)"
+      },
+      "notes": "The requirements page is the Azure AD B2C article that the External ID API-connector doc (applies to workforce tenants) links to (\"Your endpoints must comply with the Microsoft Entra TLS and cipher security requirements\"). It lists required cipher suites; it does not state explicitly that PQ is unsupported, so treat as \"classical list only\".",
+      "sources": [
+        {
+          "title": "Add an API connector to a user flow > Best practices",
+          "url": "https://learn.microsoft.com/entra/external-id/self-service-sign-up-add-api-connector#best-practices",
+          "role": "cited"
+        },
+        {
+          "title": "Azure AD B2C TLS and cipher suite requirements > TLS versions / Cipher suites",
+          "url": "https://learn.microsoft.com/azure/active-directory-b2c/https-cipher-tls-requirements",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

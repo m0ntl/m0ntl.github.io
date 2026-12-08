@@ -1,0 +1,195 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-vpn-gateway",
+  "name": "Azure VPN Gateway",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "description": "Establish secure, cross-premises connectivity.",
+  "url": "https://azure.microsoft.com/en-us/products/vpn-gateway/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – gateway instances have public IP(s) (Standard SKU public IP required for new gateways; static; Basic SKU public IP being phased out; active-active uses two public IPs) used for IPsec/IKE S2S and VNet-to-VNet, and P2S (OpenVPN/SSTP over TCP 443; IKEv2). Must also reach Azure control plane over public IPs (resolved by Azure DNS 168.63.129.16). S2S over ExpressRoute private peering using RFC1918 private IP is documented as an option."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable / not listed. DNS caveat: linking `privatelink.blob.core.windows.net` private DNS zone to the gateway VNet can cause NXDOMAIN for storage the gateway needs (when no PE/record exists)."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – deployed into subnet named exactly `GatewaySubnet` (dedicated; no other resources; /27 or larger recommended, /29 only Basic SKU; larger for ExpressRoute coexistence). NSGs on gateway subnet and 0.0.0.0/0 UDRs are not supported; BGP route propagation must stay enabled; UDRs overlapping the gateway subnet or gateway public IP range can break it. Custom DNS in VNet must resolve public names (forwarder to 168.63.129.16)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Provides on-prem/remote access to the VNet (S2S, P2S, VNet-to-VNet, coexistence with ExpressRoute); service tag `GatewayManager` (management traffic, shared with App Gateway); BGP supported; NAT-T supported (device must initiate); P2S auth via certificate/RADIUS/Microsoft Entra ID. Resources secured by service endpoints aren't reachable over VPN without allowing NAT/public IPs."
+    }
+  },
+  "caveats": "Standard and High Performance (legacy) SKUs retired; Basic SKU public IP retirement/migration ongoing; use Virtual WAN for >100 S2S tunnels; P2S IKEv2 can't initiate from same public IP as S2S device.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-vpn-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/vpn-gateway/point-to-site-about"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/vpn-gateway/site-to-site-vpn-private-peering"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "No PQC documented; S2S/VNet-to-VNet IPsec/IKE and P2S IKEv2 list only classical DH groups, and P2S OpenVPN supports TLS 1.3 without any PQ groups documented.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 2 of 4 relevant endpoints with documented evidence (endpoint scores 1, 1). 2 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 2,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 5,
+      "exposure": "internet-facing",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Tunnels over the public internet are recordable today and carry whole networks of traffic."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "s2s-and-vnet-to-vnet-ipsec-ike-gateway-public-ips-ikev1-ikev2",
+      "title": "S2S and VNet-to-VNet IPsec/IKE   (gateway public IPs; IKEv1/IKEv2)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "IKEv1 and IKEv2; default IKE main mode DH Group 2 (1024-bit) with AES/SHA proposals, pre-shared-key authentication; custom per-connection policy supports DH groups 1, 2, 14, 19 (ECP256), 20 (ECP384), 24 and PFS groups PFS1, PFS2, PFS2048, PFS24, ECP256, ECP384.",
+      "algorithms": {
+        "text": "None documented (only classical MODP/ECP groups listed; no PPK/RFC 8784 or ML-KEM)"
+      },
+      "notes": "\"Classical only\" is derived from the exhaustive supported-group tables; no explicit PQ statement. Custom IPsec/IKE policy not available on the Basic SKU.",
+      "sources": [
+        {
+          "title": "About VPN devices and IPsec/IKE parameters > Default IPsec/IKE parameters",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-devices#ipsec",
+          "role": "cited"
+        },
+        {
+          "title": "Cryptographic requirements for VPN gateways > Cryptographic requirements",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-compliance-crypto#cryptographic-requirements",
+          "role": "cited"
+        },
+        {
+          "title": "Cryptographic requirements for VPN gateways > IPsec/IKE policy FAQ (Which Diffie-Hellman groups does the custom policy support?)",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-compliance-crypto#ipsecike-policy-faq",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "p2s-ikev2-certificate-radius",
+      "title": "P2S - IKEv2 (certificate/RADIUS)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "Default IKEv2 policies use GCM_AES256/AES256 with SHA256/384 PRF and DH groups GROUP_24, GROUP_14, GROUP_ECP384, GROUP_ECP256 (GROUP_2 for one AES256/SHA256 suite); IPsec PFS groups include GROUP_NONE/24/14/ECP384/ECP256.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Derived from the default-policy tables; custom accepted values are in the PowerShell reference.",
+      "sources": [
+        {
+          "title": "About Point-to-Site VPN > What IKE/IPsec policies are configured on VPN gateways for P2S?",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/point-to-site-about",
+          "role": "cited"
+        }
+      ],
+      "sourcesNote": "(section \"What IKE/IPsec policies are configured on VPN gateways for P2S?\")"
+    },
+    {
+      "id": "p2s-openvpn-and-sstp-tls-over-tcp-443",
+      "title": "P2S - OpenVPN and SSTP (TLS over TCP 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "OpenVPN (SSL/TLS-based) and SSTP (proprietary TLS-based, Windows only). P2S TLS policy table: TLS_ECDHE_RSA_WITH_AES_256/128_GCM and AES_CBC suites, plus TLS_AES_256_GCM_SHA384 and TLS_AES_128_GCM_SHA256 \"only supported on TLS1.3 with OpenVPN\" (so TLS 1.3 is supported with OpenVPN). Key exchange groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 supported (OpenVPN only); PQC not documented.",
+      "sources": [
+        {
+          "title": "About Point-to-Site VPN > What protocol does P2S use?",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/point-to-site-about#protocol",
+          "role": "cited"
+        },
+        {
+          "title": "same page > What TLS policies are configured on VPN gateways for P2S?",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/point-to-site-about",
+          "role": "cited"
+        }
+      ],
+      "sourcesNote": "(section \"What TLS policies are configured on VPN gateways for P2S?\")"
+    },
+    {
+      "id": "s2s-over-expressroute-private-peering-gateway-management-plane",
+      "title": "S2S over ExpressRoute private peering / gateway management plane (GatewayManager, public IPs)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "S2S over private peering uses the same IPsec/IKE as above; management-plane protocols and crypto not documented. Baseline guidance: use strong IPsec/IKE settings (e.g. AES-256, SHA-256 or stronger).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: VPN Gateway overview, settings, FAQ, secure VPN Gateway; MicrosoftDocs/azure-docs vpn-gateway folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Secure Azure VPN Gateway > Data protection",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/secure-vpn-gateway#data-protection",
+          "role": "cited"
+        },
+        {
+          "title": "Site-to-site VPN over ExpressRoute private peering",
+          "url": "https://learn.microsoft.com/azure/vpn-gateway/site-to-site-vpn-private-peering",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

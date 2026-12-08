@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-speech-in-foundry-tools",
+  "name": "Azure Speech in Foundry Tools",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Energize your apps and agents with prebuilt, customizable, multilingual speech AI models.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/speech/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Regional endpoints `{region}.{stt|tts|s2s|voice}.speech.microsoft.com` (e.g., `westeurope.stt.speech.microsoft.com`) plus Foundry Tools regional/custom-domain endpoints; REST and WebSocket (`wss://`). Default any network; firewall/IP/VNet rules per [CSVN]; Speech Studio needs `Storage` tag plus the portal tags."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA (as Foundry Tools; sub-resource `account`; zone `privatelink.cognitiveservices.azure.com`). Requires creating an irreversible custom domain name (`https://<name>.cognitiveservices.azure.com`); private-endpoint-enabled endpoints use a special proxy, so the regional URLs change – SDK must use `SpeechConfig.FromEndpoint(...)` (`wss://<name>.cognitiveservices.azure.com`), key auth via `Ocp-Apim-Subscription-Key`; old code gets 401. Private endpoints cost extra."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` GA; also requires a custom domain; one Speech resource can use both PEs and service endpoints; enabling the service endpoint forces all Foundry resource traffic from that subnet via the backbone (needs explicit allow rules). Service endpoints are free; on-prem reachability off by default."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Included in `CognitiveServicesManagement` tag. Speech Studio features (custom speech/voice, audio content creation) may be limited with PE/service endpoints since calls are made on your behalf."
+    }
+  },
+  "caveats": "Custom domain can't be reverted (only by creating a new resource); apps that parse region from regional endpoint break; test with a non-production resource first if many Studio projects exist.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/speech-service/speech-services-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/speech-service/speech-service-vnet-service-endpoint"
+    },
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "SE"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-regional-region-stt-tts-s2s-voice-speech",
+      "title": "Public endpoints – regional `{region}.{stt|tts|s2s|voice}.speech.microsoft.com` REST and `wss://` WebSocket, plus custom-domain endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS and secure WebSocket (WSS); TLS 1.2 enforced, TLS 1.3 optional (shared Foundry Tools statement); no cipher/group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS applies to endpoints \"exposed over HTTP\" per the shared article; Speech REST pages checked contain no TLS text.",
+      "sources": [
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cognitive-services-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Speech to text REST API",
+          "url": "https://learn.microsoft.com/azure/ai-services/speech-service/rest-speech-to-text",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "private-endpoint-custom-domain-https-name-cognitiveservices",
+      "title": "Private endpoint (custom domain `https://<name>.cognitiveservices.azure.com`, `wss://` proxy) and `Microsoft.CognitiveServices` service-endpoint path",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS/WSS via a special proxy; no TLS version or PQ statement.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Custom domain required and irreversible.",
+      "sources": [
+        {
+          "title": "Speech private link",
+          "url": "https://learn.microsoft.com/azure/ai-services/speech-service/speech-services-private-link",
+          "role": "checked"
+        },
+        {
+          "title": "Speech VNet service endpoints",
+          "url": "https://learn.microsoft.com/azure/ai-services/speech-service/speech-service-vnet-service-endpoint",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

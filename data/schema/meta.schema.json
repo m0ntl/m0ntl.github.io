@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m0ntl.github.io/data/schema/meta.schema.json",
+  "title": "Dataset metadata, shared references and vocabularies",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "dataset", "source", "sharedReferences", "vocabularies"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "datasetVersion", "scoringVersion", "criticalityVersion", "generatedFrom", "catalogRetrievedOn", "serviceCount"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "datasetVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "scoringVersion": { "description": "Version of the scoring rules in tools/compute_scores.py and of the 0-5 scale. Bump when the rules change and re-run the script.", "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "criticalityVersion": { "description": "Version of the criticality rules in tools/compute_criticality.py and of the 0-5 criticality scale. Bump when the rules or the factor definitions change and re-run the script.", "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "generatedFrom": { "type": "string" },
+        "catalogRetrievedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "format": "date" },
+        "serviceCount": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "source": {
+      "description": "Provenance and methodology text carried over verbatim from the head of services.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "catalogUrl", "documentationUrl", "intro", "notes", "readinessSummaryIntro", "connectivityIntro", "sharedSourcesIntro"],
+      "properties": {
+        "file": { "type": "string" },
+        "catalogUrl": { "type": "string", "pattern": "^https?://\\S+$" },
+        "documentationUrl": { "type": "string", "pattern": "^https?://\\S+$" },
+        "intro": { "type": "string" },
+        "notes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "readinessSummaryIntro": { "type": "string" },
+        "connectivityIntro": { "type": "string" },
+        "sharedSourcesIntro": { "type": "string" }
+      }
+    },
+    "sharedReferences": {
+      "description": "Sources the original file cites by bracketed label, e.g. [PL]. Service `sources[].ref` and inline [LABEL] tokens resolve here.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Z][A-Z0-9]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url"],
+        "properties": { "title": { "type": "string", "minLength": 1 }, "url": { "type": "string", "pattern": "^https?://\\S+$" } }
+      }
+    },
+    "vocabularies": {
+      "description": "Display labels/definitions for the enums in service.schema.json. tools/validate_data.py checks that ids match the schema enums exactly.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pqcStatuses", "connectivityKinds", "facetAvailability", "sourceRoles", "algorithmFunctions", "algorithmForms", "algorithmAvailability", "algorithmEnablement", "providerKinds", "scoreStates",       "scoreBases", "scoreValues", "criticalityStates", "criticalityExposure", "criticalityImpact", "criticalityValues"],
+      "properties": {
+        "pqcStatuses": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "label", "description", "sourceLabels"],
+            "properties": {
+              "id": { "type": "string" }, "label": { "type": "string" }, "description": { "type": "string" },
+              "sourceLabels": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        },
+        "connectivityKinds": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "label", "sourceLabel", "order"],
+            "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "sourceLabel": { "type": "string" }, "order": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "facetAvailability": { "$ref": "#/$defs/vocab" },
+        "sourceRoles": { "$ref": "#/$defs/vocab" },
+        "algorithmFunctions": { "$ref": "#/$defs/vocab" },
+        "algorithmForms": { "$ref": "#/$defs/vocab" },
+        "algorithmAvailability": { "$ref": "#/$defs/vocab" },
+        "algorithmEnablement": { "$ref": "#/$defs/vocab" },
+        "providerKinds": { "$ref": "#/$defs/vocab" },
+        "scoreStates": { "$ref": "#/$defs/vocab" },
+        "scoreBases": { "$ref": "#/$defs/vocab" },
+        "scoreValues": {
+          "description": "The numeric scale 0-5; ids are the digits as strings.",
+          "$ref": "#/$defs/vocab"
+        },
+        "criticalityStates": { "$ref": "#/$defs/vocab" },
+        "criticalityExposure": { "description": "Exposure factor of the criticality score; the description of each entry states its points.", "$ref": "#/$defs/vocab" },
+        "criticalityImpact": { "description": "Impact factor of the criticality score; the description of each entry states its points.", "$ref": "#/$defs/vocab" },
+        "criticalityValues": {
+          "description": "The criticality scale 0-5; ids are the digits as strings.",
+          "$ref": "#/$defs/vocab"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vocab": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label"],
+        "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "description": { "type": "string" } }
+      }
+    }
+  }
+}

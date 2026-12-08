@@ -1,0 +1,437 @@
+{
+  "$schema": "./schema/categories.schema.json",
+  "schemaVersion": "1.0.0",
+  "categories": [
+    {
+      "id": "ai-machine-learning",
+      "name": "AI + machine learning",
+      "order": 1,
+      "serviceIds": [
+        "microsoft-foundry",
+        "azure-ai-bot-service",
+        "azure-databricks",
+        "azure-vision-in-foundry-tools",
+        "azure-machine-learning",
+        "azure-open-datasets",
+        "foundry-tools",
+        "azure-ai-video-indexer",
+        "azure-ai-custom-vision",
+        "data-science-virtual-machines",
+        "azure-language-in-foundry-tools",
+        "azure-translator-in-foundry-tools",
+        "azure-openai-in-foundry-models",
+        "foundry-safety",
+        "health-bot",
+        "azure-document-intelligence-and-content-understanding-in-microsoft-foundry",
+        "ai-anomaly-detector",
+        "foundry-models",
+        "microsoft-security-copilot",
+        "azure-ai-immersive-reader",
+        "phi-open-models",
+        "foundry-iq",
+        "azure-speech-in-foundry-tools",
+        "microsoft-planetary-computer-pro",
+        "foundry-agent-service",
+        "azure-sre-agent",
+        "continuous-improvement-in-microsoft-foundry"
+      ]
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics",
+      "order": 2,
+      "serviceIds": [
+        "azure-analysis-services",
+        "azure-data-explorer",
+        "azure-data-factory",
+        "azure-data-lake-storage",
+        "azure-data-share",
+        "azure-databricks",
+        "azure-stream-analytics",
+        "azure-synapse-analytics",
+        "data-catalog",
+        "data-lake-analytics",
+        "event-hubs",
+        "hdinsight",
+        "power-bi-embedded",
+        "microsoft-graph-data-connect",
+        "azure-chaos-studio",
+        "microsoft-fabric",
+        "microsoft-purview",
+        "power-bi",
+        "microsoft-planetary-computer-pro"
+      ]
+    },
+    {
+      "id": "compute",
+      "name": "Compute",
+      "order": 3,
+      "serviceIds": [
+        "app-service",
+        "azure-compute-fleet",
+        "azure-quantum",
+        "azure-spot-virtual-machines",
+        "azure-spring-apps",
+        "azure-vmware-solution",
+        "batch",
+        "cloud-services",
+        "linux-virtual-machines",
+        "sql-server-on-azure-virtual-machines",
+        "static-web-apps",
+        "virtual-machine-scale-sets",
+        "virtual-machines",
+        "azure-virtual-desktop",
+        "windows-server",
+        "azure-dedicated-host",
+        "azure-vm-image-builder",
+        "azure-kubernetes-service",
+        "azure-functions",
+        "azure-container-instances",
+        "azure-container-apps",
+        "nutanix-cloud-clusters",
+        "azure-linux"
+      ]
+    },
+    {
+      "id": "containers",
+      "name": "Containers",
+      "order": 4,
+      "serviceIds": [
+        "app-configuration",
+        "azure-kubernetes-service",
+        "azure-kubernetes-fleet-manager",
+        "azure-red-hat-openshift",
+        "azure-container-apps",
+        "azure-functions",
+        "azure-container-instances",
+        "azure-container-registry",
+        "azure-container-storage"
+      ]
+    },
+    {
+      "id": "databases",
+      "name": "Databases",
+      "order": 5,
+      "serviceIds": [
+        "azure-cosmos-db",
+        "azure-documentdb",
+        "azure-sql",
+        "azure-sql-database",
+        "azure-sql-managed-instance",
+        "sql-server-on-azure-virtual-machines",
+        "azure-database-for-postgresql",
+        "azure-database-for-mysql",
+        "azure-managed-redis",
+        "azure-database-migration-service",
+        "azure-managed-instance-for-apache-cassandra",
+        "azure-data-factory",
+        "table-storage",
+        "azure-confidential-ledger",
+        "azure-horizondb"
+      ]
+    },
+    {
+      "id": "developer-tools",
+      "name": "Developer tools",
+      "order": 6,
+      "serviceIds": [
+        "app-configuration",
+        "azure-devops",
+        "azure-devtest-labs",
+        "azure-pipelines",
+        "sdks",
+        "visual-studio",
+        "visual-studio-code",
+        "azure-app-testing",
+        "microsoft-dev-box",
+        "azure-deployment-environments",
+        "microsoft-playwright-testing",
+        "artifact-signing"
+      ]
+    },
+    {
+      "id": "devops",
+      "name": "DevOps",
+      "order": 7,
+      "serviceIds": [
+        "azure-artifacts",
+        "azure-boards",
+        "azure-devops",
+        "azure-devtest-labs",
+        "azure-monitor",
+        "azure-pipelines",
+        "azure-repos",
+        "azure-test-plans",
+        "devops-tool-integrations",
+        "azure-app-testing",
+        "azure-managed-grafana",
+        "microsoft-dev-box",
+        "azure-deployment-environments",
+        "github-advanced-security-for-azure-devops",
+        "microsoft-playwright-testing",
+        "github-enterprise",
+        "github-advanced-security",
+        "github-copilot",
+        "azure-sre-agent"
+      ]
+    },
+    {
+      "id": "hybrid-multicloud",
+      "name": "Hybrid + multicloud",
+      "order": 8,
+      "serviceIds": [
+        "azure-arc",
+        "azure-database-for-postgresql",
+        "azure-devops",
+        "azure-expressroute",
+        "azure-iot-edge",
+        "microsoft-sentinel",
+        "azure-sql-database",
+        "microsoft-defender-for-cloud",
+        "azure-local",
+        "azure-stack-hub",
+        "azure-stack-edge",
+        "azure-operator-service-manager",
+        "azure-operator-nexus",
+        "azure-storage-mover"
+      ]
+    },
+    {
+      "id": "identity",
+      "name": "Identity",
+      "order": 9,
+      "serviceIds": [
+        "microsoft-entra-id",
+        "microsoft-entra-domain-services",
+        "microsoft-entra-verified-id",
+        "microsoft-entra-external-id"
+      ]
+    },
+    {
+      "id": "integration",
+      "name": "Integration",
+      "order": 10,
+      "serviceIds": [
+        "api-management",
+        "azure-health-data-services",
+        "event-grid",
+        "logic-apps",
+        "service-bus",
+        "azure-web-pubsub",
+        "microsoft-energy-data-services"
+      ]
+    },
+    {
+      "id": "internet-of-things",
+      "name": "Internet of Things",
+      "order": 11,
+      "serviceIds": [
+        "api-management",
+        "azure-cosmos-db",
+        "azure-digital-twins",
+        "azure-iot-central",
+        "azure-iot-edge",
+        "azure-iot-hub",
+        "azure-iot-operations",
+        "azure-functions",
+        "azure-machine-learning",
+        "azure-maps",
+        "azure-stream-analytics",
+        "notification-hubs",
+        "windows-for-iot",
+        "logic-apps",
+        "azure-sphere",
+        "event-grid"
+      ]
+    },
+    {
+      "id": "management-and-governance",
+      "name": "Management and governance",
+      "order": 12,
+      "serviceIds": [
+        "azure-copilot",
+        "automation",
+        "azure-advisor",
+        "defender-external-attack-surface-management",
+        "azure-backup",
+        "azure-blueprints",
+        "azure-lighthouse",
+        "azure-managed-applications",
+        "azure-catalyst",
+        "microsoft-purview",
+        "azure-monitor",
+        "azure-policy",
+        "azure-resource-manager",
+        "azure-resource-manager-templates",
+        "azure-chaos-studio",
+        "azure-site-recovery",
+        "cloud-shell",
+        "microsoft-cost-management",
+        "azure-managed-grafana",
+        "azure-network-watcher",
+        "azure-traffic-manager",
+        "azure-automanage",
+        "azure-resource-mover",
+        "update-management-center",
+        "azure-sre-agent",
+        "azure-infrastructure-resiliency-manager"
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "order": 13,
+      "serviceIds": [
+        "content-delivery-network"
+      ]
+    },
+    {
+      "id": "migration",
+      "name": "Migration",
+      "order": 14,
+      "serviceIds": [
+        "azure-database-migration-service",
+        "azure-catalyst",
+        "azure-site-recovery",
+        "microsoft-cost-management",
+        "azure-data-box",
+        "azure-storage-mover"
+      ]
+    },
+    {
+      "id": "mixed-reality",
+      "name": "Mixed reality",
+      "order": 15,
+      "serviceIds": [
+        "azure-digital-twins"
+      ]
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile",
+      "order": 16,
+      "serviceIds": [
+        "api-management",
+        "app-configuration",
+        "app-service",
+        "notification-hubs",
+        "azure-maps",
+        "azure-communication-services"
+      ]
+    },
+    {
+      "id": "networking",
+      "name": "Networking",
+      "order": 17,
+      "serviceIds": [
+        "azure-application-gateway",
+        "azure-bastion",
+        "azure-ddos-protection",
+        "azure-dns",
+        "azure-expressroute",
+        "azure-firewall",
+        "azure-content-delivery-network",
+        "azure-route-server",
+        "azure-web-application-firewall",
+        "azure-front-door",
+        "azure-network-function-manager",
+        "azure-virtual-network-manager",
+        "azure-nat-gateway",
+        "azure-load-balancer",
+        "azure-private-link",
+        "azure-firewall-manager",
+        "azure-network-watcher",
+        "azure-traffic-manager",
+        "azure-virtual-network",
+        "azure-virtual-wan",
+        "azure-vpn-gateway",
+        "azure-enclave",
+        "azure-multicloud-interconnect",
+        "azure-adaptive-virtual-patching"
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "order": 18,
+      "serviceIds": [
+        "azure-app-configuration",
+        "azure-application-gateway",
+        "microsoft-entra-domain-services",
+        "microsoft-defender-for-cloud",
+        "microsoft-defender-external-attack-surface-management",
+        "azure-bastion",
+        "azure-ddos-protection",
+        "azure-cloud-hsm",
+        "azure-firewall",
+        "azure-firewall-manager",
+        "azure-front-door",
+        "azure-information-protection",
+        "microsoft-sentinel",
+        "azure-key-vault",
+        "azure-confidential-ledger",
+        "azure-vpn-gateway",
+        "azure-web-application-firewall",
+        "microsoft-azure-attestation",
+        "microsoft-security-copilot",
+        "azure-adaptive-virtual-patching"
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "Storage",
+      "order": 19,
+      "serviceIds": [
+        "archive-storage",
+        "azure-managed-lustre",
+        "azure-backup",
+        "azure-data-lake-storage",
+        "azure-data-share",
+        "azure-files",
+        "azure-storage-actions",
+        "azure-netapp-files",
+        "azure-blob-storage",
+        "azure-data-box",
+        "azure-disk-storage",
+        "azure-confidential-ledger",
+        "azure-elastic-san",
+        "queue-storage",
+        "storage-accounts",
+        "storage-explorer",
+        "azure-container-storage",
+        "azure-storage-discovery",
+        "azure-storage-mover"
+      ]
+    },
+    {
+      "id": "virtual-desktop-infrastructure",
+      "name": "Virtual desktop infrastructure",
+      "order": 20,
+      "serviceIds": [
+        "azure-lab-services",
+        "azure-virtual-desktop",
+        "microsoft-dev-box"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "order": 21,
+      "serviceIds": [
+        "api-management",
+        "app-configuration",
+        "app-service",
+        "azure-container-apps",
+        "azure-maps",
+        "azure-signalr-service",
+        "azure-content-delivery-network",
+        "notification-hubs",
+        "static-web-apps",
+        "azure-communication-services",
+        "azure-web-pubsub",
+        "azure-fluid-relay",
+        "microsoft-playwright-testing"
+      ]
+    }
+  ]
+}

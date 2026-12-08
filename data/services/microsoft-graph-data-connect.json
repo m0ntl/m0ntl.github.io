@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-graph-data-connect",
+  "name": "Microsoft Graph Data Connect",
+  "categories": [
+    "analytics"
+  ],
+  "description": "A secure, high-throughput connector designed to copy select Microsoft 365 productivity datasets into your Azure tenant.",
+  "url": "https://azure.microsoft.com/en-us/products/graph-data-connect/",
+  "lifecycle": "preview",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not an Azure resource with its own endpoint – it is a Microsoft 365 → Azure bulk-extraction service driven by Azure Data Factory, Azure Synapse or Microsoft Fabric pipelines (Microsoft 365 linked service, service-principal auth) that copy datasets into customer Azure Storage (ADLS Gen2/Blob; Azure SQL DB for mapping data flows) or Microsoft Fabric OneLake. Data Connect must be enabled by a tenant admin and apps approved/consented in the Data Connect portal. Network exposure is that of the pipeline engine and the destination storage."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for Data Connect itself."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented beyond: **Azure VNET IR is \"Not supported\" for copy activity, \"Supported\" for mapping data flows** (datasets/regions/sinks article). The quickstart shows the Azure Data Factory \"Virtual network configuration (preview): Disabled\"."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "If the destination storage account is closed to public access, you must allow-list the Azure Integration Runtime IP ranges for the Azure region that maps to the tenant's Office region (IR must run in an Azure region mapped to the Office region; data isn't extracted across regions; use a region-specific IR). Quickstart storage networking: \"Enable public access from all networks\" or selected VNets/IPs (extra IP allow-list steps). Service principal needs Storage Blob Data Contributor on the sink."
+    }
+  },
+  "caveats": "Pipelines take ≥ ~45 min overhead; multi-geo tenants need per-region pipelines; supported Microsoft 365 regions are limited to those in the datasets/regions table (Asia-Pacific, Australia, Europe, North America, Brazil, UK, Canada, Japan, India, Korea, Switzerland, Germany, Norway, France, UAE).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/graph/data-connect-concept-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/graph/data-connect-datasets"
+    },
+    {
+      "url": "https://learn.microsoft.com/graph/data-connect-quickstart"
+    },
+    {
+      "url": "https://learn.microsoft.com/graph/data-connect-troubleshooting"
+    },
+    {
+      "url": "https://learn.microsoft.com/graph/data-connect-faq"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - no Data Connect page states transport crypto; it relies on ADF/Synapse/Fabric pipelines and destination Azure Storage.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "microsoft-365-to-azure-bulk-extraction-via-adf-synapse-fabric",
+      "title": "Microsoft 365 to Azure bulk extraction via ADF/Synapse/Fabric pipeline (Microsoft 365 linked service) into customer ADLS Gen2/Blob",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented for Data Connect; pipeline engine (ADF: TLS 1.2 per its docs) and destination Storage (TLS 1.2/1.3) are governed by their own pages.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No Data Connect-specific endpoint, Private Link or VNet support documented.",
+      "sources": [
+        {
+          "title": "Data Connect overview",
+          "url": "https://learn.microsoft.com/graph/data-connect-concept-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Data Connect quickstart",
+          "url": "https://learn.microsoft.com/graph/data-connect-quickstart",
+          "role": "checked"
+        },
+        {
+          "title": "Data Connect FAQ",
+          "url": "https://learn.microsoft.com/graph/data-connect-faq",
+          "role": "checked"
+        },
+        {
+          "title": "Datasets, regions and sinks",
+          "url": "https://learn.microsoft.com/graph/data-connect-datasets",
+          "role": "checked"
+        },
+        {
+          "title": "Troubleshooting",
+          "url": "https://learn.microsoft.com/graph/data-connect-troubleshooting",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (no TLS/PQC content)"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-managed-instance-for-apache-cassandra",
+  "name": "Azure Managed Instance for Apache Cassandra",
+  "categories": [
+    "databases"
+  ],
+  "description": "Modernize Cassandra data clusters with a managed instance in the cloud.",
+  "url": "https://azure.microsoft.com/en-us/products/managed-instance-apache-cassandra/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-supported",
+      "text": "None – cluster nodes have no public IP and \"shouldn't be accessible on the internet\"; ports are reachable only within the VNet (or peered VNets/ExpressRoute). Client port 9042 (Cassandra CQL), gossip 7001; 8443, 9443, 7199 are internal."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented as an inbound private endpoint target. The optional VPN connection method (`--azure-connection-method VPN`) uses a private link service so the operator (management) VNet reaches a private endpoint in your VNet, so data nodes talk to a single VPN endpoint instead of direct outbound access to Azure services."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – datacenters are deployed as virtual machine scale sets into a new or existing VNet/subnet you choose. The VNet needs a role assignment (role ID `4d97b98b-1d4f-4787-a291-c67834d212e7`) granted to the service principal (portal \"Assign roles\" option). VNet must run a DNS server that resolves Azure service names. Hybrid clusters: on-premises Cassandra ring joined via same VNet, peering, or ExpressRoute (storage port 7001)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Required outbound (HTTPS 443) when using Azure Firewall – service tags Storage, AzureKeyVault, EventHub, AzureMonitor, AzureActiveDirectory, AzureResourceManager, AzureFrontDoor.Firstparty, GuestAndHybridManagement, ApiManagement; plus FQDNs without tags (e.g. `issuer.pki.azure.com`, `packages.microsoft.com`, `azure.microsoft.com`, `gcs.prod.monitoring.core.windows.net`, `global.prod.microsoftmetrics.com`, `crl.microsoft.com`, `*.pki.core.windows.net`, `*.warm.ingest.monitor.core.windows.net`, `shavsalinuxscanpkg.blob.core.windows.net`). For non-Microsoft firewalls use UDRs for Microsoft prefixes. With VPN connection method no extra outbound needed."
+    }
+  },
+  "caveats": "Incorrect firewall changes may only break later (automatic node updates fail). Cluster datacenter VNet connectivity must exist when adding datacenters (portal can't create a new VNet for that).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/network-rules"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/use-vpn"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/create-cluster-portal"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/configure-hybrid-cluster"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/introduction"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/managed-instance-apache-cassandra/faq"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Client-to-node and node-to-node TLS are documented (TLS 1.2 shown in the CQLSH example); no TLS 1.3 or PQC documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "client-cql-endpoint-nodes-private-ips-in-your-vnet-port-9042",
+      "title": "Client CQL endpoint (nodes' private IPs in your VNet, port 9042; optional client-certificate mTLS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "CQL over TLS/SSL, which clients \"must\" enable; example uses `SSL_VERSION=TLSv1_2` with cqlsh; optional mutual TLS via uploaded client certificates. TLS 1.3, cipher suites and groups not documented. No public endpoint.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "\"Server and node-to-node TLS in transit\" is enforced by default.",
+      "sources": [
+        {
+          "title": "Create a cluster in the portal > Connect to your cluster",
+          "url": "https://learn.microsoft.com/azure/managed-instance-apache-cassandra/create-cluster-portal#connect-to-your-cluster",
+          "role": "cited"
+        },
+        {
+          "title": "Secure Azure Managed Instance for Apache Cassandra > Data protection",
+          "url": "https://learn.microsoft.com/azure/managed-instance-apache-cassandra/secure-managed-instance-apache-cassandra#data-protection",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "node-to-node-gossip-port-7001-between-datacenters-including",
+      "title": "Node-to-node/gossip (port 7001) between datacenters, including hybrid on-premises rings (VNet peering/ExpressRoute)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Node-to-node encryption is required for inter-datacenter communication (gossip certificates must be supplied for hybrid clusters); TLS version/algorithms not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Certificates are customer-supplied for hybrid setups (algorithm/key type not specified).",
+      "sources": [
+        {
+          "title": "Configure a hybrid cluster (CLI)",
+          "url": "https://learn.microsoft.com/azure/managed-instance-apache-cassandra/configure-hybrid-cluster-cli#prerequisites",
+          "role": "cited"
+        },
+        {
+          "title": "Network rules > Internal port usage",
+          "url": "https://learn.microsoft.com/azure/managed-instance-apache-cassandra/network-rules#internal-port-usage",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "management-outbound-https-443-to-azure-services-and-optional",
+      "title": "Management/outbound HTTPS 443 to Azure services and optional VPN connection method (private link service/endpoint to the operator VNet)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Documented only as required service tags/FQDNs on 443; the VPN method uses private link/service-endpoint policies; no crypto details.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Required outbound network rules",
+          "url": "https://learn.microsoft.com/azure/managed-instance-apache-cassandra/network-rules#azure-global-required-network-rules",
+          "role": "checked"
+        },
+        {
+          "title": "Use a VPN with Managed Instance for Apache Cassandra > Security benefits",
+          "url": "https://learn.microsoft.com/azure/managed-instance-apache-cassandra/use-vpn#security-benefits",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

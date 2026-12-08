@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-confidential-ledger",
+  "name": "Azure confidential ledger",
+  "categories": [
+    "databases",
+    "security",
+    "storage"
+  ],
+  "description": "Protect data with a tamperproof, unstructured data store hosted in trusted execution environments (TEEs) and backed by cryptographically verifiable evidence.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-confidential-ledger/",
+  "descriptionByCategory": {
+    "security": "Tamperproof, unstructured data store hosted in trusted execution environments (TEEs) and backed by cryptographically verifiable evidence.",
+    "storage": "Tamperproof, unstructured data store hosted in trusted execution environments (TEEs) and backed by cryptographically verifiable evidence."
+  },
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – ledger endpoint of the form `https://<ledger-name>.confidential-ledger.azure.net/` (per quickstart) and a separate identity service endpoint `https://identity.confidential-ledger.core.azure.com` for retrieving the service identity certificate. Clients use TLS 1.3 terminating inside the node's AMD SEV-SNP TEE. Authentication via Microsoft Entra ID or certificate; user management is local to the ledger. Ability to disable public access or configure IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not listed in the Private Link availability table)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented (not in the service endpoint list)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "User-defined endpoints (UDEs) can add custom endpoints with custom authN/Z. Nodes deployed across availability zones; replication to secondary storage not configurable."
+    }
+  },
+  "caveats": "Ledger type (public/private) can't change after creation. No network-isolation documentation found in the pages consulted.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/secure-confidential-ledger"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/quickstart-portal"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/authenticate-ledger-nodes"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.3 documented for client connections (terminating in an AMD SEV-SNP TEE); no PQC/hybrid key exchange documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Long-term integrity guarantees rely on signatures."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "ledger-endpoint-https-ledger-name-confidential-ledger-azure-com",
+      "title": "Ledger endpoint (`https://<ledger-name>.confidential-ledger.azure.com` per identity docs; `.azure.net` in the quickstart) including user-defined endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Azure confidential ledger uses TLS 1.3 for client connections\"; each connection terminates inside the node's TEE; the ledger service identity certificate is the CA/root of trust for TLS. Cipher suites/groups and certificate signature algorithms not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS 1.3 is stated as the protocol; PQC/hybrid groups are not mentioned.",
+      "sources": [
+        {
+          "title": "Authenticate ledger nodes > Why authenticate ledger nodes?",
+          "url": "https://learn.microsoft.com/azure/confidential-ledger/authenticate-ledger-nodes#why-authenticate-ledger-nodes",
+          "role": "cited"
+        },
+        {
+          "title": "Azure confidential ledger FAQ > General",
+          "url": "https://learn.microsoft.com/azure/confidential-ledger/faq#general",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "identity-service-endpoint-identity-confidential-ledger-core",
+      "title": "Identity service endpoint (`identity.confidential-ledger.core.azure.com/ledgerIdentity/<ledger-name>`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS endpoint that returns the service identity certificate; TLS parameters not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link, service endpoints and VNet injection are not documented for this service.",
+      "sources": [
+        {
+          "title": "Authenticate ledger nodes > Retrieve the service identity certificate",
+          "url": "https://learn.microsoft.com/azure/confidential-ledger/authenticate-ledger-nodes#retrieve-the-service-identity-certificate",
+          "role": "cited"
+        },
+        {
+          "title": "Overview",
+          "url": "https://learn.microsoft.com/azure/confidential-ledger/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Secure confidential ledger",
+          "url": "https://learn.microsoft.com/azure/confidential-ledger/secure-confidential-ledger",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

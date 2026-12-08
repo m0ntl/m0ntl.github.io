@@ -1,0 +1,155 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "static-web-apps",
+  "name": "Static Web Apps",
+  "categories": [
+    "compute",
+    "web"
+  ],
+  "description": "Streamlined full-stack development from source code to global high availability.",
+  "url": "https://azure.microsoft.com/en-us/products/app-service/static/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes by default (`*.azurestaticapps.net` default hostname + custom domains; global distribution). Standard plan only: `networking.allowedIpRanges` in staticwebapp.config.json restricts access to listed IPv4 CIDR blocks (public or private ranges) and/or service tags; non-matching requests are denied."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported, GA, all public regions; requires Standard hosting plan. Exposes 2 private IPs (production + staging environments). With a PE enabled, public requests receive 403 (including staging). Private DNS zone: `privatelink.azurestaticapps.net` or `privatelink.<partitionId>.azurestaticapps.net` (depends on the default domain suffix, e.g. `privatelink.3.azurestaticapps.net`). Default public DNS still resolves to public IP; client must resolve to PE IP (also for custom domains)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented (inbound via PE only)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "PE restricts incoming site traffic only; it doesn't apply to deployments of new site assets. Service tags allowed in `allowedIpRanges`."
+    }
+  },
+  "caveats": "With a PE the app is available only in the VNet's region (no multi-PoP); PE doc last updated 2023-08. Networking config only in Standard plan.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/static-web-apps/private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/static-web-apps/configuration"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Enterprise-grade edge is \"powered by Azure Front Door\" but SWA docs don't say Front Door's hybrid ML-KEM key exchange policy applies. No PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "internet-facing",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with moderate impact (1): 3 + 1 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-azurestaticapps-net-and-custom-domains",
+      "title": "Public endpoint - HTTPS (*.azurestaticapps.net and custom domains, free managed SSL/TLS certificates)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS with automatically created SSL/TLS certificates; TLS versions / 1.3 / groups: not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Scan of static-web-apps docs for PQ terms: no matches.",
+      "sources": [
+        {
+          "title": "Custom domains with Azure Static Web Apps",
+          "url": "https://learn.microsoft.com/azure/static-web-apps/custom-domain#custom-domains-with-azure-static-web-apps",
+          "role": "checked"
+        },
+        {
+          "title": "Configure Azure Static Web Apps",
+          "url": "https://learn.microsoft.com/azure/static-web-apps/configuration",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "enterprise-grade-edge-azure-front-door-powered-standard-plan",
+      "title": "Enterprise-grade edge (Azure Front Door-powered, Standard plan; not combinable with Private Endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Combines Static Web Apps, Azure Front Door and CDN; supports HTTP/2; managed SSL certificates; TLS version/groups not stated in SWA docs",
+      "algorithms": {
+        "text": "None documented in SWA docs. (Azure Front Door's own docs document hybrid X25519MLKEM768 / SecP256r1MLKEM768 / SecP384r1MLKEM1024, TLS 1.3 only, client-to-Front-Door; whether it applies to the SWA-managed edge is not stated.)"
+      },
+      "notes": "Do not infer SWA PQ support from the Front Door page.",
+      "sources": [
+        {
+          "title": "Enterprise-grade edge in Azure Static Web Apps > Configuration types",
+          "url": "https://learn.microsoft.com/azure/static-web-apps/enterprise-edge#configuration-types",
+          "role": "cited"
+        },
+        {
+          "title": "TLS key exchange policy in Azure Front Door",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-standard-plan-2-private-ips-public-requests",
+      "title": "Private endpoint (Standard plan; 2 private IPs; public requests get 403)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS to the private endpoint; automatic certificate renewal supported with private endpoints; no TLS version/PQ detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Configure private endpoint for Static Web Apps",
+          "url": "https://learn.microsoft.com/azure/static-web-apps/private-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Custom domains with Azure Static Web Apps",
+          "url": "https://learn.microsoft.com/azure/static-web-apps/custom-domain#custom-domains-with-azure-static-web-apps",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

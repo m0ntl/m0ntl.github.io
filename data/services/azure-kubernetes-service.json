@@ -1,0 +1,203 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-kubernetes-service",
+  "name": "Azure Kubernetes Service (AKS)",
+  "categories": [
+    "compute",
+    "containers"
+  ],
+  "description": "Deploy and scale containers on managed Kubernetes.",
+  "url": "https://azure.microsoft.com/en-us/products/kubernetes-service/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "By default the API server has a public IP / FQDN (single-tenant control plane). Restrict with API server authorized IP ranges (up to 200 ranges; not usable with private clusters; allow cluster egress IP; API Server VNet Integration supports up to 2,000 ranges). Workloads exposed via Kubernetes Services/Ingress (public or internal load balancer)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Private cluster (`--enable-private-cluster`): API server gets an RFC1918 address via Private Link service + private endpoint in the cluster VNet (placed in the first node pool's subnet; Standard LB only; deleting/modifying the PE breaks the cluster). Private DNS zone created in the managed resource group (custom zone supported; `--disable-public-fqdn` removes the public FQDN; `private-dns-zone none` + `disable-public-fqdn` unsupported). Listed as GA \"Azure Kubernetes Service - Kubernetes API\", all public & Government regions. Custom DNS must resolve the zone (forward to 168.63.129.16 / Azure DNS Private Resolver; nodes need UDP+TCP 53). ACR requires its own private link or VNet peering for private clusters."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Nodes/pods are deployed into your VNet (Azure CNI overlay / pod subnet / flat; dedicated subnet recommended but not required). API Server VNet Integration: API server ILB projected into a delegated subnet (`Microsoft.ContainerService/managedClusters`, e.g. /28; subnet can't be used for other workloads but can serve multiple clusters in the same VNet); works for public or private clusters; all GA public regions except qatarcentral; private mode can be toggled (`--disable-private-cluster` is preview). NSG must allow API-server-subnet → node subnet TCP 10250 (kubelet)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Nodes' subnet can use service endpoints outbound (e.g. Microsoft.ContainerRegistry); AKS itself isn't a service-endpoint target."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Egress control: outbound types (`loadBalancer`, `userDefinedRouting`, etc.), Azure Firewall with FQDN tag `AzureKubernetesService` (konnectivity-based clusters don't need TCP 9000/UDP 1194); apps outside kube-system needing API server require TCP 443 to API server IP. Starting March 31, 2026 AKS no longer supports default outbound access for VMs; new AKS-managed VNets use private subnets (`defaultOutboundAccess=false`). Bastion tunneling for private clusters; on-premises via ExpressRoute/VPN to private cluster. Service tags for AKS: not listed in the service-tag overview (FQDN tag is used)."
+    }
+  },
+  "caveats": "Private cluster DNS in spoke VNets with custom DNS needs Network Contributor for cluster identity on the spoke VNet.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/private-clusters"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/api-server-vnet-integration"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/limit-egress-traffic"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. AKS docs/security baseline recommend TLS 1.2 or later; no PQC for the API server, ingress or node endpoints; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-api-server-endpoint-public-fqdn-https-443-authorized-ip",
+      "title": "Public API server endpoint (public FQDN, HTTPS 443; authorized IP ranges)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; baseline says enforce HTTPS and TLS v1.2 or later and disable SSL 3.0/TLS 1.0; TLS 1.3 and groups not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Learn search and fetches of AKS concepts-security, private-clusters, API Server VNet Integration and SSH pages found no PQ statements.",
+      "sources": [
+        {
+          "title": "Azure security baseline for AKS > DP-3: Encrypt sensitive data in transit",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/aks-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Security concepts for AKS",
+          "url": "https://learn.microsoft.com/azure/aks/concepts-security",
+          "role": "checked"
+        },
+        {
+          "title": "API server authorized IP ranges",
+          "url": "https://learn.microsoft.com/azure/aks/api-server-authorized-ip-ranges",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "private-cluster-api-server-private-link-service-private",
+      "title": "Private cluster API server (Private Link service + private endpoint) and API Server VNet Integration (ILB in delegated subnet)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Kubernetes API over HTTPS to a private IP; no TLS/PQ detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Create a private AKS cluster",
+          "url": "https://learn.microsoft.com/azure/aks/private-clusters",
+          "role": "checked"
+        },
+        {
+          "title": "API Server VNet Integration",
+          "url": "https://learn.microsoft.com/azure/aks/api-server-vnet-integration",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for AKS > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/aks-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "node-management-ssh-internal-ip-enabled-by-default-kubelet-tcp",
+      "title": "Node management - SSH (internal IP, enabled by default), kubelet TCP 10250, node-to-control-plane (konnectivity)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SSH enabled by default and reachable only on the internal IP; key formats documented (OpenSSH; avoid .ppk); no key-exchange algorithm detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Security concepts for AKS > Node deployment",
+          "url": "https://learn.microsoft.com/azure/aks/concepts-security#node-deployment",
+          "role": "cited"
+        },
+        {
+          "title": "Connect to AKS nodes with SSH",
+          "url": "https://learn.microsoft.com/azure/aks/ssh",
+          "role": "cited"
+        },
+        {
+          "title": "Control egress traffic for AKS",
+          "url": "https://learn.microsoft.com/azure/aks/limit-egress-traffic",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "workload-ingress-public-internal-load-balancer-ingress",
+      "title": "Workload ingress (public/internal load balancer, ingress controllers) and egress",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Customer-controlled TLS at the ingress/app; baseline references TLS with an ingress controller; no TLS version/groups for AKS-managed components",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Customer images/ingress determine PQ behaviour; not described in AKS docs.",
+      "sources": [
+        {
+          "title": "Azure security baseline for AKS > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/aks-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "AKS networking concepts",
+          "url": "https://learn.microsoft.com/azure/aks/concepts-network",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

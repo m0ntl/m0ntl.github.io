@@ -1,0 +1,65 @@
+name: Submit new evidence
+description: Submit an official Microsoft page that documents post-quantum (or classical-only) cryptography for a service endpoint.
+title: "[Evidence]: "
+labels: ["evidence", "data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only official Microsoft documentation is accepted: `learn.microsoft.com` (and its source repositories), `azure.microsoft.com`, or `code.visualstudio.com` for Visual Studio Code. Blogs, Tech Community posts, Azure Updates and third-party sites are not accepted. Standards documents (NIST, IETF) define algorithms but do not prove Azure support.
+
+        See the status vocabulary and evidence policy in [METHODOLOGY.md](https://github.com/m0ntl/m0ntl.github.io/blob/main/METHODOLOGY.md).
+  - type: input
+    id: service-id
+    attributes:
+      label: Service id
+      description: The service id from the page URL (for example `azure-key-vault`).
+    validations:
+      required: true
+  - type: input
+    id: endpoint-id
+    attributes:
+      label: Endpoint id
+      description: The endpoint the evidence applies to. Leave empty if it is a new endpoint and describe it below.
+    validations:
+      required: false
+  - type: input
+    id: source-url
+    attributes:
+      label: Official Microsoft URL
+      placeholder: https://learn.microsoft.com/...
+    validations:
+      required: true
+  - type: textarea
+    id: what-it-states
+    attributes:
+      label: What it states
+      description: Quote the relevant statement verbatim, including algorithm names, whether the option is generally available, preview or planned, and whether it is on by default or opt-in, where the page says so.
+    validations:
+      required: true
+  - type: dropdown
+    id: suggested-status
+    attributes:
+      label: Suggested status
+      description: The status you believe the evidence supports for this endpoint.
+      options:
+        - PQ hybrid documented
+        - Classical only (documented)
+        - Not documented
+        - Not applicable
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional notes (optional)
+    validations:
+      required: false
+  - type: checkboxes
+    id: official-source
+    attributes:
+      label: Source confirmation
+      options:
+        - label: The URL above is official Microsoft documentation (learn.microsoft.com, azure.microsoft.com, or code.visualstudio.com).
+          required: true

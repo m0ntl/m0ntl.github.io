@@ -1,0 +1,236 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "windows-server",
+  "name": "Windows Server",
+  "categories": [
+    "compute"
+  ],
+  "description": "Trusted cloud platform for your Windows Server workloads",
+  "url": "https://azure.microsoft.com/en-us/products/windows-server/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "\"Windows Server on Azure\" is a product page for running Windows Server workloads on Azure Virtual Machines (Windows Server images) or hybrid/on-premises managed via Azure Arc; there's no distinct Windows Server service endpoint. Network exposure of the Azure-hosted option = Azure Virtual Machines (public IP optional, NSG, Bastion/JIT)."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable at product level; see Virtual Machines (managed disks support Private Link)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Windows Server VMs deploy into a customer VNet subnet (no dedicated subnet)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "See Virtual Machines (outbound use of service endpoints from the subnet)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Azure Arc-enabled servers traffic uses service tag `AzureArcInfrastructure` (outbound, not regional, Azure Firewall supported; depends on AzureActiveDirectory, AzureTrafficManager, AzureResourceManager tags). Arc-specific private link / proxy docs: Not reviewed."
+    }
+  },
+  "caveats": "The Azure product page states Windows Server 2025 is available on Azure, on-premises, or hybrid with Arc; it contains no network-specific documentation.",
+  "sources": [
+    {
+      "url": "https://azure.microsoft.com/en-us/products/windows-server/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "pq-hybrid-documented",
+    "summary": "PQ documented at the OS level: opt-in hybrid ML-KEM TLS groups in Schannel (disabled by default; minimum builds apply) and ML-DSA certificates in AD CS on Windows Server 2025. Azure management/Arc paths: not documented.",
+    "score": {
+      "state": "scored",
+      "value": 3,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 3). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "guest-os-tls-endpoints-schannel-server-client-e-g-iis-https",
+      "title": "Guest-OS TLS endpoints (Schannel server/client, e.g. IIS HTTPS, services using Schannel) on Azure VMs or Arc/on-premises",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "operating-system"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 3,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 supported starting Windows Server 2022; default enabled groups curve25519, nistP256, nistP384 (classical)",
+      "algorithms": {
+        "text": "x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024 (TLS 1.3 only; supported by Schannel but not enabled by default; not available in legacy FIPS mode)",
+        "items": [
+          {
+            "name": "x25519_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp256r1_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp384r1_mlkem1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          }
+        ]
+      },
+      "notes": "Opt-in via Group Policy \"ECC Curve Order\" or TLS cmdlets; doc lists minimum Windows Server 2025 build 29550 (linked as a preview build). Doc applies to Windows 11 24H2+ and Windows Server 2025 and later.",
+      "sources": [
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Protocols in TLS/SSL (Schannel SSP) > TLS 1.3 note",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "active-directory-certificate-services-ad-cs-certificate",
+      "title": "Active Directory Certificate Services (AD CS) - certificate issuance/signature (ML-DSA certificates)",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "operating-system"
+        }
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Certificates used for TLS, code signing, domain authentication, enrollment",
+      "algorithms": {
+        "text": "ML-DSA (FIPS 204) available now (Phase 1); ML-KEM, composite ML-DSA and composite ML-KEM planned (Phase 2); pure and composite certificate forms described",
+        "items": [
+          {
+            "name": "ML-DSA",
+            "function": "signature",
+            "form": "pure",
+            "availability": "available",
+            "enablement": "unspecified",
+            "standard": "FIPS 204",
+            "note": "Phase 1; AD CS on Windows Server 2025 with the 2026-05 update (KB5087539) or later."
+          },
+          {
+            "name": "ML-KEM",
+            "function": "key-exchange",
+            "form": "pure",
+            "availability": "planned",
+            "enablement": "unspecified",
+            "note": "Phase 2."
+          },
+          {
+            "name": "Composite ML-DSA",
+            "function": "signature",
+            "form": "composite",
+            "availability": "planned",
+            "enablement": "unspecified",
+            "note": "Phase 2."
+          },
+          {
+            "name": "Composite ML-KEM",
+            "function": "key-exchange",
+            "form": "composite",
+            "availability": "planned",
+            "enablement": "unspecified",
+            "note": "Phase 2."
+          }
+        ]
+      },
+      "notes": "AD CS servers require Windows Server 2025 with the 2026-05 security update (KB5087539) or later; support rollout across CEP/CES/NDES/OCSP is planned. This is a PQ signature capability, not a transport key exchange.",
+      "sources": [
+        {
+          "title": "Post-Quantum Cryptography in AD CS overview > PQC algorithms supported in AD CS",
+          "url": "https://learn.microsoft.com/windows-server/identity/ad-cs/post-quantum-cryptography-overview#pqc-algorithms-supported-in-ad-cs",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "azure-hosted-option-management-rdp-ssh-azure-bastion-tls-443-to",
+      "title": "Azure-hosted option: management RDP/SSH, Azure Bastion (TLS 443) to Windows Server VMs",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "RDP/TLS or SSH; Bastion RDP/SSH over TLS 443",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See Virtual Machines.",
+      "sources": [
+        {
+          "title": "What is Azure Bastion? > Key benefits",
+          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Virtual Machines (Windows) > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/virtual-machines-windows-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "azure-arc-enabled-servers-agent-outbound-https-to-azure",
+      "title": "Azure Arc-enabled servers - agent outbound HTTPS to Azure endpoints (hybrid management)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Configure machines for TLS 1.2 and 1.3; from Connected Machine agent 1.56 (Windows), the listed cipher suites must be configured for at least one of the recommended TLS versions: TLS 1.3 suites TLS_AES_256_GCM_SHA384 (ECDH secp521r1) and TLS_AES_128_GCM_SHA256 (ECDH secp256r1), or TLS 1.2 ECDHE-RSA-AES-GCM suites; the doc lists only classical ECDH groups",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The doc lists the classical groups required but does not state PQ is unsupported.",
+      "sources": [
+        {
+          "title": "Connected Machine agent network requirements > Cryptographic protocols",
+          "url": "https://learn.microsoft.com/azure/azure-arc/servers/network-requirements#cryptographic-protocols",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

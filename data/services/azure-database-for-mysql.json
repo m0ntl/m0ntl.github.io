@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-database-for-mysql",
+  "name": "Azure Database for MySQL",
+  "categories": [
+    "databases"
+  ],
+  "description": "Modernize with a fully managed, scalable MySQL database.",
+  "url": "https://azure.microsoft.com/en-us/products/mysql/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Flexible Server (public access mode): publicly resolvable DNS name, traffic over general internet paths; IP firewall rules (max 500; IPv4 only; changes take up to ~5 minutes); \"Allow public access from Azure services and resources within Azure\" opens to all Azure incl. other customers; public access can be disabled when using private endpoints. Default port 3306; a custom port can be set at creation (can't be changed after; the doc states the range as \"250001 and 26000\", which appears to be a typo). Connectivity mode (public vs VNet integration) can't be changed after deployment, except a one-way (irreversible) transition from VNet-integrated private access to public access/Private Link."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA, all public/Gov/China regions; only for servers created with public access (not VNet-integrated servers); group `mysqlServer`; zone `privatelink.mysql.database.azure.com`. Reachable from same/peered VNets (same or cross-region), VNet-to-VNet, and on-premises via ExpressRoute private peering/VPN; can be combined with firewall rules."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes (Flexible Server) – inbound injection into a subnet delegated to `Microsoft.DBforMySQL/flexibleServers` (dedicated; min /29; one IP per node, HA uses two). Private DNS zone required, names ending `mysql.database.azure.com`; auto-created per server in portal/CLI; clients in other VNets must link the zone. Custom DNS needs forwarder to 168.63.129.16 and must not block `AzurePlatformDNS` in NSG. NSGs supported."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented for MySQL Flexible Server in the pages consulted."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "VPN/ExpressRoute to private-access servers; VNet peering (plus private DNS zone link)."
+    }
+  },
+  "caveats": "Single Server listed in the private-endpoint DNS table (retirement not verified in pages consulted); VNet integration vs private endpoint are mutually exclusive choices at creation.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking-vnet"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking-public"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.2 (default) and 1.3 supported; no PQC/hybrid key exchange documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "client-connections-public-access-3306-or-custom-private",
+      "title": "Client connections - public access (3306 or custom), private endpoint (`mysqlServer`), VNet-integrated (delegated subnet)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Flexible Server \"supports TLS version 1.2 and 1.3\"; TLS 1.2 by default, TLS 1.0/1.1 denied; encrypted-connection enforcement (`require_secure_transport`) and TLS version are configurable; no mTLS or custom server certificates. Cipher-suite list not given.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Same TLS statements apply to all network modes (docs do not distinguish).",
+      "sources": [
+        {
+          "title": "TLS in Azure Database for MySQL > TLS configurations",
+          "url": "https://learn.microsoft.com/azure/mysql/security/security-tls#tls-configurations-in-azure-database-for-mysql-flexible-server",
+          "role": "cited"
+        },
+        {
+          "title": "Insecure and secure TLS versions",
+          "url": "https://learn.microsoft.com/azure/mysql/security/security-tls#insecure-and-secure-tls-versions",
+          "role": "cited"
+        },
+        {
+          "title": "TLS features not available",
+          "url": "https://learn.microsoft.com/azure/mysql/security/security-tls#tls-features-not-available-in-azure-database-for-mysql",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "service-initiated-paths-vpn-expressroute-peering-reach-to",
+      "title": "Service-initiated paths (VPN/ExpressRoute/peering reach to private-access servers)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Networking pages give no cryptographic details.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Networking overview",
+          "url": "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking",
+          "role": "checked"
+        },
+        {
+          "title": "VNet integration",
+          "url": "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking-vnet",
+          "role": "checked"
+        },
+        {
+          "title": "Public access",
+          "url": "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking-public",
+          "role": "checked"
+        },
+        {
+          "title": "Private Link",
+          "url": "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-networking-private-link",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

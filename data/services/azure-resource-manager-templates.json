@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-resource-manager-templates",
+  "name": "Azure Resource Manager templates",
+  "categories": [
+    "management-and-governance"
+  ],
+  "description": "Deliver infrastructure as code for all your Azure resources using Resource Manager.",
+  "url": "https://azure.microsoft.com/en-us/products/arm-templates/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a service with an endpoint – templates (ARM JSON/Bicep) are deployed through Azure Resource Manager (`management.azure.com`; see Azure Resource Manager). Linked templates/Bicep modules must be reachable by ARM; restrict with the `AzureResourceManager` service tag. Template specs and private Bicep module registries (Azure Container Registry) are alternatives."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Management of deployments can use the Resource Manager private link (see Azure Resource Manager). Deployment scripts: `Microsoft.Resources/deploymentScripts` API `2023-08-01` can run in private networks using a user-assigned managed identity and an existing storage account secured with the VNet subnet and 'Allow Azure services on the trusted services list'."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Deployment scripts can be run inside a private VNet (container instance in a subnet) as above. Templates themselves can deploy any VNet/private endpoint resources."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Deployment-script storage account uses a subnet (service endpoint-based) rule per doc; other: Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Private Bicep module registry docs exist for ACR-based registries; network configuration of the registry follows ACR."
+    }
+  },
+  "caveats": "No other networking-specific guidance; exposure is determined by the resources deployed.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-script-vnet"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/service-tags"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Templates/Bicep are artifacts deployed through ARM and have no network endpoint of their own; ARM's own TLS 1.2+ requirement is the only transport statement.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "curated",
+      "rationale": "Templates and Bicep files are deployment artifacts with no network endpoint or cryptographic channel of their own; the deployment path is Azure Resource Manager, which is scored as its own service.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "deployment-via-arm-management-azure-com-and-linked-template",
+      "title": "Deployment via ARM (`management.azure.com`) and linked-template / Bicep module fetches",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "See Azure Resource Manager: TLS 1.2 minimum; TLS 1.3 and PQ not documented. Template/Bicep docs contain no TLS or PQC content.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Resources created by a template carry their own crypto posture (see their entries).",
+      "sources": [
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "cited"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/azure-resource-manager/templates and bicep (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/azure-resource-manager",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "deployment-scripts-in-a-private-vnet-container-instance-in",
+      "title": "Deployment scripts in a private VNet (container instance in subnet, storage via subnet rule)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Access a private virtual network from a Bicep deployment script",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-script-vnet",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

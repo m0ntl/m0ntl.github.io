@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-spring-apps",
+  "name": "Azure Spring Apps",
+  "categories": [
+    "compute"
+  ],
+  "description": "Build and deploy Spring Boot applications with a fully managed service from Microsoft and VMware.",
+  "url": "https://azure.microsoft.com/en-us/products/spring-apps/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "User app public endpoints use HTTPS for inbound traffic by default (security controls doc). Detailed IP firewall / disable-public-access settings: Not documented in the pages reviewed."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (Azure Spring Apps is not in the Private Link availability list). A tag note exists regarding Key Vault Private Link considerations for custom domains."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Supported as \"VNet injection\" (Standard and Enterprise plans; not Basic). Requires two dedicated subnets (one for service runtime, one for Spring apps), each CIDR up to /28, exclusive one-to-one with a service instance; VNet must be in the same region and subscription; VNet can be selected only at creation and cannot be changed later. Resource providers Microsoft.AppPlatform and Microsoft.ContainerService must be registered. Service creates managed resource groups `ap-svc-rt_*` and `ap-app_*` (don't modify; may need Azure Policy exclusions). Custom DNS must forward to 168.63.129.16; `*.svc.private.azuremicroservices.io` resolves in the VNet. Optional bring-your-own route table. VNet-injected instances isolate apps from the internet and allow on-premises / other VNet interaction."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureSpringCloud` (outbound; not regional; Azure Firewall supported) to allow traffic to apps; `SystemServiceAzureSpringAppsResourceProvider` (inbound; regional; Azure Firewall supported) for the resource provider outbound IPs."
+    }
+  },
+  "caveats": "Basic, Standard and Enterprise plans entered retirement on March 17, 2025 (no new customers) and retire March 31, 2028; Microsoft recommends Azure Container Apps or AKS.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/spring-apps/basic-standard/how-to-deploy-in-azure-virtual-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/spring-apps/basic-standard/concept-security-controls"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/spring-apps/basic-standard/retirement-announcement"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented; HTTPS is documented but no TLS versions/groups or PQC. Service is retiring (March 31, 2028). No PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-app-https-ingress-azuremicroservices-io-and",
+      "title": "Public endpoint - app HTTPS ingress (*.azuremicroservices.io and custom domains)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS inbound by default; default segment uses a Microsoft-supplied TLS/SSL certificate for *.azuremicroservices.io; custom domain certificates from Key Vault supported; TLS versions / 1.3 / cipher suites: not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Doc describes five secured segments (client to ingress; ingress to app; app to managed middleware such as Config Server; app to app; app to external systems) with TLS/SSL but no algorithm detail. Scan of spring-apps docs for PQ terms: no matches.",
+      "sources": [
+        {
+          "title": "Security controls for Azure Spring Apps Service > Encryption in transit",
+          "url": "https://learn.microsoft.com/azure/spring-apps/basic-standard/concept-security-controls#security-controls-for-azure-spring-apps-service",
+          "role": "cited"
+        },
+        {
+          "title": "Secure communications end-to-end > Segment 1",
+          "url": "https://learn.microsoft.com/azure/spring-apps/enterprise/secure-communications-end-to-end#segment-1-secure-communications-into-azure-spring-apps",
+          "role": "cited"
+        },
+        {
+          "title": "Segment 2",
+          "url": "https://learn.microsoft.com/azure/spring-apps/enterprise/secure-communications-end-to-end#segment-2-secure-communications-from-ingress-controller-to-apps",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "vnet-injected-private-service-runtime-apps-internal-access-on",
+      "title": "VNet-injected (private) service runtime / apps (internal access, on-premises over VPN/ExpressRoute)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same HTTPS/TLS statements as above; no VNet-specific crypto detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Private Link and service endpoints are not documented for this service.",
+      "sources": [
+        {
+          "title": "Deploy Azure Spring Apps in a virtual network",
+          "url": "https://learn.microsoft.com/azure/spring-apps/basic-standard/how-to-deploy-in-azure-virtual-network",
+          "role": "checked"
+        },
+        {
+          "title": "Security controls for Azure Spring Apps Service",
+          "url": "https://learn.microsoft.com/azure/spring-apps/basic-standard/concept-security-controls#security-controls-for-azure-spring-apps-service",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Azure Spring Apps > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/spring-cloud-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "management-plane-azure-resource-manager-calls",
+      "title": "Management plane (Azure Resource Manager calls)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Doc states management calls occur via Azure Resource Manager and are encrypted; no TLS detail",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "ARM is not assessed by this service's docs.",
+      "sources": [
+        {
+          "title": "Security controls for Azure Spring Apps Service > API calls encrypted",
+          "url": "https://learn.microsoft.com/azure/spring-apps/basic-standard/concept-security-controls#security-controls-for-azure-spring-apps-service",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

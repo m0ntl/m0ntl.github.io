@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-multicloud-interconnect",
+  "name": "Azure Multicloud Interconnect",
+  "categories": [
+    "networking"
+  ],
+  "description": "Connect your Azure environment with other cloud service providers.",
+  "url": "https://azure.microsoft.com/en-us/products/multicloud-interconnect",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-supported",
+      "text": "None – provides private cloud-to-cloud connectivity between Azure and a supported cloud provider that doesn't traverse the public internet. Management via ARM resource + activation key exchange with the provider."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented / not listed in Private Link availability."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not injected; Azure VNets connect through an ExpressRoute virtual network gateway (required – traffic entering Azure over the interconnect uses it; not in the outbound path for traffic originating in Azure), one gateway can serve multiple VNets. Provider-side VPCs/VNets connect via the provider's connection. You manage address planning, route intent, firewalls, traffic inspection and access policies."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Built on ExpressRoute (circuit with \"Azure Multicloud Interconnect\" port type; Local and Premium SKUs for GA); MACsec enabled by default on physical links (workload-level encryption remains customer's responsibility); Azure and provider manage VLANs, point-to-point addressing and BGP – customer doesn't configure BGP sessions. Not for on-prem/colo connectivity (use ExpressRoute). 4 redundant links across Microsoft enterprise edge routers."
+    }
+  },
+  "caveats": "AWS GA (1G-100G); Google Cloud public preview (1G). Limited regions (Australia East, East US, Germany West Central, West US – AWS in West US not supported at GA). Local vs Premium SKU reach.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/create-interconnect"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "MACsec is documented as default-on for the physical links, but no cipher suites or PQ algorithms are documented.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "physical-links-between-azure-and-the-partner-cloud-provider-4",
+      "title": "Physical links between Azure and the partner cloud provider (4 redundant links; ExpressRoute-based)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "MACsec (IEEE 802.1AE, Layer 2) \"enabled by default on the physical links between Azure and the supported cloud provider\"; BGP/VLANs managed by Azure and the provider. Cipher suite and key-management details are not given on the Multicloud Interconnect pages.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Workload-level (end-to-end) encryption is the customer's responsibility. ExpressRoute Direct MACsec documentation (pre-shared-key mode, GCM-AES-128/256, XPN) is for ExpressRoute and is not stated to apply here. Pages checked: overview, availability and limits, create-interconnect.",
+      "sources": [
+        {
+          "title": "What is Azure Multicloud Interconnect? > Link encryption",
+          "url": "https://learn.microsoft.com/azure/multicloud-interconnect/overview#link-encryption",
+          "role": "cited"
+        },
+        {
+          "title": "About encryption for Azure ExpressRoute > Point-to-point encryption by MACsec FAQ",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#point-to-point-encryption-by-macsec-faq",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "expressroute-virtual-network-gateway-path-to-azure-vnets",
+      "title": "ExpressRoute virtual network gateway path to Azure VNets",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Traffic from the provider enters Azure VNets via an ExpressRoute virtual network gateway; no encryption beyond the link MACsec is documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "MicrosoftDocs/azure-docs multicloud-interconnect folder (5 articles) searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "What is Azure Multicloud Interconnect?",
+          "url": "https://learn.microsoft.com/azure/multicloud-interconnect/overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "storage-explorer",
+  "name": "Storage Explorer",
+  "categories": [
+    "storage"
+  ],
+  "description": "View and interact with Azure Storage resources.",
+  "url": "https://azure.microsoft.com/en-us/products/storage/storage-explorer/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Not a service – a desktop app (Windows/macOS/Linux) that is a client. It calls: ARM (`management.azure.com`), sign-in (`login.microsoftonline.com`), Graph (`graph.microsoft.com`), storage endpoints `(blob|file|queue|table|dfs).core.windows.net` (sovereign-cloud equivalents), update host `storage-explorer-publishing-feapcgfgbzc2cjek.b01.azurefd.net`, `aka.ms`, `go.microsoft.com`, plus any custom domains/private links/Azure Stack endpoints and emulator hosts."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "N/A (client); it can reach storage via private links the resources are behind (listed in hostnames)."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "N/A."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "N/A."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Proxy options: none (default), environment variables `HTTP_PROXY`/`HTTPS_PROXY`, app proxy settings, or system proxy (Chromium stack); env/app proxy support basic auth only; system proxy supports Basic/Digest/NTLM/Negotiate. AzCopy (used for most transfers) supports basic-auth proxies only. SSL-inspecting proxies may need system proxy or certificate import. To access data, the machine must be within the storage account's firewall trusted boundary (VNet/IP rule/PE) since firewall rules apply to data plane."
+    }
+  },
+  "caveats": "Firewall/network rules on the account block data access from outside the boundary (control-plane browsing still works).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-explorer-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security-limitations"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Desktop client app; its docs describe proxy/SSL-certificate handling and outbound hostnames, with no TLS version or PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "outbound-https-from-the-app-to-arm-management-azure-com-entra",
+      "title": "Outbound HTTPS from the app to ARM (management.azure.com), Entra sign-in, Microsoft Graph, storage endpoints (blob/file/queue/table/dfs.core.windows.net, incl. private links) and update host",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS via the Node.js/Chromium networking stack; SSL certificate trust/proxy-interception handling documented; TLS version, cipher suites, key-exchange groups not documented. Storage endpoints it calls support TLS 1.2/1.3 (see Storage Accounts).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Client-side TLS capability depends on the bundled runtime, which the docs do not describe. No inbound endpoints exist.",
+      "sources": [
+        {
+          "title": "Storage Explorer network connections > SSL certificates",
+          "url": "https://learn.microsoft.com/azure/storage/common/storage-explorer-network#ssl-certificates",
+          "role": "cited"
+        },
+        {
+          "title": "Enforce a minimum required version of TLS",
+          "url": "https://learn.microsoft.com/azure/storage/common/transport-layer-security-configure-minimum-version",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

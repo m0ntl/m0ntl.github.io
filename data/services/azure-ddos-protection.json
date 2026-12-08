@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-ddos-protection",
+  "name": "Azure DDoS Protection",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "description": "Protect your Azure resources from distributed denial-of-service (DDoS) attacks.",
+  "url": "https://azure.microsoft.com/en-us/products/ddos-protection/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable as a data-plane endpoint – it is a protection service applied to public IP addresses (DDoS Network Protection: enabled on a VNet via a DDoS protection plan; DDoS IP Protection: enabled per public IP, no plan needed). Management via Azure Resource Manager only."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable / not listed in Private Link availability."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not deployed into a subnet. Network Protection is associated with a virtual network (plan can span multiple subscriptions in a tenant) and protects public IPs of resources in it. Designed for services deployed in a VNet."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Protected resources are public IPs in ARM VNets attached to IaaS VMs, Standard/Classic Load Balancer, Application Gateway (incl. WAF), Azure Firewall, Bastion, VPN Gateway, Service Fabric, IaaS NVAs (also BYOIP custom prefixes). Mitigation: three auto-tuned policies (TCP SYN, TCP, UDP) per public IP; optional custom policy to tune thresholds. Layer 3/4 only – pair with WAF for L7. Multi-tenant single-VIP PaaS public IPs (Storage, Event Hubs, App Service/Cloud Services VIPs) are NOT supported; those get default infrastructure-level DDoS protection only."
+    }
+  },
+  "caveats": "Two tiers: DDoS IP Protection (per-IP; no Basic-tier public IP protection) and DDoS Network Protection (supports Basic-tier public IP; rapid response, cost protection, WAF discount). Peacetime telemetry is preview. DDoS Protection for NAT Gateway StandardV2 public IPs is in preview (Standard SKU NAT Gateway and custom policy for NAT Gateway not supported in that preview).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-sku-comparison"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "Not applicable - L3/L4 protection applied to public IPs; no cryptographic channel of its own is documented and no PQC statements exist.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "protected-public-ip-addresses-ddos-network-protection-ip",
+      "title": "Protected public IP addresses (DDoS Network Protection / IP Protection) and ARM management plane",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "None documented - service mitigates volumetric/protocol/resource-layer attacks on public IPs (e.g. lists \"IPsec Flood\" only as an attack type); it terminates no TLS. TLS/PQ of protected resources is governed by the resource behind the IP.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: DDoS Protection overview, types of attacks; MicrosoftDocs/azure-docs ddos-protection folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Azure DDoS Protection overview",
+          "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview",
+          "role": "cited"
+        },
+        {
+          "title": "Types of attacks mitigated by Azure DDoS Protection",
+          "url": "https://learn.microsoft.com/azure/ddos-protection/types-of-attacks",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

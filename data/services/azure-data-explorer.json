@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-data-explorer",
+  "name": "Azure Data Explorer",
+  "categories": [
+    "analytics"
+  ],
+  "description": "Fast and highly scalable data exploration service.",
+  "url": "https://azure.microsoft.com/en-us/products/data-explorer/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – cluster FQDNs `<cluster>.<region>.kusto.windows.net` (query) and `ingest-<cluster>.<region>.kusto.windows.net` (ingestion), HTTPS. Networking setting \"Public network access\": **Enabled from all networks** / **Enabled from selected IP addresses** (IPv4, CIDR, and service tags; ARM `allowedIpRangeList`) / **Disabled** (private endpoint only)."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes, GA, all public regions (China zone also listed). Group ID `cluster`. Private DNS zones: `privatelink.{regionName}.kusto.windows.net` plus `privatelink.blob.core.windows.net`, `privatelink.queue.core.windows.net`, `privatelink.table.core.windows.net` (creates multiple customer-visible FQDNs incl. ingestion blob/queue/table). Same connection string is used from the VNet. Subnet hosting the PE can't be resized after deployment; many IPs consumed in high-ingestion scenarios. Not supported for VNet-injected clusters."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "**VNet injection retired** (by 1 Feb 2025); existing injected clusters migrate to private endpoints (post-migration legacy FQDNs `private-[cluster].[geo-region].kusto.windows.net`, `ingest-private-...`, `private-ingest-...`). Outbound: **managed private endpoints** (one-way, cluster → protected resources) for Event Hubs, IoT Hubs, Azure Storage (`blob`/`dfs`), Azure Data Explorer, Azure SQL and Azure Digital Twins; Microsoft recommends managed identity + trusted-service access instead of MPEs for Storage (except the Event Grid flow) and Event Hubs. Callout policies / `AllowedFQDNList` restrict outbound."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented (no `Microsoft.Kusto` entry in the service endpoints overview)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureDataExplorerManagement` (inbound, no regional scope). Public-access IP rules accept service tags. Trusted-service model for Storage/Event Hubs with managed identity."
+    }
+  },
+  "caveats": "Private endpoints/MPEs incur extra cost (Private Link pricing); custom DNS servers need extra configuration (CAF private DNS at scale guidance).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-restrict-public-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-managed-private-endpoint-create"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - network/security pages cover public, private-endpoint and managed-private-endpoint paths but contain no TLS-version or PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-query-and-ingestion-cluster-region-kusto",
+      "title": "Public endpoint - HTTPS query and ingestion (`<cluster>.<region>.kusto.windows.net`, `ingest-<cluster>.<region>.kusto.windows.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; TLS versions, TLS 1.3 support and groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Public access can be all networks / selected IPs / disabled.",
+      "sources": [
+        {
+          "title": "Network security overview",
+          "url": "https://learn.microsoft.com/azure/data-explorer/security-network-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Restrict public access",
+          "url": "https://learn.microsoft.com/azure/data-explorer/security-network-restrict-public-access",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Azure Data Explorer",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-data-explorer-security-baseline",
+          "role": "checked"
+        },
+        {
+          "title": "Kusto connection strings",
+          "url": "https://learn.microsoft.com/azure/data-explorer/kusto/api/connection-strings/kusto",
+          "role": "checked"
+        },
+        {
+          "title": "Kusto REST API authentication",
+          "url": "https://learn.microsoft.com/azure/data-explorer/kusto/api/rest/authentication",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (no TLS/PQC content)"
+    },
+    {
+      "id": "private-endpoint-group-cluster-blob-queue-table-ingestion-fqdns",
+      "title": "Private endpoint (group `cluster`; Blob/Queue/Table ingestion FQDNs)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same HTTPS endpoints over Private Link; not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "GA; VNet injection is retired and migrated to private endpoints.",
+      "sources": [
+        {
+          "title": "Private endpoint for Azure Data Explorer",
+          "url": "https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Migrate VNet injection to private endpoint",
+          "url": "https://learn.microsoft.com/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-managed-private-endpoints-to-storage-event-hubs",
+      "title": "Outbound - managed private endpoints to Storage / Event Hubs (ingestion data connections)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Target-side crypto is governed by the Storage / Event Hubs docs (see those entries).",
+      "sources": [
+        {
+          "title": "Create a managed private endpoint",
+          "url": "https://learn.microsoft.com/azure/data-explorer/security-network-managed-private-endpoint-create",
+          "role": "checked"
+        },
+        {
+          "title": "Ingest from Event Hub overview",
+          "url": "https://learn.microsoft.com/azure/data-explorer/ingest-data-event-hub-overview",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

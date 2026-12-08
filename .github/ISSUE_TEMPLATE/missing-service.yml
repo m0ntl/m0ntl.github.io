@@ -1,0 +1,73 @@
+name: Suggest a missing service
+description: Suggest an Azure service that is in scope but missing from PQC-Azure.
+title: "[Missing service]: "
+labels: ["missing-service", "data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **In scope:** Azure public (global) cloud services, plus Microsoft Entra services commonly used to secure Azure workloads (for example Microsoft Entra ID and Managed Identities).
+
+        **Out of scope:** Microsoft 365, Dynamics 365, Windows client and on-premises products, except where an Azure service directly depends on them. Sovereign clouds are not assessed separately.
+
+        The inventory follows the official Azure products catalog (<https://azure.microsoft.com/en-us/products/>). Service names are used verbatim from Microsoft.
+  - type: input
+    id: service-name
+    attributes:
+      label: Service name
+      description: The name exactly as Microsoft lists it.
+    validations:
+      required: true
+  - type: input
+    id: product-url
+    attributes:
+      label: Azure product page URL
+      description: The service's official page, for example on azure.microsoft.com/products or learn.microsoft.com.
+      placeholder: https://azure.microsoft.com/en-us/products/...
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: The catalog category or categories the service belongs to.
+      multiple: true
+      options:
+        - AI + machine learning
+        - Analytics
+        - Compute
+        - Containers
+        - Databases
+        - Developer tools
+        - DevOps
+        - Hybrid + multicloud
+        - Identity
+        - Integration
+        - Internet of Things
+        - Management and governance
+        - Media
+        - Migration
+        - Mixed reality
+        - Mobile
+        - Networking
+        - Security
+        - Storage
+        - Virtual desktop infrastructure
+        - Web
+    validations:
+      required: true
+  - type: textarea
+    id: why-in-scope
+    attributes:
+      label: Why is it in scope?
+      description: Explain why the service matches the scope above (for example, it is listed in the Azure products catalog, or it is a Microsoft Entra service used to secure Azure workloads).
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Readiness evidence (optional)
+      description: |
+        Official Microsoft documentation about the service's endpoints and cryptography, if you have it (`learn.microsoft.com`, `azure.microsoft.com`, or `code.visualstudio.com`). Without evidence the service is added with its endpoints marked Not documented and an Unknown score.
+    validations:
+      required: false

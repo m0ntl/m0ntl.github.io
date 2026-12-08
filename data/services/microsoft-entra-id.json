@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-entra-id",
+  "name": "Microsoft Entra ID (formerly Azure AD)",
+  "categories": [
+    "identity"
+  ],
+  "description": "Synchronize on-premises directories and enable single sign-on.",
+  "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes, SaaS. Sign-in `login.microsoftonline.com`, `login.microsoft.com`, Graph `*.graph.microsoft.com`, `*.msidentity.com`, etc. over HTTPS 80/443 (Azure portal allow-list doc). No per-tenant public-access toggle or IP firewall documented; network-based control is via Conditional Access (named locations incl. Global Secure Access \"All Compliant Network locations\")."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not listed in the Private Link availability table [X1]; Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-supported",
+      "text": "None."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "\"Microsoft Entra ID doesn't support service endpoints natively\"; the `Microsoft.AzureActiveDirectory` tag is used only for ADLS Gen1 VNet integration [X3]."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureActiveDirectory` (Outbound, not regional, Azure Firewall yes) – covers sign-in, MS Graph and other Entra services; many Azure services depend on it [X4]. Hybrid: Entra Cloud Sync provisioning agent needs outbound 443 (8080 optional status), `*.msappproxy.net`, `*.servicebus.windows.net`, `*.microsoftonline.com`, `*.microsoft.com`, `*.windowsazure.com`, CRL/OCSP on port 80, and TCP 389/3268 to DCs. Global Secure Access compliant-network check (tenant-bound network signal for Conditional Access) is available."
+    }
+  },
+  "caveats": "Entra Connect server must be treated as Tier 0. Entra Domain Services is a separate entry.",
+  "sources": [
+    {
+      "ref": "X3"
+    },
+    {
+      "ref": "X4"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-prerequisites"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-compliant-network"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-install-prerequisites"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "TLS 1.3 documented as rolling out on Entra endpoints (and for the CBA endpoint); PQC key exchange / signatures not documented for any Entra ID endpoint.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 5,
+      "exposure": "internet-facing",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Identity provider whose tokens and keys protect access to almost everything else."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-sign-in-token-graph-endpoints-login",
+      "title": "Public endpoint – HTTPS sign-in / token / Graph endpoints (`login.microsoftonline.com`, `*.graph.microsoft.com`, etc.)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 required; TLS 1.0/1.1 and 3DES cipher deprecated (completed for public instances Jan 31, 2022); \"Microsoft Entra is also rolling out support for TLS 1.3 for its endpoints … endpoints will support both TLS 1.2 and TLS 1.3\". Cipher suites / supported groups not listed.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Applies to clients such as Entra Connect, Graph PowerShell, app-proxy connectors, PTA agents. Rollout state per region/endpoint not stated.",
+      "sources": [
+        {
+          "title": "Enable TLS 1.2 support as Microsoft Entra TLS 1.0/1.1 is deprecated > TLS 1.3 support for Microsoft Entra services",
+          "url": "https://learn.microsoft.com/troubleshoot/entra/entra-id/ad-dmn-services/enable-support-tls-environment#tls-13-support-for-microsoft-entra-services",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "public-endpoint-certificate-based-authentication-certauth-login",
+      "title": "Public endpoint – certificate-based authentication (`*.certauth.login.microsoftonline.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 support added on this endpoint (\"The Microsoft Entra endpoint that Microsoft Entra CBA uses are included in the update\"); docs recommend NIST-approved curves/recommended algorithms for the customer PKI. PQC not mentioned.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Customer PKI/client certificates are classical algorithms per the recommendation text; no PQ certificate support stated.",
+      "sources": [
+        {
+          "title": "Set up Microsoft Entra certificate-based authentication (TLS 1.3 note for `*.certauth.login.microsoftonline.com`)",
+          "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-certificate-based-authentication",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-entra-cloud-sync-provisioning-agent-entra-connect",
+      "title": "Hybrid – Entra Cloud Sync provisioning agent / Entra Connect outbound (443, `*.msappproxy.net`, `*.servicebus.windows.net`; Private Network connector for Global Secure Access)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 must be enabled on the agent/Connect server (Windows SCHANNEL registry); Entra Connect has a TLS 1.2 enforcement article. The private network connector supports TLS 1.2 and TLS 1.3 using default Windows ciphers; the listed TLS 1.3 suites are TLS_AES_256_GCM_SHA384 (ECDH secp384r1) and TLS_AES_128_GCM_SHA256 (ECDH secp256r1) – classical groups only listed, no PQ groups mentioned.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The Windows platform doc lists ML-KEM TLS groups (x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024) as disabled by default on Windows 11/Server 2025 builds, but the Entra docs do not say the agents/connector use them.",
+      "sources": [
+        {
+          "title": "Prerequisites for Microsoft Entra Cloud Sync > TLS requirements",
+          "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-prerequisites#tls-requirements",
+          "role": "cited"
+        },
+        {
+          "title": "Microsoft Entra Connect: TLS 1.2 enforcement",
+          "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-tls-enforcement",
+          "role": "cited"
+        },
+        {
+          "title": "Ciphers for Microsoft Entra Private Access",
+          "url": "https://learn.microsoft.com/entra/global-secure-access/reference-ciphers",
+          "role": "cited"
+        },
+        {
+          "title": "TLS supported groups in Windows 11 24H2 and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoint-service-endpoint",
+      "title": "Private endpoint / service endpoint",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Entra ID has no Private Link or native service endpoint (per batch connectivity research); no separate crypto channel to assess",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Entra ID MicrosoftDocs entra-docs searched (identity, hybrid, authentication, global-secure-access, fundamentals) – no ML-KEM/ML-DSA/PQC support statements for these endpoints (passkey FAQ only says passkeys \"aren't fully quantum safe today\" and points to a roadmap for Entra authentication with full transition targeted by 2033; also an unrelated \"Check Point Quantum SD-WAN\" partner row).",
+      "sources": [
+        {
+          "title": "Virtual network service endpoints overview",
+          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview",
+          "role": "cited"
+        },
+        {
+          "title": "entra-docs repository",
+          "url": "https://github.com/MicrosoftDocs/entra-docs/tree/main/docs",
+          "role": "cited"
+        },
+        {
+          "title": "Passkeys FAQ",
+          "url": "https://learn.microsoft.com/entra/identity/authentication/passkey-faq",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

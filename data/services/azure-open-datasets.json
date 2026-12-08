@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-open-datasets",
+  "name": "Azure Open Datasets",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Cloud platform to host and share curated open datasets to accelerate development of machine learning models.",
+  "url": "https://azure.microsoft.com/en-us/products/open-datasets/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Docs state datasets are curated public datasets \"cohosted with cloud compute in Azure\", accessible via Azure Machine Learning UI/SDK, Azure Databricks notebooks, Python SDK, and \"you don't need an Azure account to access Open Datasets; you can access them from any Python environment\" (implies public access). Dataset pages show data in the Azure Blob Storage account `azureopendatastorage` (`*.blob.core.windows.net`, read over HTTPS with an empty SAS token)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in [PL])."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureOpenDatasets` (Outbound; not regional; usable in Azure Firewall; depends on `AzureFrontDoor.Frontend` and `Storage` tags) per [TAGS]."
+    }
+  },
+  "caveats": "Public data catalog service; no networking/security configuration documentation found.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/open-datasets/overview-what-are-open-datasets"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/open-datasets/dataset-catalog"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/open-datasets/dataset-taxi-yellow"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented; the service docs contain no TLS information.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internet-facing",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with low impact (0): 3 + 0 - 1 = 2. Public datasets, so confidentiality is not at stake."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-dataset-access-azure-machine-learning-sdk-ui-databricks",
+      "title": "Public dataset access (Azure Machine Learning SDK/UI, Databricks, Python SDK)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS (dataset samples read blobs over HTTPS); TLS version not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Dataset pages show data stored in the Azure Blob Storage account `azureopendatastorage` (`<container>@azureopendatastorage.blob.core.windows.net`); no TLS settings are described.",
+      "sources": [
+        {
+          "title": "What are Azure Open Datasets?",
+          "url": "https://learn.microsoft.com/azure/open-datasets/overview-what-are-open-datasets",
+          "role": "checked"
+        },
+        {
+          "title": "Dataset catalog",
+          "url": "https://learn.microsoft.com/azure/open-datasets/dataset-catalog",
+          "role": "checked"
+        },
+        {
+          "title": "NYC Taxi & Limousine Commission - yellow taxi trip records",
+          "url": "https://learn.microsoft.com/azure/open-datasets/dataset-taxi-yellow",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no TLS/PQC wording"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-stack-edge",
+  "name": "Azure Stack Edge",
+  "categories": [
+    "hybrid-multicloud"
+  ],
+  "description": "An Azure managed device that brings the compute, storage, and intelligence of Azure to the edge.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-stack/edge/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Hardware appliance on-prem; local web UI over HTTPS 443 (HTTP 80 redirects to HTTPS); remote PowerShell over WinRM 5985/5986; SMB 445 / NFS 2049 for data access; local Azure Resource Manager/blob REST over 443; Kubernetes API 6443 and dashboard 31000 (LAN, if used). Outbound: TCP 80 and 443 to WAN (user-configurable outbound web proxy), UDP 123 NTP/UDP 53 DNS only if internet-based, DHCP 67 if local DHCP. URL patterns for firewall rules include `*.databoxedge.azure.com`, `login.microsoftonline.com`, `*.servicebus.windows.net`, `*.core.windows.net`, `management.azure.com`, Windows Update URLs, `*.vault.azure.net`, `*.trafficmanager.net`, etc.; IoT Edge needs 443 outbound."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable (on-prem device); device network and compute configured via local UI; web proxy supported. VM network interfaces/virtual switches managed on the device."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Connectivity modes incl. disconnected/offline scenarios; the device and service depend on Azure Service Bus, Entra ID, storage accounts and Microsoft Update (per URL patterns); ExpressRoute/VPN: Not documented on the pages reviewed. No service tag documented."
+    }
+  },
+  "caveats": "Recommend firewall rules based on Stack Edge fixed IPs \"liberally\"; compute (Kubernetes) node IPs/MACs must be allowed on datacenter firewalls that filter by IP/MAC.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-system-requirements"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-manage-access-power-connectivity-mode"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-deploy-configure-network-compute-web-proxy"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "Device↔Azure traffic and portal/SDK management use TLS 1.2 (no fallback); local web UI defaults to TLS 1.2 (TLS 1.1/1.0 allowed if the browser lacks 1.2); Windows client guidance lists classical ECDHE cipher suites; no TLS 1.3 or PQC documented for any endpoint.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 2 of 3 relevant endpoints with documented evidence (endpoint scores 1, 1). 1 other endpoint is not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 2,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "local-web-ui-https-443-local-azure-resource-manager-blob-rest",
+      "title": "Local web UI (HTTPS 443), local Azure Resource Manager / blob REST endpoints (443) and remote PowerShell (WinRM 5986)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "Windows clients accessing the device are required to configure TLS 1.2; the guidance lists TLS_ECDHE_ECDSA/RSA_WITH_AES_256_GCM_SHA384 and AES_256_CBC_SHA384 suites and min RSA key exchange size 2048. Local web UI uses TLS 1.2 by default; if the browser doesn't support TLS 1.2, TLS 1.1 or 1.0 can be used. TLS 1.3 and PQ groups are not mentioned.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Status derived from the documented TLS 1.2 client requirement and enumerated classical suites; PQC itself is never mentioned. The device security page documents BitLocker XTS-AES 256 for data at rest and TLS 1.2 for data in flight.",
+      "sources": [
+        {
+          "title": "Configure TLS 1.2 on Windows clients that access Azure Stack Edge Pro GPU devices",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-configure-tls-settings",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Stack Edge security and data protection > Protect data at rest",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-security#protect-data-at-rest",
+          "role": "cited"
+        },
+        {
+          "title": "Protect data in flight",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-security#protect-data-in-flight",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "smb-445-nfs-2049-data-access-kubernetes-api-6443-and-dashboard",
+      "title": "SMB 445 / NFS 2049 data access, Kubernetes API 6443 and dashboard 31000 (LAN)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Ports/protocols listed only (6443 / 31000 are labeled HTTPS); SMB 3.0 with encryption is recommended for copying data; other encryption details not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "None.",
+      "sources": [
+        {
+          "title": "Azure Stack Edge system requirements > Port requirements for Kubernetes on Azure Stack Edge",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-system-requirements#port-requirements-for-kubernetes-on-azure-stack-edge",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Azure Stack Edge",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-stack-edge-security-baseline",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Stack Edge security > Protect data in flight",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-security#protect-data-in-flight",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "outbound-to-azure-tcp-80-443-via-optional-web-proxy-databoxedge",
+      "title": "Outbound to Azure (TCP 80/443 via optional web proxy: `*.databoxedge.azure.com`, `*.servicebus.windows.net`, `management.azure.com`, `*.core.windows.net`, etc.)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "\"Standard TLS 1.2 is used for data that travels between the device and Azure. There is no fallback to TLS 1.1 and earlier\"; TLS 1.2 also required for portal and SDK management. TLS 1.3 and cipher suites/groups not documented. ExpressRoute / VPN use not documented on the pages checked.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Status derived from the documented TLS 1.2 statement (TLS 1.3 is a prerequisite for hybrid ML-KEM in TLS); PQC itself is never mentioned.",
+      "sources": [
+        {
+          "title": "Azure Stack Edge security > Protect data in flight",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-security#protect-data-in-flight",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Stack Edge system requirements > URL patterns for firewall rules",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-system-requirements#url-patterns-for-firewall-rules",
+          "role": "checked"
+        },
+        {
+          "title": "Configure web proxy",
+          "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-deploy-configure-network-compute-web-proxy",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

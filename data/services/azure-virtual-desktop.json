@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-virtual-desktop",
+  "name": "Azure Virtual Desktop",
+  "categories": [
+    "compute",
+    "virtual-desktop-infrastructure"
+  ],
+  "description": "Enable a secure, remote desktop experience from anywhere.",
+  "url": "https://azure.microsoft.com/en-us/products/virtual-desktop/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Control plane (gateway, broker, web/feed) is a Microsoft-managed public service. Clients and session hosts connect outbound over TLS 443 using reverse connect transport (session hosts need no inbound listener). Gateway reached via Azure Front Door in the public cloud. Initial feed discovery FQDN `rdweb.wvd.microsoft.com` (public unless Private Link used). Workspaces and host pools have configurable public network access (enable for all / enable for clients only, private for session hosts / disable all)."
+    },
+    "privateEndpoint": {
+      "availability": "conditional",
+      "text": "Supported (doc has no preview label). Target resources and group IDs: `Microsoft.DesktopVirtualization/hostpools` → `connection`; `Microsoft.DesktopVirtualization/workspaces` → `feed` (feed download, one per workspace) and `global` (initial feed discovery; only ONE private endpoint in the whole AVD deployment, governed by a dedicated workspace; that workspace is always publicly reachable and its private-only setting is ignored). Private DNS zones: `privatelink.wvd.microsoft.com` (feed/connection) and `privatelink-global.wvd.microsoft.com` (global). Supported scenarios: all private; feed+connection private with public discovery; connection only private; all public. UDP over Private Link only with portal opt-in on host pool Networking, and RDP Shortpath for public networks (STUN/TURN) must then be disabled."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Session hosts are Azure VMs (or Arc/other) in your own VNet; no dedicated subnet. Session hosts need outbound access to required FQDNs/endpoints (TCP 443; Entra, Office 365 URLs etc. not covered)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `WindowsVirtualDesktop` (both directions, not regional, Azure Firewall supported) plus an Azure Firewall FQDN tag; no IP range list besides these. RDP Shortpath: managed networks (ExpressRoute/S2S VPN) via UDP listener on session hosts (default port 3390) or STUN; public networks via STUN (UDP 3478) and TURN relay; dynamic UDP ports 49152-65535 by default (65330 ignored). Private Link workflow: use VPN/ExpressRoute for client access from on-premises."
+    }
+  },
+  "caveats": "IP allocation for PEs can grow during capacity expansions—plan address headroom; deleting the global-feed workspace breaks feed discovery for all workspaces.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/network-connectivity"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. TLS 1.2 minimum and TLS 1.3 documented for control-plane and reverse-connect connections (same ciphers as Azure Front Door), but no PQC statement for any AVD endpoint; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 5
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-control-plane-gateway-broker-web-feed-tls-443-reached",
+      "title": "Public control plane - gateway / broker / web feed (TLS 443, reached via Azure Front Door in public cloud; rdweb.wvd.microsoft.com)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS for all connections; for connections from clients and session hosts to AVD infrastructure, TLS 1.2 is the minimum and TLS 1.3 can be used if the client OS supports it; AVD uses the same TLS 1.2/1.3 ciphers as Azure Front Door",
+      "algorithms": {
+        "text": "None documented for AVD (Azure Front Door's own docs describe hybrid ML-KEM groups, TLS 1.3 only, client-to-Front-Door; the AVD docs do not state that this policy applies to the AVD gateway)"
+      },
+      "notes": "Do not infer AVD PQ support from the Front Door page. Required-endpoints page lists FQDNs/ports only.",
+      "sources": [
+        {
+          "title": "Understanding Azure Virtual Desktop network connectivity > Connection security",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/network-connectivity#connection-security",
+          "role": "cited"
+        },
+        {
+          "title": "Required FQDNs and endpoints for Azure Virtual Desktop",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/required-fqdn-endpoint",
+          "role": "cited"
+        },
+        {
+          "title": "TLS key exchange policy in Azure Front Door",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "reverse-connect-transport-and-nested-client-to-session-host-tls",
+      "title": "Reverse-connect transport and nested client-to-session-host TLS (via gateway; session host certificates)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Both client and session host connect outbound to the gateway; Direct Stream (DS) then establishes a nested TLS connection between client and session host using the mutually agreed TLS version up to TLS 1.3 (TLS 1.3 requires Windows 11 21H2 / Windows Server 2022 or later); the certificate is self-generated by the OS, and CA-issued certificates are not supported",
+      "algorithms": {
+        "text": "None documented (Windows Schannel ML-KEM groups exist on newer Windows builds but are disabled by default and not mentioned in AVD docs)"
+      },
+      "notes": "Per the Windows doc, ML-KEM groups are available (disabled by default) in Windows Insider Preview builds of Windows 11 and Windows Server 2025 (minimum builds listed there); AVD docs don't say they are used.",
+      "sources": [
+        {
+          "title": "Understanding Azure Virtual Desktop network connectivity > Connection security",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/network-connectivity#connection-security",
+          "role": "cited"
+        },
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "rdp-shortpath-managed-networks-udp-3390-public-networks-stun",
+      "title": "RDP Shortpath (managed networks UDP 3390 / public networks STUN-TURN UDP 3478)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS over reliable UDP between client and session host using the session host's (self-signed by default) certificate; TLS version / groups not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "RDP Shortpath for Azure Virtual Desktop > Connection security",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath#connection-security",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoints-host-pool-connection-workspace-feed-workspace",
+      "title": "Private endpoints (host pool `connection`, workspace `feed`, workspace `global`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same AVD connection protocols over Private Link (UDP over Private Link opt-in); no crypto/PQ detail on the Private Link page",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "Azure Private Link with Azure Virtual Desktop",
+          "url": "https://learn.microsoft.com/azure/virtual-desktop/private-link-overview",
+          "role": "checked"
+        },
+        {
+          "title": "Azure security baseline for Azure Virtual Desktop > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-virtual-desktop-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "session-host-to-on-premises-other-vnet-resources-vpn",
+      "title": "Session host to on-premises/other VNet resources (VPN/ExpressRoute)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "VNet-level; ExpressRoute MACsec GCM-AES / IPsec documented in ExpressRoute docs, nothing PQ",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "About encryption for Azure ExpressRoute > Which cipher suites are supported for encryption?",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

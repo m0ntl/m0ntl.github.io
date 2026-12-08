@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "github-advanced-security",
+  "name": "GitHub Advanced Security",
+  "categories": [
+    "devops"
+  ],
+  "description": "Empower your developers to work better together, fix security issues faster, and reduce overall security risk.",
+  "url": "https://azure.microsoft.com/en-us/products/github/Advanced-Security",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented in the permitted sources (GitHub docs on docs.github.com not used)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources. (The Azure DevOps variant is covered under \"GitHub Advanced Security for Azure DevOps\".)"
+    }
+  },
+  "caveats": "SaaS feature of GitHub; outside the Azure resource model.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability",
+      "note": "confirms not listed"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented in the permitted Microsoft-managed docs (GitHub's own documentation is outside the allowed sources).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-saas-endpoints-github-web-api-code-scanning-and-secret",
+      "title": "Public SaaS endpoints (GitHub web / API / code scanning and secret scanning services)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in allowed sources.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "SaaS feature of GitHub; not in the Azure Private Link availability list. The Azure DevOps variant is covered under \"GitHub Advanced Security for Azure DevOps\".",
+      "sources": [
+        {
+          "title": "GitHub Advanced Security (azure.microsoft.com)",
+          "url": "https://azure.microsoft.com/en-us/products/github/Advanced-Security",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Private Link availability",
+          "url": "https://learn.microsoft.com/azure/private-link/availability",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

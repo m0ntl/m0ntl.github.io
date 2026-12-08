@@ -1,0 +1,148 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-sre-agent",
+  "name": "Azure SRE Agent",
+  "categories": [
+    "ai-machine-learning",
+    "devops",
+    "management-and-governance"
+  ],
+  "description": "Automate repetitive tasks and improve incident response using an autonomous incident mitigation and resource optimization agent with intelligent precision.",
+  "url": "https://azure.microsoft.com/en-us/products/sre-agent",
+  "lifecycle": "preview",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – SaaS-style agent portal/API/WebSocket at `*.azuresre.ai` and management portal `sre.azure.com` (HTTP + WebSocket traffic; port not documented). No public-access disable or IP firewall setting documented."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Not supported for inbound – network-integration doc: \"Inbound (private endpoint): Not supported … Egress only.\""
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Outbound **VNet integration** (\"Azure VNet\" network control mode, one of Unrestricted (default) / Limited (URL allow list) / Azure VNet). Requires a dedicated subnet ≥ /27, **delegated to `Microsoft.App/environments`**, same region as the agent, not shared with other services; Network Contributor (subnets/join/action) needed. NSG, firewall, custom DNS and logs apply to non-platform egress; can reach private endpoints, on-prem via ExpressRoute/VPN. \"Use VNet's private DNS\" enabled automatically (link privatelink zones e.g. `privatelink.ods.opinsights.azure.com`, `privatelink.vaultcore.azure.net`)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Platform traffic (orchestration, model endpoints, telemetry) always goes via the Microsoft-managed \"SRE Agent infra network\" (not configurable); toggles route package registries, code repos (GitHub/GHE/Azure DevOps), remote MCP servers and additional hosts through that managed path. Connector traffic goes over the public internet (not VNet-routed). Required firewall allow-list: `*.azuresre.ai`, `sre.azure.com`, `portal.azure.com`, `api.applicationinsights.io`, `api.loganalytics.io`, `api.loganalytics.azure.com`, `*.ods.opinsights.azure.com`, `management.azure.com`, `login.microsoftonline.com`, `*.login.microsoft.com`. Provisions an Application Insights, Log Analytics workspace and managed identity in the resource group."
+    }
+  },
+  "caveats": "Once a VNet is connected, Unrestricted/Limited modes are disabled until disconnected; changing subnet requires disconnect/reconnect; proxies such as Zscaler may block `*.azuresre.ai`/WebSockets; if private DNS isn't linked the agent may fall back to public endpoints or fail. GA/preview status not stated in the pages used.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/sre-agent/network-integration"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/sre-agent/configure-network-controls"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/sre-agent/network-requirements"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - security overview states only that all external communication uses HTTPS; network docs describe `*.azuresre.ai` HTTP/WebSocket and egress-only VNet integration; no TLS version/PQC statements.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-agent-portal-api-websocket-azuresre-ai-sre",
+      "title": "Public endpoint - agent portal/API/WebSocket (`*.azuresre.ai`, `sre.azure.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTP and WebSocket traffic (allow-list guidance); \"All external communication uses HTTPS\" (security overview); port, TLS versions / TLS 1.3 / supported groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Inbound private endpoint is documented as \"Not supported\"; only the public path exists.",
+      "sources": [
+        {
+          "title": "Network requirements",
+          "url": "https://learn.microsoft.com/azure/sre-agent/network-requirements",
+          "role": "checked"
+        },
+        {
+          "title": "Network integration",
+          "url": "https://learn.microsoft.com/azure/sre-agent/network-integration",
+          "role": "checked"
+        },
+        {
+          "title": "Security overview > Encryption",
+          "url": "https://learn.microsoft.com/azure/sre-agent/security-overview#encryption",
+          "role": "checked"
+        },
+        {
+          "title": "Azure SRE Agent overview",
+          "url": "https://learn.microsoft.com/azure/sre-agent/overview",
+          "role": "checked"
+        },
+        {
+          "title": "FAQ",
+          "url": "https://learn.microsoft.com/azure/sre-agent/faq",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Pages checked (no TLS-version/PQC content)"
+    },
+    {
+      "id": "outbound-vnet-integration-subnet-delegated-to-microsoft-app",
+      "title": "Outbound VNet integration (subnet delegated to Microsoft.App/environments) and connector/platform egress",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Egress to Azure Monitor, ARM, Entra, GitHub/MCP and other hosts; protocols/TLS not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Platform traffic goes through the Microsoft-managed infra network; connector traffic over the public internet.",
+      "sources": [
+        {
+          "title": "Configure network controls",
+          "url": "https://learn.microsoft.com/azure/sre-agent/configure-network-controls",
+          "role": "checked"
+        },
+        {
+          "title": "Network integration",
+          "url": "https://learn.microsoft.com/azure/sre-agent/network-integration",
+          "role": "checked"
+        },
+        {
+          "title": "Network requirements",
+          "url": "https://learn.microsoft.com/azure/sre-agent/network-requirements",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

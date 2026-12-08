@@ -1,0 +1,219 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "virtual-machine-scale-sets",
+  "name": "Virtual Machine Scale Sets",
+  "categories": [
+    "compute"
+  ],
+  "description": "Manage and scale up to thousands of Linux and Windows VMs.",
+  "url": "https://azure.microsoft.com/en-us/products/virtual-machine-scale-sets/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Scale set VMs generally don't need their own public IPs; typical pattern is a public Standard Load Balancer / Application Gateway or a jumpbox. Optional per-instance public IPs (`--public-ip-per-vm`; not recommended above 500 public IPs per scale set; SKU follows LB SKU or set directly; Public IP Prefix usable). Default Azure Load Balancer with inbound NAT rules is created by the portal."
+    },
+    "privateEndpoint": {
+      "availability": "not-applicable",
+      "text": "Not applicable to the scale set itself."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Instances deploy into a customer VNet subnet; no dedicated subnet required. A scale set can't be moved to another VNet (recreate). Application Gateway for the backend pool must be in the same VNet but a different subnet. Accelerated networking supported."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Subnet can use service endpoints outbound."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Same VM platform behaviors (168.63.129.16, IMDS, default outbound access change for new VNets after March 31, 2026). Flexible orchestration recommended; Uniform individual instances accessible via LB NAT."
+    }
+  },
+  "caveats": "Networking details differ between Flexible and Uniform orchestration modes.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "pq-hybrid-documented",
+    "summary": "Platform: not documented. Guest-OS-only note: Windows guests (Windows Server 2025 / Windows 11 builds) have opt-in hybrid ML-KEM TLS groups in Schannel; VMSS docs document no PQC.",
+    "score": {
+      "state": "scored",
+      "value": 3,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 3). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "inbound-rdp-ssh-to-instances-per-instance-public-ips-lb-inbound",
+      "title": "Inbound RDP/SSH to instances (per-instance public IPs, LB inbound NAT rules, Application Gateway/jumpbox)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "RDP/SSH; no versions/algorithms documented. Baseline recommends TLS 1.2 or later for web apps and SSH/RDP-over-TLS for management.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Scan of compute-docs VMSS articles: no PQ terms.",
+      "sources": [
+        {
+          "title": "Azure security baseline for Virtual Machine Scale Sets > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/virtual-machine-scale-sets-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "checked"
+        },
+        {
+          "title": "Networking for Virtual Machine Scale Sets",
+          "url": "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-networking",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "azure-bastion-to-scale-set-instances-rdp-ssh-over-tls-443",
+      "title": "Azure Bastion to scale-set instances (RDP/SSH over TLS 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "TLS on 443 managed by Microsoft; version/groups not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "What is Azure Bastion? > Key benefits",
+          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
+          "role": "cited"
+        },
+        {
+          "title": "Secure your Azure Bastion deployment > Data protection",
+          "url": "https://learn.microsoft.com/azure/bastion/secure-bastion#data-protection",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "guest-os-terminated-tls-endpoints-on-windows-instances-schannel",
+      "title": "Guest-OS-terminated TLS endpoints on Windows instances (Schannel)",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "operating-system"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 3,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.3 supported on Windows 11 / Windows Server 2022+; default groups classical",
+      "algorithms": {
+        "text": "x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024 (TLS 1.3 only; disabled by default)",
+        "items": [
+          {
+            "name": "x25519_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp256r1_mlkem768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          },
+          {
+            "name": "secp384r1_mlkem1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in"
+          }
+        ]
+      },
+      "notes": "Guest OS feature, not a VMSS platform feature; opt-in via Group Policy/TLS cmdlets and minimum builds (Windows Server 2025 build 29550 per the doc). Must be baked into the image/extension.",
+      "sources": [
+        {
+          "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/tls-supported-groups-in-windows-11-24h2-and-later",
+          "role": "cited"
+        },
+        {
+          "title": "Protocols in TLS/SSL (Schannel SSP) > TLS 1.3 note",
+          "url": "https://learn.microsoft.com/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "platform-channels-168-63-129-16-imds-and-hybrid-vpn",
+      "title": "Platform channels (168.63.129.16, IMDS) and hybrid VPN/ExpressRoute access",
+      "readiness": {
+        "status": "mixed",
+        "parts": [
+          {
+            "scope": "platform channels",
+            "status": "not-applicable"
+          },
+          {
+            "scope": "hybrid VPN/ExpressRoute",
+            "status": "not-documented"
+          }
+        ]
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Platform channels documented as plain HTTP; hybrid links covered by ExpressRoute MACsec/IPsec docs (classical ciphers listed)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "What is IP address 168.63.129.16?",
+          "url": "https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16#scope-of-azure-ip-address-1686312916",
+          "role": "cited"
+        },
+        {
+          "title": "About encryption for Azure ExpressRoute",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

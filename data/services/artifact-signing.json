@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "artifact-signing",
+  "name": "Artifact Signing",
+  "categories": [
+    "developer-tools"
+  ],
+  "description": "Secure your applications with a fully managed end-to-end signing service for code, documents, applications, and more.",
+  "url": "https://azure.microsoft.com/en-us/products/artifact-signing",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Regional public data-plane endpoints over HTTPS, e.g. `https://eus.codesigning.azure.net`, `cus`, `wus`, `wus2`, `wus3`, `weu`, `neu`, `brs`, `jpe`, `krc`, `ncus`, `scus`, `wcus`, `plc`, `swn` (`<code>.codesigning.azure.net`). The endpoint must match the region of the account and certificate profile (mismatch → 403). RFC 3161 timestamp server: `http://timestamp.acs.microsoft.com/`. Disabling public access / IP firewall: Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Content-confidential digest signing (file never leaves the client; only digests sent to service). Auth via Microsoft Entra/Azure RBAC. No service tag documented."
+    }
+  },
+  "caveats": "Certificates have 3-day validity, so timestamping is required. Public Trust availability is limited by geography (orgs in US, CA, EU, UK, AU, NZ, JP, KR, SG, CH, NO, IL; individuals US/CA).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/artifact-signing/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/artifact-signing/quickstart"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - the docs give no TLS, signing-algorithm or PQC information for the regional signing endpoints.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "customer-network",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with critical impact (3): 2 + 3 - 1 = 4. Code-signing trust anchor; signature algorithms are a quantum target."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-regional-https-data-plane-https-region-code",
+      "title": "Public endpoint - regional HTTPS data plane (`https://<region-code>.codesigning.azure.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS only; TLS versions / ciphers not documented. SignTool examples use SHA-256 digest (`/fd SHA256`); the service signs digests so file content never leaves the client. Signing certificate key/signature algorithm is not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Endpoint must match the account's region. Public Trust certificates are issued from the Microsoft Identity Verification Root CA 2020 (X.509 v3, RFC 5280); no PQ certificate profile is documented. All Artifact Signing articles in MicrosoftDocs/azure-docs (13 Markdown articles plus the FAQ) were scanned for TLS / quantum / MLKEM / RSA / ECDSA terms with no TLS or PQC hits.",
+      "sources": [
+        {
+          "title": "Set up signing integrations > Create a JSON file",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations#create-a-json-file",
+          "role": "checked"
+        },
+        {
+          "title": "Quickstart > Azure regions that support Artifact Signing",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/quickstart#azure-regions-that-support-artifact-signing",
+          "role": "checked"
+        },
+        {
+          "title": "Artifact Signing overview",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Artifact Signing FAQ",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/faq",
+          "role": "checked"
+        },
+        {
+          "title": "Certificate management concepts",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/concept-certificate-management",
+          "role": "checked"
+        },
+        {
+          "title": "Artifact Signing trust models",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/concept-trust-models",
+          "role": "checked"
+        },
+        {
+          "title": "Azure encryption overview > TLS encryption",
+          "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#tls-encryption",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "rfc-3161-timestamp-server-http-timestamp-acs-microsoft-com",
+      "title": "RFC 3161 timestamp server (`http://timestamp.acs.microsoft.com/`)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Documented as a plain `http://` URL (SHA-256 timestamp digest `/td SHA256`); no TLS channel is documented for this endpoint.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Timestamp token signature algorithm is not documented.",
+      "sources": [
+        {
+          "title": "Set up signing integrations > Use SignTool to sign a file",
+          "url": "https://learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations#use-signtool-to-sign-a-file",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

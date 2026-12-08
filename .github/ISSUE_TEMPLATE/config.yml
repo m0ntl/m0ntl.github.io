@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: PQC-Azure methodology
+    url: https://m0ntl.github.io/#/methodology
+    about: Read how readiness is assessed and scored (status vocabulary, scoring rules, evidence policy) before reporting an issue.

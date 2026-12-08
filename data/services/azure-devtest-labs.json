@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-devtest-labs",
+  "name": "Azure DevTest Labs",
+  "categories": [
+    "developer-tools",
+    "devops"
+  ],
+  "description": "Quickly create environments using reusable templates and artifacts.",
+  "url": "https://azure.microsoft.com/en-us/products/devtest-lab/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Lab VMs can be reached via a public IP: each lab subnet defaults to \"Enable shared public IP = Yes\" (one public IP per subnet, load balancer assigns each VM a TCP port on the public IP that forwards to the VM's SSH port (Windows users connect via a downloaded RDP file), e.g. `contoso.westus3.cloudapp.azure.com:65013`). Subnet option \"Allow public IP creation\" controls per-VM public IPs. Private VMs (private IP only) can't be reached from the internet via RDP. The lab (management plane) is an ARM resource (`Microsoft.DevTestLab/labs`)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (DevTest Labs isn't in the Private Link availability table)."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – each lab gets a created VNet by default; you can add an existing VNet (same region/subscription as the lab, e.g. one connected via ExpressRoute or site-to-site VPN) and create lab VMs in it; per-subnet settings: use in VM creation, shared public IP, allow public IP creation, max VMs per user."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Remote desktop gateway (Azure Functions-based token auth; avoids exposing RDP ports; port 3389 or shared-IP port). Azure Bastion browser connection supported for lab VMs. ExpressRoute/VPN access via added VNet."
+    }
+  },
+  "caveats": "None noted beyond above.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-configure-vnet"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-shared-ip"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/devtest-labs/configure-lab-remote-desktop-gateway"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. The optional RDP gateway uses a TLS/SSL certificate and certificate-based token auth; the security baseline lists data-plane in-transit encryption as supported by default.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "lab-vm-remote-access-rdp-ssh-via-shared-public-ip-port",
+      "title": "Lab VM remote access - RDP/SSH via shared public IP (port-forwarded), per-VM public IP, private IP over ExpressRoute/VPN, Azure Bastion browser connection",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "RDP/SSH protocol security and Bastion transport not described in the pages checked. Baseline DP-3: data-plane in-transit encryption supported, enabled by default.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Lab management plane is ARM; no separate endpoint crypto statements.",
+      "sources": [
+        {
+          "title": "Security baseline for DevTest Labs > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-devtest-labs-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Shared IP",
+          "url": "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-shared-ip",
+          "role": "checked"
+        },
+        {
+          "title": "Configure lab VNet",
+          "url": "https://learn.microsoft.com/azure/devtest-labs/devtest-lab-configure-vnet",
+          "role": "checked"
+        },
+        {
+          "title": "Connect through browser",
+          "url": "https://learn.microsoft.com/azure/devtest-labs/connect-virtual-machine-through-browser",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "remote-desktop-gateway-https-with-azure-functions-token",
+      "title": "Remote Desktop Gateway (HTTPS) with Azure Functions token authentication",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Gateway requires a TLS/SSL certificate to handle HTTPS traffic; the Azure Function issues a token for certificate-based authentication using a signing certificate. TLS versions and algorithms not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Customer-managed gateway: crypto depends on the customer's Windows/RDS configuration.",
+      "sources": [
+        {
+          "title": "Configure a lab to use a Remote Desktop gateway > Gateway machine requirements",
+          "url": "https://learn.microsoft.com/azure/devtest-labs/configure-lab-remote-desktop-gateway#gateway-machine-requirements",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

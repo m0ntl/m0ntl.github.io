@@ -1,0 +1,188 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-files",
+  "name": "Azure Files",
+  "categories": [
+    "storage"
+  ],
+  "description": "Simple, secure and serverless enterprise-grade cloud file shares.",
+  "url": "https://azure.microsoft.com/en-us/products/storage/files/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – `<account>.file.core.windows.net` (classic file shares in storage accounts; `Microsoft.FileShares` shares have their own generated host name in `hostName`). SMB TCP 445 (many ISPs block outbound 445), NFS 2049, FileREST HTTPS 443. Public network access can be Disabled, or Enabled with network rules (VNet rules via service endpoints; IP rules for SMB/FileREST on classic shares – up to 400 each; Microsoft.FileShares doesn't support IP rules). Encrypted SMB 3.x allowed from inside/outside Azure; unencrypted SMB only from same region. NFS can't be reached from the internet (needs service endpoint or private endpoint). Routing preference (Microsoft default / internet) only for pay-as-you-go HDD shares in StorageV2."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "GA; all public and Gov regions. Sub-resource `file` for storage accounts (Gov `file`/`file_secondary`), `FileShare` for `Microsoft.FileShares/fileShares`; private DNS zone `privatelink.file.core.windows.net`. Works for SMB, NFS, FileREST and for Microsoft.FileShares shares. Public endpoint stays available until public access disabled. Private endpoint traffic isn't subject to the public-network-access setting, network rules or NSP."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Not injected."
+    },
+    "serviceEndpoints": {
+      "availability": "supported",
+      "text": "Yes – `Microsoft.Storage` (same region) / `Microsoft.Storage.Global` (any region); a subnet can have only one. Required for NFS from VNet via public endpoint. Up to 400 VNet rules (needs `joinViaServiceEndpoint` permission)."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "On-premises via VPN (S2S/P2S) or ExpressRoute private peering to the PE; DNS forwarding needed (Azure DNS Private Resolver or forwarder VM). SMB over QUIC (UDP 443) only via Windows Server cache + Azure File Sync. Network Security Perimeter supported for classic file shares only (Transition/Enforced modes; FileREST+OAuth for resource-to-resource). Trusted-service and resource-instance exceptions (classic only; not Microsoft.FileShares). Service tag `Storage`; Azure File Sync uses `StorageSyncService` tag."
+    }
+  },
+  "caveats": "Disabling public network access also blocks service-endpoint access. NFS uses network-based auth (no internet clients). Private endpoint doesn't restrict outbound traffic. Existing trusted-service exceptions remain after disabling public access.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented on any Azure Files endpoint. FileREST/HTTPS supports TLS 1.2 and 1.3; NFS uses a TLS 1.2/1.3 tunnel (AzNFS/stunnel); SMB uses SMB 3.x channel encryption (AES-GCM/CCM); SMB over QUIC uses TLS 1.3.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "filerest-over-https-443-account-file-core-windows-net-public",
+      "title": "FileREST over HTTPS (443) - <account>.file.core.windows.net (public, private endpoint `file`, service-endpoint paths)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS with TLS 1.2 or TLS 1.3; TLS 1.2 is the lowest (and highest settable) minimum; \"You can't set TLS 1.3 as the minimum\"; clients negotiate TLS 1.3 when supported. Cipher/group settings not exposed.",
+      "algorithms": {
+        "text": "None documented (TLS 1.3 supported; PQC not documented)"
+      },
+      "notes": "Microsoft.FileShares shares do not support FileREST. Docs describe encryption per protocol, not per connection path (public/PE/service endpoint).",
+      "sources": [
+        {
+          "title": "Configure encryption in transit for Azure Files > FileREST",
+          "url": "https://learn.microsoft.com/azure/storage/files/files-encryption-in-transit#filerest",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Files networking considerations > Encryption in transit",
+          "url": "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview#encryption-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "nfs-4-1-tcp-2049-via-aznfs-mount-helper-tls-tunnel",
+      "title": "NFS 4.1 (TCP 2049) via AzNFS mount helper TLS tunnel",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "stunnel TLS wrapper; \"the connection uses TLS 1.2 or TLS 1.3 with AES-256-GCM encryption\"; server certificate validated; Microsoft.FileShares requires encryption in transit by default; classic shares have \"Require Encryption in Transit for NFS\" setting. MACsec is also documented between datacenters.",
+      "algorithms": {
+        "text": "None documented. (stunnel log example shows TLSv1.3 TLS_AES_256_GCM_SHA384; no key-exchange group stated.)"
+      },
+      "notes": "PQ depends on the client-side stunnel/OpenSSL build, which the docs do not describe.",
+      "sources": [
+        {
+          "title": "Configure encryption in transit for Azure Files > NFS",
+          "url": "https://learn.microsoft.com/azure/storage/files/files-encryption-in-transit#nfs",
+          "role": "cited"
+        },
+        {
+          "title": "Mount NFS Azure file shares on Linux",
+          "url": "https://learn.microsoft.com/azure/storage/files/storage-files-how-to-mount-nfs-shares",
+          "role": "cited"
+        },
+        {
+          "title": "NFS Azure file shares",
+          "url": "https://learn.microsoft.com/azure/storage/files/files-nfs-protocol",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "smb-3-x-tcp-445-public-private-endpoint-service-endpoint-vpn",
+      "title": "SMB 3.x (TCP 445) - public, private endpoint, service endpoint, VPN/ExpressRoute paths",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "SMB 3.x channel encryption (AES-256-GCM, AES-128-GCM, AES-128-CCM); SMB 2.1 rejected when encryption is required; maximum algorithm depends on client OS.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Encrypted SMB 3.x allowed from outside Azure; unencrypted SMB only same-region.",
+      "sources": [
+        {
+          "title": "SMB Azure file shares > Security / Encryption in transit",
+          "url": "https://learn.microsoft.com/azure/storage/files/files-smb-protocol#encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Configure encryption in transit for Azure Files > SMB",
+          "url": "https://learn.microsoft.com/azure/storage/files/files-encryption-in-transit#smb",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "smb-over-quic-udp-443-on-a-windows-server-azure-file-sync",
+      "title": "SMB over QUIC (UDP 443) on a Windows Server (Azure File Sync server endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "QUIC; \"The server certificate creates a TLS 1.3-encrypted tunnel over ... UDP port 443\".",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "This is a Windows Server (cache) endpoint, not the Azure Files service endpoint itself.",
+      "sources": [
+        {
+          "title": "Azure File Sync networking > SMB over QUIC",
+          "url": "https://learn.microsoft.com/azure/storage/file-sync/file-sync-networking-overview#smb-over-quic",
+          "role": "cited"
+        },
+        {
+          "title": "SMB over QUIC (Windows Server)",
+          "url": "https://learn.microsoft.com/windows-server/storage/file-server/smb-over-quic",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

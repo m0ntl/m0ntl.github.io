@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "nutanix-cloud-clusters",
+  "name": "Nutanix Cloud Clusters",
+  "categories": [
+    "compute"
+  ],
+  "description": "Optimize costs and simplify scale, flexibility, app migration, and disaster recovery for your Nutanix workloads.",
+  "url": "https://azure.microsoft.com/en-us/products/nutanix",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented as public. NC2 on Azure runs Nutanix AHV/AOS on Azure bare-metal nodes with Prism Central/Prism Element; management reached over private connectivity (VNet, VPN Gateway/ExpressRoute)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "Nodes reside in a delegated subnet (special BareMetal construct) in your VNet; Prism Central sits in the VNet; Nutanix Flow handles SDN. Connectivity patterns documented: local VNet, same-region peered VNet, cross-region peered VNet with Virtual WAN (without vWAN: not supported), on-premises via ExpressRoute (Global and Local; FastPath not supported) or VPN Gateway, spoke VNet over gateway transit."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "ExpressRoute gateway or VPN gateway (hub VNet) as entry from on-premises; Virtual WAN supported."
+    }
+  },
+  "caveats": "Licensing via Nutanix (BYO CBL) or Azure Marketplace; detailed port requirements not in reviewed pages.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/nutanix/architecture"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/nutanix/about-nc2-on-azure"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Azure docs for NC2 cover network architecture only; no TLS/PQC statements; no PQ findings.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "internal",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "prism-central-prism-element-management-and-cluster-networking",
+      "title": "Prism Central / Prism Element management and cluster networking in the delegated bare-metal subnet (private, reached over VNet, VPN Gateway or ExpressRoute)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented (no protocol/TLS description in the Microsoft NC2 docs; Nutanix product documentation is outside the allowed sources)",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Scan of all NC2 docs (azure-docs `articles/nutanix`) for PQ terms and TLS terms: no matches.",
+      "sources": [
+        {
+          "title": "NC2 on Azure architecture",
+          "url": "https://learn.microsoft.com/azure/nutanix/architecture",
+          "role": "checked"
+        },
+        {
+          "title": "About Nutanix Cloud Clusters on Azure",
+          "url": "https://learn.microsoft.com/azure/nutanix/about-nc2-on-azure",
+          "role": "checked"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-connectivity-expressroute-global-local-vpn-gateway",
+      "title": "Hybrid connectivity (ExpressRoute Global/Local, VPN Gateway, Virtual WAN; ExpressRoute FastPath not supported)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "ExpressRoute Direct MACsec (GCM-AES-128/256, XPN variants) and IPsec documented in ExpressRoute docs; NC2 docs do not tie them to NC2",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "sources": [
+        {
+          "title": "About encryption for Azure ExpressRoute > Which cipher suites are supported for encryption?",
+          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
+          "role": "cited"
+        },
+        {
+          "title": "NC2 on Azure architecture",
+          "url": "https://learn.microsoft.com/azure/nutanix/architecture",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

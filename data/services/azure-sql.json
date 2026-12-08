@@ -1,0 +1,152 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-sql",
+  "name": "Azure SQL",
+  "categories": [
+    "databases"
+  ],
+  "description": "Migrate, modernize, and innovate on the modern SQL family of cloud databases.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-sql/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Umbrella for the SQL family; networking differs per deployment option – see **Azure SQL Database** (logical server public endpoint `<server>.database.windows.net`, port 1433) and **Azure SQL Managed Instance** (VNet-local endpoint by default, optional public endpoint on port 3342) below. SQL Server on Azure VMs (also in the Azure SQL family) is not documented in the pages consulted."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "SQL Database: yes (group `sqlServer`, zone `privatelink.database.windows.net`). SQL Managed Instance: yes (group `managedInstance`, zone `privatelink.{dnsPrefix}.database.windows.net`)."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "SQL Managed Instance is injected into a dedicated delegated subnet; SQL Database is not."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "SQL Database: `Microsoft.Sql`. SQL Managed Instance: not documented as a service-endpoint target."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "See sub-entries."
+    }
+  },
+  "caveats": "See sub-entries.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/network-access-controls-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/connectivity-architecture-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Umbrella for SQL Database, SQL Managed Instance and SQL on Azure VMs; no PQC documented for any. TLS 1.2/1.3 documented for the PaaS options (see below); SQL Server 2025 documents TLS 1.3 with TDS 8.0 for the VM option.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-sql-database-endpoints-server-database-windows-net-public",
+      "title": "Azure SQL Database endpoints (`<server>.database.windows.net`, public/private/service-endpoint paths)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "See \"Azure SQL Database\" entry below (TDS over TLS 1.2 and 1.3; min TLS 1.2).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Details under the Azure SQL Database entry.",
+      "sources": [
+        {
+          "title": "Azure SQL security overview > Transport Layer Security (encryption-in-transit)",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/security-overview#transport-layer-security-encryption-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Connectivity settings > Minimum TLS version",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/connectivity-settings#minimum-tls-version",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "azure-sql-managed-instance-endpoints-vnet-local-public-3342",
+      "title": "Azure SQL Managed Instance endpoints (VNet-local, public 3342, private endpoint)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "See \"Azure SQL Managed Instance\" entry below (TLS enforced; min TLS 1.2).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Details under the Managed Instance entry.",
+      "sources": [
+        {
+          "title": "Azure SQL security overview > Transport Layer Security (encryption-in-transit)",
+          "url": "https://learn.microsoft.com/azure/azure-sql/database/security-overview#transport-layer-security-encryption-in-transit",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "sql-server-on-azure-vms-customer-managed-sql-server-endpoint",
+      "title": "SQL Server on Azure VMs (customer-managed SQL Server endpoint, TDS 1433)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Under SQL Server (the engine): SQL Server 2025 adds \"TLS 1.3 encryption with TDS 8.0\" for several components; OLE DB driver supports TLS 1.3 with TDS 8.0 strict encryption. No PQC statements.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Depends on the SQL Server version and OS TLS stack the customer runs; Azure-specific networking for SQL VMs was not covered by the batch connectivity block.",
+      "sources": [
+        {
+          "title": "What's new in SQL Server 2025 > Security",
+          "url": "https://learn.microsoft.com/sql/sql-server/what-s-new-in-sql-server-2025",
+          "role": "cited"
+        },
+        {
+          "title": "Encrypt connections to SQL Server",
+          "url": "https://learn.microsoft.com/sql/database-engine/configure-windows/configure-sql-server-encryption",
+          "role": "cited"
+        },
+        {
+          "title": "OLE DB driver release notes",
+          "url": "https://learn.microsoft.com/sql/connect/oledb/release-notes-for-oledb-driver-for-sql-server",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

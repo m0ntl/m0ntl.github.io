@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-deployment-environments",
+  "name": "Azure Deployment Environments",
+  "categories": [
+    "developer-tools",
+    "devops"
+  ],
+  "description": "Quickly spin up app infrastructure environments with project-based templates.",
+  "url": "https://azure.microsoft.com/en-us/products/deployment-environments/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (no networking article for ADE in the docs; it is a dev center/project management service accessed via Azure portal/CLI/ARM)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented (not in the Private Link availability list)."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented. Environments are deployed by the service into your target deployment subscriptions using a managed identity attached to the dev center/project (Contributor + User Access Administrator on the deployment subscriptions); resources inside environments are subject to whatever networking your templates define."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Managed identity (system- or user-assigned) is used to deploy on behalf of developers and to access catalogs (e.g., Key Vault secret for private repos). Network paths for catalog access: Not documented."
+    }
+  },
+  "caveats": "Azure Deployment Environments retires on February 22, 2027 (Dev Box retires separately on Sept 18, 2028; Managed DevOps Pools unaffected).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/deployment-environments/overview-what-is-azure-deployment-environments"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/deployment-environments/concept-environments-key-concepts"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/deployment-environments/how-to-configure-managed-identity"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented - the ADE docs contain no TLS, encryption-in-transit or PQC statements for any endpoint.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "internal",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internal (1) with moderate impact (1): 1 + 1 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-management-endpoint-azure-portal-cli-arm-to-dev-center",
+      "title": "Public management endpoint (Azure portal / CLI / ARM to dev center and project) and service-to-subscription deployment using managed identity",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No networking article exists for ADE; not a Private Link target; no VNet injection documented. Service retires February 22, 2027 per the retirement guide. All 32 ADE articles (plus 6 includes) in MicrosoftDocs/azure-docs were scanned for TLS / quantum / cipher / MLKEM terms with no hits. Azure-wide statement (not ADE specific) is TLS 1.2 or later.",
+      "sources": [
+        {
+          "title": "What is Azure Deployment Environments?",
+          "url": "https://learn.microsoft.com/azure/deployment-environments/overview-what-is-azure-deployment-environments",
+          "role": "checked"
+        },
+        {
+          "title": "Key concepts",
+          "url": "https://learn.microsoft.com/azure/deployment-environments/concept-environments-key-concepts",
+          "role": "checked"
+        },
+        {
+          "title": "Configure managed identity",
+          "url": "https://learn.microsoft.com/azure/deployment-environments/how-to-configure-managed-identity",
+          "role": "checked"
+        },
+        {
+          "title": "ADE retirement guide",
+          "url": "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide",
+          "role": "checked"
+        },
+        {
+          "title": "Azure encryption overview > TLS encryption",
+          "url": "https://learn.microsoft.com/azure/security/fundamentals/encryption-overview#tls-encryption",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-iot-edge",
+  "name": "Azure IoT Edge",
+  "categories": [
+    "hybrid-multicloud",
+    "internet-of-things"
+  ],
+  "description": "Extend cloud intelligence and analytics to edge devices.",
+  "url": "https://azure.microsoft.com/en-us/products/iot-edge/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Software runtime on your own devices; no inbound public endpoint. All communication channels to the cloud are outbound. Firewall starting list (outbound TCP): `*.azure-devices.net` 5671 (AMQP)/8883 (MQTT)/443 (via WebSocket); `global.azure-devices-provisioning.net` 443 (optional DPS); `mcr.microsoft.com` 443; `*.data.mcr.microsoft.com` 443; `*.cdn.azcr.io` 443; `*.azurecr.io` 443; `*.blob.core.windows.net` 443; `*.docker.io` optional; identity service version check `aka.ms`, `raw.githubusercontent.com` 443. Default upstream protocol AMQP; `AmqpWs` for proxies. Use FQDNs (IoT Hub IP can change). Gateway scenarios: child devices connect to the IoT Edge gateway by hostname/FQDN/IP on local network."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "IoT Edge itself isn't a Private Link target; IoT Hub, DPS, Azure Container Registry and Blob Storage private endpoints are used. Must configure IoT Edge to use private-endpoint FQDNs (`<hub>.privatelink.azure-devices.net`, `global.privatelink.azure-devices-provisioning.net`, `<registry>.privatelink.azurecr.io`, `<account>.privatelink.blob.core.windows.net`) or modules fail after public access is disabled; requires private DNS zones linked to VNet and DNS Private Resolver for on-prem."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable (device-side runtime); IoT Edge for Linux on Windows has its own networking docs (not reviewed in detail)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Proxy support (HTTPS_PROXY for daemons/edgeAgent/edgeHub); ExpressRoute or S2S VPN plus Private Link for isolated factory networks; can pull runtime images from private registry instead of MCR; service tag `AzureIoTHub` (outbound) listed for IoT Hub."
+    }
+  },
+  "caveats": "Public hostnames fail once public access is disabled on IoT Hub/DPS/ACR/Storage; DNS must resolve private FQDNs. Some proxies block AMQP ports.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/iot-edge/using-private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-edge/production-checklist"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-edge/how-to-configure-proxy-support"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/iot-edge/iot-edge-as-gateway"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. The IoT Edge-to-IoT Hub path is documented (in IoT Hub docs) as TLS 1.2 with ECDHE cipher suites on the classic `<hub>.azure-devices.net` endpoint (TLS 1.3 only on IoT Hub's newer device/service endpoints, which IoT Edge docs don't reference); the IoT Edge hub local gateway is documented as TLS-only without versions.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "internet-facing",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with moderate impact (1): 3 + 1 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "outbound-to-iot-hub-azure-devices-net-amqp-5671-mqtt-8883-or",
+      "title": "Outbound to IoT Hub (`*.azure-devices.net`: AMQP 5671, MQTT 8883, or WebSockets 443) and DPS (`global.azure-devices-provisioning.net` 443), incl. private-endpoint FQDNs (`*.privatelink.azure-devices.net`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "IoT Edge uses the TLS handshake with mutual TLS to IoT Hub (server cert chain from DigiCert Global Root G2). IoT Hub docs: TLS 1.0/1.1 ended on Aug 31, 2025; TLS 1.2 is supported and can be enforced via `minTlsVersion` 1.2 (\"TLS 1.2 or higher\"); supported cipher suites are ECDHE-ECDSA/ECDHE-RSA with AES-GCM and AES-CBC-SHA256/384; the client must send a `supported_groups` extension with a valid group. The classic `<hub>.azure-devices.net` endpoint is TLS 1.2; TLS 1.3 is documented only for the `<hub>.device.azure-devices.net` / `<hub>.service.azure-devices.net` endpoints. PQ groups are not mentioned.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "TLS details come from IoT Hub docs, which the IoT Edge certificate article links to; they are not IoT Edge-specific. Private Link changes the network path only.",
+      "sources": [
+        {
+          "title": "IoT Edge certificates > Device verifies IoT Hub identity",
+          "url": "https://learn.microsoft.com/azure/iot-edge/iot-edge-certs#device-verifies-iot-hub-identity",
+          "role": "cited"
+        },
+        {
+          "title": "TLS support in IoT Hub > Cipher suites",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-support#cipher-suites",
+          "role": "cited"
+        },
+        {
+          "title": "TLS support in IoT Hub > TLS 1.3 support",
+          "url": "https://learn.microsoft.com/azure/iot-hub/iot-hub-tls-support#tls-13-support",
+          "role": "cited"
+        },
+        {
+          "title": "IoT Edge with Private Link",
+          "url": "https://learn.microsoft.com/azure/iot-edge/using-private-link",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "iot-edge-hub-as-local-gateway-downstream-devices-connect-on",
+      "title": "IoT Edge hub as local gateway (downstream devices connect on 8883 MQTTS / 5671 AMQPS / 443)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "By default the IoT Edge hub accepts only TLS-secured connections; it presents its certificate chain during the TLS handshake. TLS versions, ciphers and groups are not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Device-side software runtime; crypto stack depends on the OS/runtime on the device.",
+      "sources": [
+        {
+          "title": "The Azure IoT Edge runtime > Secure connections (TLS)",
+          "url": "https://learn.microsoft.com/azure/iot-edge/iot-edge-runtime#secure-connections-tls",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "other-outbound-mcr-mcr-microsoft-com-data-mcr-microsoft-com-acr",
+      "title": "Other outbound (MCR `mcr.microsoft.com`, `*.data.mcr.microsoft.com`, ACR `*.azurecr.io`, Blob `*.blob.core.windows.net`, proxy / ExpressRoute / VPN paths)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS 443 / proxies documented; TLS-inspecting proxies break trust unless the proxy root is trusted. No versions or algorithms stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "All 118 IoT Edge articles in MicrosoftDocs/azure-docs were scanned for TLS / quantum / cipher / MLKEM terms; no PQC statements appear.",
+      "sources": [
+        {
+          "title": "Configure proxy support > Working with traffic inspecting proxies",
+          "url": "https://learn.microsoft.com/azure/iot-edge/how-to-configure-proxy-support#working-with-traffic-inspecting-proxies",
+          "role": "checked"
+        },
+        {
+          "title": "Production checklist",
+          "url": "https://learn.microsoft.com/azure/iot-edge/production-checklist",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "github-copilot",
+  "name": "GitHub Copilot",
+  "categories": [
+    "devops"
+  ],
+  "description": "Increase software development velocity and inspire continuous innovation with GitHub Copilot, the world’s most widely adopted AI developer tool.",
+  "url": "https://azure.microsoft.com/en-us/products/github/Copilot",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented in the permitted sources (GitHub Copilot allowlist reference is on docs.github.com, outside allowed list, not used)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented in permitted sources."
+    }
+  },
+  "caveats": "SaaS developer tool, not an Azure network resource.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/availability",
+      "note": "confirms not listed"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented in the permitted Microsoft-managed docs (GitHub's own network/allow-list documentation is outside the allowed sources).",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 2,
+      "exposure": "customer-network",
+      "impact": "moderate",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-saas-endpoints-copilot-service-apis-used-by-ides-cli-and",
+      "title": "Public SaaS endpoints (Copilot service APIs used by IDEs, CLI and github.com)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented in allowed sources.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "SaaS developer tool, not an Azure network resource; not in the Azure Private Link availability list.",
+      "sources": [
+        {
+          "title": "GitHub Copilot (azure.microsoft.com)",
+          "url": "https://azure.microsoft.com/en-us/products/github/Copilot",
+          "role": "checked"
+        },
+        {
+          "title": "Azure Private Link availability",
+          "url": "https://learn.microsoft.com/azure/private-link/availability",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-site-recovery",
+  "name": "Azure Site Recovery",
+  "categories": [
+    "management-and-governance",
+    "migration"
+  ],
+  "description": "Keep your business running with built-in disaster recovery service.",
+  "url": "https://azure.microsoft.com/en-us/products/site-recovery/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Replication/control traffic goes to public Site Recovery endpoints over HTTPS 443 (Recovery Services vault). Azure-to-Azure URL allow-list when using URL-based firewall/proxy: `*.blob.core.windows.net` (cache storage), `login.microsoftonline.com`, `*.hypervrecoverymanager.windowsazure.com`, `*.servicebus.windows.net` (monitoring/diagnostics), `*.vault.azure.net` (ADE VMs via portal), `*.automation.ext.azure.com` (mobility agent auto-upgrade). Without private endpoints the vault accepts connections from any network; creating a private endpoint locks the vault to networks with private endpoints."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Yes (Azure-to-Azure replication). Supported in all Azure Commercial and Government regions. Resource `Microsoft.RecoveryServices/vaults`, group ID `AzureSiteRecovery` (shared vault type with Azure Backup). Private DNS zone `privatelink.siterecovery.windowsazure.com` (US Gov: `privatelink.siterecovery.windowsazure.us`), plus blob zone for cache storage if used. Needs a vault managed identity with storage permissions, at least 9 IPs in source and recovery subnets (5 private links for the microservices + 2 at replication enablement + 1 extra if cache storage uses private endpoints); only dynamic IPs; cache/log storage private endpoints optional but only GPv2 and needed for traffic to stay private."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented as injection. Site Recovery uses mobility agent/extension in VMs; network mapping, NSG and failover networking are configured separately."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented for Site Recovery in the service endpoints overview."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags (outbound 443): `Storage.<source region>`, `AzureActiveDirectory`, `EventHub.<region>` (monitoring), `AzureSiteRecovery`, `AzureKeyVault` (ADE via portal), `GuestAndHybridManagement` (agent auto-upgrade). On-premises (VMware/Hyper-V/physical) to Azure supports site-to-site VPN/ExpressRoute for failover connectivity (subnets must not overlap)."
+    }
+  },
+  "caveats": "Private endpoints can only be created on new vaults with no items; create in the documented sequence or recreate vault. Microsoft Entra ID doesn't support private endpoints—allow outbound separately. Automation account cloud jobs can't use PE-secured resources, so auto-upgrade of the agent via automation account can't use private endpoints. Without a storage private endpoint, replication traffic transits Site Recovery public endpoints. Private-endpoint documentation covers Azure-to-Azure; on-premises Not documented here.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-replication-private-endpoints"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-about-networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/site-recovery/concepts-on-premises-to-azure-networking"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented. Docs state Site Recovery uses TLS 1.2 (highest version supported by both sides is negotiated) and that replication data is encrypted in transit (HTTPS); TLS 1.3 and PQ key exchange not mentioned.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Replicates complete virtual machines between regions or sites."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-https-443-recovery-services-vault",
+      "title": "Public endpoints - HTTPS 443 (Recovery Services vault `*.hypervrecoverymanager.windowsazure.com`, cache storage `*.blob.core.windows.net`, Entra ID, Service Bus/Event Hubs monitoring)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "\"Azure Site Recovery now uses TLS 1.2 protocol\"; \"the highest protocol version supported by both the client and server is negotiated\". Replicated application data goes to Azure storage over HTTPS; encryption in transit and at rest supported. Baseline: in-transit encryption on by default. No cipher/group settings. The Azure-to-Azure support matrix lists \"FIPS encryption: Not supported\" for replicated-machine storage.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Negotiation wording does not state that TLS 1.3 is supported.",
+      "sources": [
+        {
+          "title": "Transport Layer Security in Azure Site Recovery",
+          "url": "https://learn.microsoft.com/azure/site-recovery/transport-layer-security",
+          "role": "cited"
+        },
+        {
+          "title": "Transport Layer Security in Azure Site Recovery > What determines the encryption protocol used?",
+          "url": "https://learn.microsoft.com/azure/site-recovery/transport-layer-security#what-determines-the-encryption-protocol-used",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Site Recovery general questions > Does Site Recovery encrypt replication?",
+          "url": "https://learn.microsoft.com/azure/site-recovery/site-recovery-faq#does-site-recovery-encrypt-replication-",
+          "role": "cited"
+        },
+        {
+          "title": "Azure-to-Azure support matrix > Replicated machines: Storage",
+          "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix#replicated-machines---storage",
+          "role": "cited"
+        },
+        {
+          "title": "Azure security baseline for Site Recovery > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/site-recovery-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs articles/site-recovery (searched, no PQC terms)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/site-recovery",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-endpoints-azuresiterecovery-cache-log-storage-private",
+      "title": "Private endpoints (`AzureSiteRecovery`, cache/log storage private endpoints; Azure-to-Azure)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Same HTTPS/TLS 1.2 channel over private IPs; the private-endpoint docs describe network/DNS/IP setup only.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Entra ID has no private endpoint and stays on its public endpoint.",
+      "sources": [
+        {
+          "title": "Enable replication for Azure VMs with private endpoints",
+          "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-replication-private-endpoints",
+          "role": "checked"
+        },
+        {
+          "title": "Transport Layer Security in Azure Site Recovery",
+          "url": "https://learn.microsoft.com/azure/site-recovery/transport-layer-security",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    },
+    {
+      "id": "on-premises-vmware-hyper-v-physical-replication-to-azure-over",
+      "title": "On-premises (VMware/Hyper-V/physical) replication to Azure over public endpoint or site-to-site VPN / ExpressRoute",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS/TLS 1.2 to Azure; replication \"over a public endpoint\" by default, or over S2S VPN/ExpressRoute. VPN/ExpressRoute encryption (IPsec/IKE) algorithms are not described in Site Recovery docs. Replication appliance: don't enable FIPS mode.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "See VPN Gateway / ExpressRoute entries for transport crypto.",
+      "sources": [
+        {
+          "title": "Hyper-V to Azure common questions > Can I replicate to Azure with a site-to-site VPN?",
+          "url": "https://learn.microsoft.com/azure/site-recovery/hyper-v-azure-common-questions#can-i-replicate-to-azure-with-a-site-to-site-vpn",
+          "role": "cited"
+        },
+        {
+          "title": "Replication appliance support matrix > Software requirements",
+          "url": "https://learn.microsoft.com/azure/site-recovery/replication-appliance-support-matrix#software-requirements",
+          "role": "cited"
+        },
+        {
+          "title": "On-premises to Azure networking",
+          "url": "https://learn.microsoft.com/azure/site-recovery/concepts-on-premises-to-azure-networking",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

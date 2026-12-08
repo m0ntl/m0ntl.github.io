@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-managed-applications",
+  "name": "Azure Managed Applications",
+  "categories": [
+    "management-and-governance"
+  ],
+  "description": "Simplify management of cloud offerings.",
+  "url": "https://azure.microsoft.com/en-us/products/managed-applications/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Control-plane offering (`Microsoft.Solutions` applications/definitions via ARM). A managed application deploys resources into a managed resource group in the consumer's subscription; any public endpoints are those of the deployed resources, defined by the publisher's template. No Managed Applications-specific endpoint/firewall documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented for Managed Applications itself. The security baseline marks Private Link as supported (customer-configured) with the note that managed applications deploy underlying resources and their features, so private endpoints depend on the services in the application's template."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Supported via template design: the UI element `Microsoft.Network.VirtualNetworkCombo` lets the consumer choose a new or existing VNet/subnets (existing VNet can be outside the managed resource group; creating subnets in an existing VNet isn't supported; subnet size/availability constraints apply). Example: \"Use existing virtual network with Azure Managed Applications\"."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Publisher access to the managed resource group via role/JIT; the customer has limited access to managed resource group resources by default. Network exposure depends entirely on the deployed resources."
+    }
+  },
+  "caveats": "No Managed Applications-specific firewall/private-link/service-tag guidance; the security baseline gives only generic guidance (deploy private endpoints / disable public access on the underlying resources).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/existing-vnet-integration"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/microsoft-network-virtualnetworkcombo"
+    },
+    {
+      "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/managed-applications-security-baseline"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Control-plane service; the baseline states in-transit encryption is on by default with no protocol/PQ detail. Crypto of deployed resources depends on each resource's own docs.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "control-plane-via-azure-resource-manager-microsoft-solutions",
+      "title": "Control plane via Azure Resource Manager (`Microsoft.Solutions`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Baseline: data-in-transit encryption supported and enabled by default, Microsoft-managed; no TLS version/cipher/PQ detail. ARM minimum TLS 1.2 per ARM docs.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Managed Applications has no endpoint of its own.",
+      "sources": [
+        {
+          "title": "Azure security baseline for Azure Managed Applications > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/managed-applications-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Managed Applications overview",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/overview",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(ARM TLS 1.2 minimum; no PQC content); page checked (no TLS/PQC content)"
+    },
+    {
+      "id": "resources-deployed-into-the-managed-resource-group-consumer",
+      "title": "Resources deployed into the managed resource group / consumer VNet (publisher-defined endpoints)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented - determined entirely by the deployed resource types.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Assess via each deployed service's own entry.",
+      "sources": [
+        {
+          "title": "Use existing virtual network with Azure Managed Applications",
+          "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/existing-vnet-integration",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(checked: no TLS/PQC content)"
+    }
+  ]
+}

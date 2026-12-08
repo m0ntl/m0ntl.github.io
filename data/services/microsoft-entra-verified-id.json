@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "microsoft-entra-verified-id",
+  "name": "Microsoft Entra Verified ID",
+  "categories": [
+    "identity"
+  ],
+  "description": "Build unique user-owned identity scenarios designed for trustworthy, secure, and efficient interactions between people and organizations.",
+  "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-verified-id",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Multitenant SaaS; Request Service REST API `https://verifiedid.did.msidentity.com/v1.0/...` over HTTPS. Your callback URL must point to a reachable endpoint on the internet (IPv4, IPv6 or DNS name) otherwise the service returns an unreadable-callback error; wallet-facing endpoints must be publicly accessible. Service deployed in West Europe, North Europe, West US 2, West Central US, Australia and Japan. No IP firewall / public-access toggle documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not listed in [X1]; Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Optional customer Azure Key Vault (manual setup) for keys; `*.msidentity.com` in the portal allow-list. No dedicated service tag in [X4]."
+    }
+  },
+  "caveats": "Callback hosts that are internal-only won't work.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/entra/verified-id/presentation-request-api"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/verified-id/plan-verification-solution"
+    },
+    {
+      "url": "https://learn.microsoft.com/entra/verified-id/verifiable-credentials-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "Classical only for credential signing (secp256k1 / P-256 / Ed25519 documented); no PQC and no TLS version statements for the Request Service API.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 2 relevant endpoints with documented evidence (endpoint scores 1). 1 other endpoint is not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4. Signed verifiable credentials; signature algorithms are a quantum target."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-request-service-rest-api-verifiedid-did",
+      "title": "Public endpoint – Request Service REST API (`verifiedid.did.msidentity.com`) and wallet-facing HTTPS endpoints",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS required (callback/DID endpoints must be public HTTPS with a valid TLS/SSL certificate); TLS version/cipher/group not documented",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Multi-tenant SaaS; no private endpoint documented.",
+      "sources": [
+        {
+          "title": "Verify with the Request Service REST API / Plan your verification solution",
+          "url": "https://learn.microsoft.com/entra/verified-id/plan-verification-solution",
+          "role": "checked"
+        },
+        {
+          "title": "Configure your domain (did-configuration.json over HTTPS)",
+          "url": "https://learn.microsoft.com/entra/verified-id/how-to-dnsbind",
+          "role": "checked"
+        },
+        {
+          "title": "entra-docs/docs/verified-id",
+          "url": "https://github.com/MicrosoftDocs/entra-docs/tree/main/docs/verified-id",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "(searched, no PQC matches)"
+    },
+    {
+      "id": "verifiable-credential-signing-keys-application-layer-key-stored",
+      "title": "Verifiable-credential signing keys (application-layer, key stored in Azure Key Vault) – not a transport endpoint",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "JWT signing algorithms supported: ES256K (secp256k1), EdDSA (Ed25519), ES256 (P-256); P-256 is the default for new authorities since Feb 2024; P-256K is not FIPS-compliant and may be discontinued",
+      "algorithms": {
+        "text": "None (no ML-DSA/SLH-DSA signature option documented); docs say \"Other cryptographic signature schemas … are also being evaluated\""
+      },
+      "notes": "Quick Setup authorities use P-256; Advanced Setup authorities created before Feb 2024 may still use secp256k1.",
+      "sources": [
+        {
+          "title": "Verifiable credentials standards > Supported algorithms",
+          "url": "https://learn.microsoft.com/entra/verified-id/verifiable-credentials-standards#supported-algorithms",
+          "role": "cited"
+        },
+        {
+          "title": "Plan your verification solution > Key management",
+          "url": "https://learn.microsoft.com/entra/verified-id/plan-verification-solution",
+          "role": "cited"
+        },
+        {
+          "title": "Upgrade signing key to become FIPS compliant",
+          "url": "https://learn.microsoft.com/entra/verified-id/signing-key-upgrade",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

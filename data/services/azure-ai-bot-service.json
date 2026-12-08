@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-ai-bot-service",
+  "name": "Azure AI Bot Service",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Create bots and connect them across channels.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-bot-service/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Bot Framework services are public (`*.botframework.com` channel endpoints, e.g. `directline.botframework.com`, `token.botframework.com`, `login.botframework.com`); the bot's messaging endpoint must be a publicly accessible HTTPS endpoint (FAQ). Inbound IP allow-listing for the Connector isn't supported (\"no list of IP addresses or DNS names\"). Public network access can be disabled when using private endpoints with the Direct Line App Service extension. HTTPS."
+    },
+    "privateEndpoint": {
+      "availability": "conditional",
+      "text": "Supported, GA, all public regions – but only with the Direct Line App Service extension ([PL]). Resource type `Microsoft.BotService/botServices`; sub-resources `Bot` and `Token`; private DNS zones `privatelink.directline.botframework.com` (Bot) and `privatelink.token.botframework.com` (Token); generated names like `<bot>.botplinks.botframework.com` and `<bot>.bottoken.botframework.com`."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "The Bot Service itself is not deployed into a VNet (security baseline: \"Service can be deployed into customer's virtual network: False\"). Isolation is done by hosting the bot endpoint on App Service with VNet integration + a second subnet for the PE + NSG (DenyAllInternetOutbound) and the Direct Line App Service extension; prerequisites: Bot Framework SDK C#/JS ≥ 4.16, named pipes enabled, Web Chat client. Baseline marks VNet integration and NSG support as supported (customer-configured, not default)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tag `AzureBotService` (direction Both, not regional) – Microsoft now recommends the service-tag method for network isolation over DL-ASE (since 2023-09-01); DL-ASE \"should be limited to highly specific scenarios\". Outbound allow-list for a firewalled bot: login.botframework.com, login.microsoftonline.com, *.botframework.com (or `<channel>.botframework.com`), state.botframework.com, login.windows.net, login.windows.com, sts.windows.net, plus channel-specific URLs. User authentication needs the token endpoint reachable (service tag or Token PE)."
+    }
+  },
+  "caveats": "Private endpoints only via Direct Line App Service extension; LUIS referenced in FAQ is retired (1 Oct 2025 per FAQ note).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/bot-service/dl-network-isolation-concept"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/bot-service/dl-network-isolation-how-to"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/bot-service/bot-service-resources-faq-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/bot-service-security-baseline"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; docs only state data-in-transit encryption is supported and on by default.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "internet-facing",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-botframework-com-channel-direct-line",
+      "title": "Public endpoint – HTTPS (`*.botframework.com` channel/Direct Line/token endpoints; bot messaging endpoint must be public HTTPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; baseline: data-in-transit encryption for the data plane \"Supported\", enabled by default, Microsoft-managed. The baseline's reference link is titled \"Azure Bot Service enforcing TLS 1.2\" (the link target is an Azure Updates page, not used as evidence). TLS 1.3 not documented; no cipher/group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Bot Service itself is not VNet-deployable (baseline).",
+      "sources": [
+        {
+          "title": "Azure Bot Service security baseline > DP-3: Encrypt sensitive data in transit",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/bot-service-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Security FAQ",
+          "url": "https://learn.microsoft.com/azure/bot-service/bot-service-resources-faq-security",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "private-endpoint-direct-line-app-service-extension-sub",
+      "title": "Private endpoint (Direct Line App Service extension; sub-resources Bot and Token)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; no TLS version/cipher statement for the private path.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Requires the Direct Line App Service extension; the bot endpoint is hosted on App Service, whose own PQ hybrid key exchange (X25519MLKEM768, front end only) is documented separately in the App Service TLS article and was not stated to apply to this Bot Service path.",
+      "sources": [
+        {
+          "title": "Direct Line network isolation concepts",
+          "url": "https://learn.microsoft.com/azure/bot-service/dl-network-isolation-concept",
+          "role": "checked"
+        },
+        {
+          "title": "Bot Service security baseline",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/bot-service-security-baseline",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

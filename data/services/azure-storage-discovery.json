@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-storage-discovery",
+  "name": "Azure Storage Discovery",
+  "categories": [
+    "storage"
+  ],
+  "description": "Unlock storage insights with Azure Storage Discovery. Gain visibility with Azure storage monitoring and hone your data strategy with storage solutions insights.",
+  "url": "https://azure.microsoft.com/en-us/products/storage-discovery",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Managed Azure Resource Manager resource (a \"Storage discovery workspace\") – fully managed service that computes and hosts insights, viewed in the Azure portal; workspace can cover up to 1 million storage accounts across subscriptions/regions in the same Entra tenant. Network exposure (endpoints, firewall behavior): Not documented."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented (\"no other infrastructure needs to be deployed\")."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented (no mention of how it reads metrics from storage accounts behind firewalls/private endpoints)."
+    }
+  },
+  "caveats": "Covers Blob Storage and Data Lake Storage estates; free and paid plans; public-cloud regions only per deployment-planning doc.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/storage-discovery/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/storage-discovery/deployment-planning"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "Not documented. Managed ARM workspace/portal experience; docs give no endpoint, TLS or PQC details.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 1,
+      "exposure": "customer-network",
+      "impact": "low",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "management-plane-storage-discovery-workspace-arm-resource",
+      "title": "Management plane - Storage Discovery workspace (ARM resource viewed in the Azure portal)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented; the fully managed service reads storage metadata without customer-visible network endpoints.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "No private endpoint, firewall or transport-crypto statements. Searched storage-discovery docs for TLS/HTTPS/encrypt (only \"encryption type\" as a reported metric).",
+      "sources": [
+        {
+          "title": "Azure Storage Discovery overview",
+          "url": "https://learn.microsoft.com/azure/storage-discovery/overview",
+          "role": "checked"
+        },
+        {
+          "title": "Deployment planning",
+          "url": "https://learn.microsoft.com/azure/storage-discovery/deployment-planning",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked (no TLS/PQC content)"
+    }
+  ]
+}

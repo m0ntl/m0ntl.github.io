@@ -1,0 +1,241 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-front-door",
+  "name": "Azure Front Door",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "description": "Modern cloud CDN that delivers optimized experiences to your users anywhere.",
+  "url": "https://azure.microsoft.com/en-us/products/frontdoor/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes – global anycast edge (public `*.azurefd.net` endpoints/custom domains); supports HTTP, HTTPS, HTTP/2, end-to-end IPv6; gRPC (Standard/Premium) in public preview. Origins must by default have a public IP or publicly resolvable DNS name (can be outside Azure). Front Door Premium can add client-side Entra JWT validation (authentication policy, public preview). No toggle to disable the public front end documented (it is the ingress)."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Premium tier only – Front Door creates a private endpoint to the origin from a Front Door-managed regional VNet; must be approved at the origin. Supported origins: App Service (Web App/Function App), Blob Storage, Storage static website, internal load balancers (via Private Link service, incl. AKS/ARO), API Management, Application Gateway, Azure Container Apps. Not supported: App Service slots, Static Web Apps. Only in listed regions with availability-zone support (e.g. Brazil South, Canada Central, Central/East/East 2/South Central/West 2/West 3 US, France Central, Germany West Central, North/West Europe, Norway East, UK South, Sweden Central, South Africa North, UAE North, Australia East, Central India, Japan East, Korea Central, East/Southeast Asia, China East 3/North 3, and US Gov/Nat/Sec regions); other origin regions use nearest region (extra latency). No mTLS to origins."
+    },
+    "vnetIntegration": {
+      "availability": "unclassified",
+      "text": "None for the Front Door itself (global service); Private Link origins use a Front Door-managed virtual network."
+    },
+    "serviceEndpoints": {
+      "availability": "not-applicable",
+      "text": "Not applicable."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags: `AzureFrontDoor.Frontend` (client-facing), `AzureFrontDoor.Backend` (IPs Front Door uses to reach origins), `AzureFrontDoor.FirstParty`, `AzureFrontDoor.MicrosoftSecurity`. Origin lockdown options: Private Link (Premium), IP filtering with `AzureFrontDoor.Backend` + allow 168.63.129.16/169.254.169.254, and verify `X-Azure-FDID` header; managed identities to authenticate to origins (Standard/Premium, preview). WAF integration (Premium full; Standard custom rules only)."
+    }
+  },
+  "caveats": "Azure Front Door (classic) retires March 31, 2027 (no new profiles/domains/managed certs) – migrate to Standard/Premium. IP filtering alone is insufficient (shared ranges) – also check `X-Azure-FDID`. Available in Azure Commercial and Azure Government (US).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/frontdoor/private-link"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/frontdoor/origin-security"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/frontdoor/front-door-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/frontdoor/classic-retirement-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+    }
+  ],
+  "pqc": {
+    "status": "pq-hybrid-documented",
+    "summary": "PQ hybrid documented on the client -> Front Door TLS 1.3 connection for Standard/Premium (ML-KEM hybrids, on by default via the \"Standard\" key exchange policy); Front Door -> origin, Private Link origins and Front Door classic not documented.",
+    "score": {
+      "state": "scored",
+      "value": 5,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 5). 3 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 4
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 5,
+      "exposure": "internet-facing",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Internet-facing global entry point that terminates client TLS for the applications behind it."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-edge-endpoint-https-client-front-door-default-azurefd",
+      "title": "Public edge endpoint - HTTPS (client -> Front Door; default *.azurefd.net domains and custom domains), Front Door Standard/Premium",
+      "readiness": {
+        "status": "pq-hybrid-documented",
+        "provider": {
+          "kind": "service"
+        }
+      },
+      "score": {
+        "state": "scored",
+        "value": 5,
+        "basis": "derived"
+      },
+      "protocols": "TLS 1.2 and 1.3 supported (TLS 1.0/1.1 not supported; TLS 1.3 always enabled in custom TLS policies); predefined TLSv1.2_2023 (default) / TLSv1.2_2022 with TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, ECDHE-RSA GCM suites; key exchange is controlled by a separate TLS key exchange policy (supported groups). Hybrid groups require TLS 1.3 and a compatible client; for TLS 1.2 a classical group is negotiated (include at least one classical group in a Custom policy).",
+      "algorithms": {
+        "text": "Hybrid post-quantum ML-KEM: SecP256r1MLKEM768 (P-256 + ML-KEM-768), X25519MLKEM768 (X25519 + ML-KEM-768), SecP384r1MLKEM1024 (P-384 + ML-KEM-1024). Policies: Standard = SecP256r1MLKEM768, X25519MLKEM768 + classical prime256v1, secp384r1, secp521r1; Enhanced = SecP256r1MLKEM768 + classical P-256/384/521 (no X25519); Custom = any of the seven groups incl. classical X25519.",
+        "items": [
+          {
+            "name": "SecP256r1MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "In the Standard (default) and Enhanced key exchange policies."
+          },
+          {
+            "name": "X25519MLKEM768",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "default-on",
+            "note": "In the Standard (default) policy and selectable in a Custom policy; not in the Enhanced policy."
+          },
+          {
+            "name": "SecP384r1MLKEM1024",
+            "function": "key-exchange",
+            "form": "hybrid",
+            "availability": "available",
+            "enablement": "opt-in",
+            "note": "Selectable in a Custom key exchange policy; not listed in the Standard or Enhanced policies."
+          }
+        ]
+      },
+      "notes": "Applies only to the client-to-Front Door connection. Standard is the default for new and existing profiles (default-on, no migration); default Front Door domains always use Standard and can't be customized; custom domains can choose Standard/Enhanced/Custom. Doesn't guarantee hybrid for every connection (depends on client and TLS version); larger handshake messages may affect latency/devices. The page does not label the feature GA or preview. PQ certificates/signatures are not documented (the docs describe only key exchange).",
+      "sources": [
+        {
+          "title": "TLS key exchange policy in Azure Front Door > Connection scope",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy#connection-scope",
+          "role": "cited"
+        },
+        {
+          "title": "same page > Policy options",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy#policy-options",
+          "role": "cited"
+        },
+        {
+          "title": "same page > Supported key exchange methods",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy#supported-key-exchange-methods",
+          "role": "cited"
+        },
+        {
+          "title": "Configure an Azure Front Door TLS policy > Custom TLS policies",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-policy#custom-tls-policies",
+          "role": "cited"
+        },
+        {
+          "title": "TLS encryption with Azure Front Door > TLS key exchange",
+          "url": "https://learn.microsoft.com/azure/frontdoor/end-to-end-tls#tls-key-exchange",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "front-door-origin-public-origin-https",
+      "title": "Front Door -> origin (public origin, HTTPS)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Separate TLS connection; Front Door negotiates the best TLS version the origin accepts (TLS 1.2 or 1.3); no mTLS to origins. The docs state the domain's key exchange policy \"doesn't configure key exchange on the separate Front Door-to-origin connection\".",
+      "algorithms": {
+        "text": "None documented for this hop"
+      },
+      "notes": "Best-practices guidance repeats that hybrid PQ settings control only client-to-Front Door; configure HTTPS/TLS to the origin separately.",
+      "sources": [
+        {
+          "title": "TLS key exchange policy in Azure Front Door > Connection scope",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy#connection-scope",
+          "role": "cited"
+        },
+        {
+          "title": "TLS encryption with Azure Front Door > Origin TLS connection",
+          "url": "https://learn.microsoft.com/azure/frontdoor/end-to-end-tls#backend-tls-connection-azure-front-door-to-origin",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Front Door TLS policy",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-policy",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "private-link-origins-premium-front-door-managed-private",
+      "title": "Private Link origins (Premium; Front Door-managed private endpoint to origin)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Not documented beyond \"no mTLS on connections from Front Door to Private Link-enabled origins\"; the separate origin TLS connection behaviour above applies; no PQ statements.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: Private Link with Front Door, origin security.",
+      "sources": [
+        {
+          "title": "Secure your origin with Private Link in Azure Front Door Premium",
+          "url": "https://learn.microsoft.com/azure/frontdoor/private-link",
+          "role": "cited"
+        },
+        {
+          "title": "Origin security",
+          "url": "https://learn.microsoft.com/azure/frontdoor/origin-security",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "azure-front-door-classic-microsoft-cdn-classic-https-endpoint",
+      "title": "Azure Front Door (classic) / Microsoft CDN (classic) HTTPS endpoint",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Minimum TLS 1.2 (negotiation attempts TLS 1.3 then 1.2); clients using TLS 1.3 must support classical EC curves secp384r1, secp256r1, secp521r1; cipher suite customization requires migrating to Standard/Premium. The key exchange policy page applies only to Standard and Premium.",
+      "algorithms": {
+        "text": "None documented for classic"
+      },
+      "notes": "Front Door (classic) retires March 31, 2027.",
+      "sources": [
+        {
+          "title": "TLS encryption with Azure Front Door > Supported TLS versions",
+          "url": "https://learn.microsoft.com/azure/frontdoor/end-to-end-tls#supported-tls-versions",
+          "role": "cited"
+        },
+        {
+          "title": "TLS key exchange policy in Azure Front Door (Applies to)",
+          "url": "https://learn.microsoft.com/azure/frontdoor/tls-key-exchange-policy",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-network-function-manager",
+  "name": "Azure Network Function Manager",
+  "categories": [
+    "networking"
+  ],
+  "description": "Extend Azure management for deploying 5G and SD-WAN network functions on edge devices.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-network-function-manager/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented – the English Azure Network Function Manager documentation set (`articles/network-function-manager`) has been removed from the MicrosoftDocs/azure-docs repo; every page now redirects to Azure Stack Edge documentation (databox-online)."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented / not listed in Private Link availability."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented. Per the last published official overview (MicrosoftDocs/azure-docs history), the service provided an Azure Marketplace experience to deploy network functions (mobile packet core, SD-WAN edge, VPN) on an on-premises Azure Stack Edge Pro GPU device; it was a regional management service (resource-management operations affected by a regional outage; functions on the device are not)."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "not-documented",
+      "text": "Not documented in current docs. Network functions run on the customer's Azure Stack Edge device (on-prem); managed via Azure Resource Manager/Azure portal with Azure RBAC."
+    }
+  },
+  "caveats": "Service was sunset – the last published official overview stated \"Azure Network Function Manager service to be sunset 10/1/2025\"; the docs folder was deleted (May 2026) \"after sunset of service availability\", and English and localized pages now redirect to Azure Stack Edge docs.",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/network-function-manager/overview",
+      "note": "redirects to https://learn.microsoft.com/azure/databox-online/"
+    },
+    {
+      "url": "https://github.com/MicrosoftDocs/azure-docs/blob/cb8224b7d20bc74dc7aafc1700e29398542dc52e/articles/network-function-manager/overview.md",
+      "note": "last published version"
+    },
+    {
+      "url": "https://github.com/MicrosoftDocs/azure-docs/commit/0371de3310b9c24b18901fb5114a005fb8fef3ee",
+      "note": "folder deletion"
+    },
+    {
+      "url": "https://github.com/MicrosoftDocs/azure-docs/blob/main/articles/network-function-manager/.openpublishing.redirection.json"
+    }
+  ],
+  "pqc": {
+    "status": "not-applicable",
+    "summary": "Not assessable - service documentation has been removed from MicrosoftDocs/azure-docs (pages redirect) and the service was sunset (10/1/2025); no PQC statements exist.",
+    "score": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 0
+      }
+    },
+    "criticality": {
+      "state": "not-applicable",
+      "basis": "derived",
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "azure-resource-manager-management-plane-network-functions-on",
+      "title": "Azure Resource Manager management plane / network functions on Azure Stack Edge (on-premises)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Not documented - the English docs folder `articles/network-function-manager` contains no articles (redirects to Azure Stack Edge documentation).",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Service sunset (10/1/2025) was noted in the last published official overview. Pages checked: overview page (redirect to Azure Stack Edge), last published overview and FAQ in repo history (no TLS/PQC content), the repo redirection file.",
+      "sources": [
+        {
+          "title": "Azure Network Function Manager overview (redirects to Azure Stack Edge docs)",
+          "url": "https://learn.microsoft.com/azure/network-function-manager/overview",
+          "role": "cited"
+        },
+        {
+          "title": "Last published NFM overview (MicrosoftDocs/azure-docs history)",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/blob/cb8224b7d20bc74dc7aafc1700e29398542dc52e/articles/network-function-manager/overview.md",
+          "role": "cited"
+        },
+        {
+          "title": "MicrosoftDocs/azure-docs network-function-manager redirection file",
+          "url": "https://github.com/MicrosoftDocs/azure-docs/blob/main/articles/network-function-manager/.openpublishing.redirection.json",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

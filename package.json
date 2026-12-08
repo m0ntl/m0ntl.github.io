@@ -1,0 +1,62 @@
+{
+  "name": "pqc-azure",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PQC-Azure: Azure services post-quantum cryptography readiness heatmap (independent community project)",
+  "type": "module",
+  "scripts": {
+    "gen:types": "node scripts/gen-types.mjs",
+    "validate:data": "node scripts/validate-data.mjs",
+    "dev": "npm run gen:types && vite",
+    "build": "npm run gen:types && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "npm run gen:types && tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
+    "lint": "eslint .",
+    "test": "npm run gen:types && vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "icons": "node scripts/render-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@radix-ui/react-dialog": "^1.3.2-rc.1791984254107",
+    "@radix-ui/react-dropdown-menu": "^2.2.2-rc.1791984254107",
+    "@radix-ui/react-popover": "^1.3.2-rc.1791984254107",
+    "@radix-ui/react-tooltip": "^1.4.2-rc.1791984254107",
+    "lucide-react": "^1.84.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0-alpha-2026-11-30",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "json-schema-to-typescript": "^16.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.1-alpha.7",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-repos",
+  "name": "Azure Repos",
+  "categories": [
+    "devops"
+  ],
+  "description": "Get unlimited, cloud-hosted private Git repos for your project.",
+  "url": "https://azure.microsoft.com/en-us/products/devops/repos/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Part of Azure DevOps Services (SaaS): HTTPS 443 to `dev.azure.com`/`*.dev.azure.com`, `{org}.visualstudio.com`. Git over SSH: port 22 to `ssh.dev.azure.com` and `vs-ssh.visualstudio.com` plus port 22 to `AzureDevOps` tag IPs. No private-only mode documented; IP allowlisting is at your own firewall/proxy."
+    },
+    "privateEndpoint": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "vnetIntegration": {
+      "availability": "not-applicable",
+      "text": "Not applicable; Not documented. Pipelines self-hosted agents/Scale Set agents/Managed DevOps Pools (form of self-hosted agents) are the documented way to run build/deploy inside your network."
+    },
+    "serviceEndpoints": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Inbound from Azure DevOps (Azure Pipelines connecting to on-prem source repos, service hooks) via regional IPs / `AzureDevOps` service tag. Outbound IP ranges and ExpressRoute /32 list as for Azure Artifacts. Entra Conditional Access (MFA, IP, device compliance) applies."
+    }
+  },
+  "caveats": "Service tag doesn't cover Microsoft-hosted agents. macOS hosted agents are in GitHub's macOS cloud (use the GitHub meta API for IPs).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/devops/organizations/accounts/change-application-access-policies"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/devops/pipelines/agents/linux-agent"
+    }
+  ],
+  "pqc": {
+    "status": "classical-only-documented",
+    "summary": "Not documented for HTTPS; SSH authentication is documented as RSA keys only (classical); no PQ SSH key exchange or TLS 1.3/PQC statement.",
+    "score": {
+      "state": "scored",
+      "value": 1,
+      "basis": "derived",
+      "rationale": "Derived from 1 of 3 relevant endpoints with documented evidence (endpoint scores 1). 2 other endpoints are not documented or not scorable and not counted.",
+      "coverage": {
+        "scored": 1,
+        "relevant": 3
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3. Source code, a long-lived asset."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoint-https-443-dev-azure-com-dev-azure-com-org",
+      "title": "Public endpoint - HTTPS 443 (`dev.azure.com`, `*.dev.azure.com`, `{org}.visualstudio.com`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; Visual Studio uses TLS 1.2 and above; data encrypted in transit through HTTPS/SSL. TLS 1.3, ciphers and groups not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "SaaS; no private endpoint or native IP allow-listing.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Allowed Domain URLs",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#allowed-domain-urls",
+          "role": "cited"
+        },
+        {
+          "title": "Data protection overview > Intrusion protection and response",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/data-protection#intrusion-protection-and-response",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "public-endpoint-git-over-ssh-port-22-ssh-dev-azure-com-vs-ssh",
+      "title": "Public endpoint - Git over SSH, port 22 (`ssh.dev.azure.com`, `vs-ssh.visualstudio.com`)",
+      "readiness": {
+        "status": "classical-only-documented"
+      },
+      "score": {
+        "state": "scored",
+        "value": 1,
+        "basis": "derived"
+      },
+      "protocols": "SSH. Azure DevOps supports RSA keys only for SSH authentication and uses RSA-SHA2 (rsa-sha2-256 / rsa-sha2-512) signature algorithms; `ssh-rsa` (SHA-1) is deprecated/blocked. Troubleshooting examples show classical server offers (hmac-sha2-256/512; diffie-hellman-group-exchange-sha256 and older DH groups).",
+      "algorithms": {
+        "text": "None documented (no ML-KEM / sntrup-style hybrid SSH key exchange mentioned)."
+      },
+      "notes": "\"Classical only\" refers to the documented user authentication key type and signature algorithms; the server's full key-exchange list is not published, so PQ key exchange for SSH is not documented either way.",
+      "sources": [
+        {
+          "title": "Use SSH key authentication > Step 1: Create your SSH keys",
+          "url": "https://learn.microsoft.com/azure/devops/repos/git/use-ssh-keys-to-authenticate#step-1-create-your-ssh-keys",
+          "role": "cited"
+        },
+        {
+          "title": "Allowed address lists and network connections > Allowed Domain URLs",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#allowed-domain-urls",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "inbound-connections-from-azure-devops-azure-pipelines",
+      "title": "Inbound connections from Azure DevOps (Azure Pipelines connections to on-prem repos / service hooks) and ExpressRoute path",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "443 only documented; TLS details not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Origin IPs / `AzureDevOps` service tag only.",
+      "sources": [
+        {
+          "title": "Allowed address lists and network connections > Azure DevOps ExpressRoute connections",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url#azure-devops-expressroute-connections",
+          "role": "checked"
+        },
+        {
+          "title": "Azure DevOps security overview",
+          "url": "https://learn.microsoft.com/azure/devops/organizations/security/security-overview",
+          "role": "checked"
+        }
+      ]
+    }
+  ]
+}

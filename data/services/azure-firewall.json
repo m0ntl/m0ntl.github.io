@@ -1,0 +1,137 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-firewall",
+  "name": "Azure Firewall",
+  "categories": [
+    "networking",
+    "security"
+  ],
+  "description": "Protect your Azure Virtual Network resources with cloud-native network security.",
+  "url": "https://azure.microsoft.com/en-us/products/azure-firewall/",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "unclassified",
+      "text": "Firewall data plane normally uses one or more public IPs (SNAT for outbound; DNAT rules for inbound Internet or intranet(preview) connections). Can be deployed without a data-plane public IP only with the Management NIC enabled (forced tunneling; the Management NIC has a public IP used exclusively by the Azure platform). DNAT isn't supported with forced tunneling unless a Management NIC exists. Access is governed by firewall policy rules (DNAT > network > application order); subnet-level NSGs on AzureFirewallSubnet are disabled/not needed. Basic SKU: 250 Mbps, threat intel alert-only, fixed 2 VM instances."
+    },
+    "privateEndpoint": {
+      "availability": "unclassified",
+      "text": "Azure Firewall itself is not listed in Private Link availability. It is documented as a way to inspect traffic destined to private endpoints (private-endpoint network policies + UDR scenarios)."
+    },
+    "vnetIntegration": {
+      "availability": "supported",
+      "text": "Yes – deployed into a dedicated subnet named `AzureFirewallSubnet` (/26 required; sufficient for all scaling); VNet-integration table: dedicated subnet yes. Management NIC uses `AzureFirewallManagementSubnet` (forced tunneling/Basic) – minimum /26. All resources (firewall, VNet, public IP) must be in the same subscription; public IP can be in another resource group. Also deployable in Virtual WAN secured hubs (via Firewall Manager)."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "Can be used with service endpoints: enable the Microsoft.* service endpoint on AzureFirewallSubnet (and disable on spokes) so Firewall application rules can control which Azure services workloads reach. Firewall is not itself a service-endpoint target."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Service tags/FQDN tags usable in rules (Azure Firewall service tags doc). Default SNAT to public IPs only; no SNAT for RFC1918/RFC6598 destinations (configurable private ranges). Forced tunneling: 0.0.0.0/0 to on-prem/NVA via UDR or BGP; BGP propagation on AzureFirewallSubnet supported with Management NIC. Reachable from on-prem over VPN/ExpressRoute as next hop. Azure Firewall AI Security is an optional preview add-on for Premium. DDoS Protection can protect its public IPs."
+    }
+  },
+  "caveats": "Use Firewall Manager for central policy across VNet and Virtual WAN hubs. Premium adds IDPS/TLS inspection (see features-by-sku). Don't specify zones for new deployments (platform manages zones in ZR-compatible regions).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/firewall/overview"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/firewall/firewall-faq"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/firewall/forced-tunneling"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/firewall/management-nic"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/firewall/choose-firewall-sku"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/firewall/service-tags"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; Premium TLS inspection terminates TLS but docs state only TLS 1.0/1.1 deprecation, no supported groups or PQ.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 1
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 4,
+      "exposure": "customer-network",
+      "impact": "critical",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with critical impact (3): 2 + 3 - 1 = 4. Inspects the traffic of many workloads and can hold TLS inspection keys."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "premium-tls-inspection-outbound-and-east-west-firewall",
+      "title": "Premium TLS inspection (outbound and east-west; firewall terminates client and server TLS connections; inbound TLS inspection is handled by WAF on Application Gateway)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "Firewall creates two TLS connections (client side with customer-provided CA-signed cert, server side). Docs state TLS 1.0 and 1.1 are being deprecated; TLS 1.3 support, cipher suites and supported groups are not stated.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Pages checked: Premium features, Firewall overview, Firewall FAQ, secure-firewall baseline; MicrosoftDocs/azure-docs firewall folder searched for PQC terms with no hits.",
+      "sources": [
+        {
+          "title": "Azure Firewall Premium features > TLS inspection",
+          "url": "https://learn.microsoft.com/azure/firewall/premium-features#tls-inspection",
+          "role": "cited"
+        },
+        {
+          "title": "Secure Azure Firewall > Data protection / TLS inspection guidance",
+          "url": "https://learn.microsoft.com/azure/firewall/secure-firewall",
+          "role": "cited"
+        }
+      ]
+    },
+    {
+      "id": "data-plane-traffic-filtering-public-private-ips-snat-dnat",
+      "title": "Data-plane traffic filtering (public/private IPs, SNAT/DNAT, network and application rules, Management NIC)",
+      "readiness": {
+        "status": "not-applicable"
+      },
+      "score": {
+        "state": "not-applicable",
+        "basis": "derived"
+      },
+      "protocols": "Without TLS inspection the firewall doesn't terminate or see inside TLS tunnels; rule processing only. Management NIC crypto is not documented.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "The firewall is a transit device here; PQ properties of the passing traffic are those of the endpoints.",
+      "sources": [
+        {
+          "title": "Azure Firewall Premium features > TLS inspection",
+          "url": "https://learn.microsoft.com/azure/firewall/premium-features#tls-inspection",
+          "role": "cited"
+        },
+        {
+          "title": "Azure Firewall overview",
+          "url": "https://learn.microsoft.com/azure/firewall/overview",
+          "role": "cited"
+        }
+      ]
+    }
+  ]
+}

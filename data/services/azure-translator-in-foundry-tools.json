@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/service.schema.json",
+  "schemaVersion": "1.2.0",
+  "id": "azure-translator-in-foundry-tools",
+  "name": "Azure Translator in Foundry Tools",
+  "categories": [
+    "ai-machine-learning"
+  ],
+  "description": "Break language barriers with instant, AI-powered translation.",
+  "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/translator",
+  "connectivity": {
+    "publicEndpoint": {
+      "availability": "supported",
+      "text": "Yes. Global `api.cognitive.microsofttranslator.com`; regional `https://{region}.api.cognitive.microsoft.com`; geographic endpoints (e.g., `api-nam.cognitive.microsofttranslator.com`). Docs recommend domain-name filtering over IP filtering (IP list dated 2021-09-21, \"likely to break\"). With \"Selected Networks and Private Endpoints\" enabled you must use the Virtual Network (custom-domain) endpoint; the standard translator endpoint and access-token auth no longer work. IP rules: public ranges only."
+    },
+    "privateEndpoint": {
+      "availability": "supported",
+      "text": "Supported via Foundry Tools private endpoints (secure-deployment page recommends it); sub-resource `account`, zones as in Foundry Tools."
+    },
+    "vnetIntegration": {
+      "availability": "not-documented",
+      "text": "Not documented."
+    },
+    "serviceEndpoints": {
+      "availability": "unclassified",
+      "text": "`Microsoft.CognitiveServices` – Custom Translator supports VNet service endpoints; requires a regional Translator resource (global not supported); only \"Selected Networks and Private Endpoints\" mode supported; adding a VNet auto-enables the endpoint; if endpoint enabled but VNet not allowed, resource is not reachable even via public IP."
+    },
+    "otherExposure": {
+      "availability": "unclassified",
+      "text": "Translator included in `CognitiveServicesManagement` tag."
+    }
+  },
+  "caveats": "Switching to selected networks changes required endpoint and auth method (no access token).",
+  "sources": [
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/translator/how-to/use-firewalls"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/translator/custom-translator/how-to/enable-vnet-service-endpoint"
+    },
+    {
+      "url": "https://learn.microsoft.com/azure/ai-services/translator/secure-deployment"
+    },
+    {
+      "ref": "CSVN"
+    },
+    {
+      "ref": "PL"
+    },
+    {
+      "ref": "DNS"
+    },
+    {
+      "ref": "SE"
+    },
+    {
+      "ref": "TAGS"
+    }
+  ],
+  "pqc": {
+    "status": "not-documented",
+    "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",
+    "score": {
+      "state": "unknown",
+      "basis": "derived",
+      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "coverage": {
+        "scored": 0,
+        "relevant": 2
+      }
+    },
+    "criticality": {
+      "state": "scored",
+      "value": 3,
+      "exposure": "customer-network",
+      "impact": "high",
+      "basis": "derived",
+      "rationale": "Customer-network (2) with high impact (2): 2 + 2 - 1 = 3."
+    }
+  },
+  "endpoints": [
+    {
+      "id": "public-endpoints-global-api-cognitive-microsofttranslator-com",
+      "title": "Public endpoints – global `api.cognitive.microsofttranslator.com`, regional `{region}.api.cognitive.microsoft.com`, geographic endpoints, and private endpoint (`account`)",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; TLS 1.2 enforced, TLS 1.3 optional; no cipher/group information.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Shared Foundry Tools statement; the Translator firewall and secure-deployment pages contain no TLS/PQC text.",
+      "sources": [
+        {
+          "title": "Foundry Tools security features > Transport Layer Security (TLS)",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "cited"
+        },
+        {
+          "title": "Foundry Tools security baseline > DP-3",
+          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/cognitive-services-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
+          "role": "cited"
+        },
+        {
+          "title": "Translator firewalls",
+          "url": "https://learn.microsoft.com/azure/ai-services/translator/how-to/use-firewalls",
+          "role": "checked"
+        },
+        {
+          "title": "Translator secure deployment",
+          "url": "https://learn.microsoft.com/azure/ai-services/translator/secure-deployment",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    },
+    {
+      "id": "virtual-network-custom-domain-endpoint-custom-translator",
+      "title": "Virtual Network (custom-domain) endpoint / Custom Translator `Microsoft.CognitiveServices` service endpoint",
+      "readiness": {
+        "status": "not-documented"
+      },
+      "score": {
+        "state": "unknown",
+        "basis": "derived"
+      },
+      "protocols": "HTTPS; no TLS-specific statement beyond the shared Foundry Tools rule.",
+      "algorithms": {
+        "text": "None documented"
+      },
+      "notes": "Regional Translator resource required for Custom Translator service endpoints.",
+      "sources": [
+        {
+          "title": "Custom Translator VNet service endpoint",
+          "url": "https://learn.microsoft.com/azure/ai-services/translator/custom-translator/how-to/enable-vnet-service-endpoint",
+          "role": "checked"
+        },
+        {
+          "title": "Foundry Tools security features",
+          "url": "https://learn.microsoft.com/azure/ai-services/security-features",
+          "role": "checked"
+        }
+      ],
+      "sourcesNote": "Checked, no PQC wording"
+    }
+  ]
+}

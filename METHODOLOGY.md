@@ -24,7 +24,7 @@ Key exchange, signatures, certificates and symmetric encryption are different fu
 
 ## Unit of assessment: the endpoint
 
-Readiness is assessed **per endpoint**, meaning a communication path of a service, such as "Front Door -> origin (public origin, HTTPS)" or "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)". It is not assessed per capability or per network route. Each of the 191 services has 1 to 7 assessed endpoints, 452 in total.
+Readiness is assessed **per endpoint**, meaning a communication path of a service, such as "Front Door -> origin (public origin, HTTPS)" or "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)". It is not assessed per capability or per network route. Each of the 189 services has 1 to 7 assessed endpoints, 450 in total.
 
 An endpoint is a cryptographic path or operation that the service itself provides. These are **not** endpoints of a service:
 
@@ -48,7 +48,7 @@ Labels and definitions come from `vocabularies.pqcStatuses` in [data/meta.json](
 
 The service-level `pqc.status` is the source's rollup (`mixed` is not used there). The rollup and the endpoint statuses can disagree; both are shown as stored and neither is corrected from the other. The only such case at dataset 2.0.0 is Content Delivery Network (see the [worked examples](#worked-examples)).
 
-Endpoint statuses at dataset 2.0.0: Not documented 383, Not applicable 28, Classical only (documented) 27, PQ hybrid documented 14, Mixed 0.
+Endpoint statuses at dataset 2.0.0: Not documented 361, Not applicable 33, Classical only (documented) 42, PQ hybrid documented 14, Mixed 0.
 
 ### Provider and qualifier
 
@@ -111,8 +111,8 @@ A service's score is the **aggregate of its scored endpoints**. Unknown and Not 
 
 ### Coverage
 
-- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 31 services with a numeric score have incomplete coverage.
-- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 31 ÷ (191 − 13) = 31 ÷ 178 ≈ 17 %.
+- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 38 services with a numeric score have incomplete coverage.
+- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 38 ÷ (189 − 15) = 38 ÷ 174 ≈ 22 %.
 
 ### Curated exceptions
 
@@ -164,9 +164,9 @@ Two endpoints (the CDN edge endpoint and CDN-to-origin connections) are Not docu
 
 ### Why most services are Unknown
 
-Most endpoints (384 of 452) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
+Most endpoints (362 of 450) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
 
-Service scores at dataset 2.0.0 (191 services):
+Service scores at dataset 2.0.0 (189 services):
 
 | Score | Services |
 |---|---|
@@ -174,12 +174,12 @@ Service scores at dataset 2.0.0 (191 services):
 | 4 Minimal config | 0 |
 | 3 Significant config | 6 |
 | 2 Partial | 2 |
-| 1 Not ready | 20 |
+| 1 Not ready | 27 |
 | 0 Not possible | 1 |
-| Unknown | 147 |
-| Not applicable | 13 |
+| Unknown | 136 |
+| Not applicable | 15 |
 
-Endpoint scores at dataset 2.0.0 (452 endpoints): 5 × 6, 3 × 7, 1 × 27, 0 × 1, Unknown × 384, Not applicable × 27. Scoring coverage is 31 ÷ 178 ≈ 17 %.
+Endpoint scores at dataset 2.0.0 (450 endpoints): 5 × 6, 3 × 7, 1 × 42, 0 × 1, Unknown × 362, Not applicable × 32. Scoring coverage is 38 ÷ 174 ≈ 22 %.
 
 ## Criticality
 
@@ -191,7 +191,7 @@ Criticality answers a different question from readiness: **how important is it t
 - **Values:** 5 Critical, 4 High, 3 Elevated, 2 Moderate, 1 Low, 0 Minimal.
 - **Not applicable:** the service does not need to be quantum ready. It is derived when the readiness score is Not applicable and curated otherwise (one service at dataset 2.0.0: SDKs). There is no Unknown criticality.
 - **Examples:** Azure Front Door is Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Azure Key Vault is Customer network (2) with critical impact (3): 2 + 3 - 1 = 4.
-- **Distribution at dataset 2.0.0:** 5 × 7, 4 × 28, 3 × 78, 2 × 49, 1 × 15, 0 × 0, Not applicable × 14.
+- **Distribution at dataset 2.0.0:** 5 × 7, 4 × 28, 3 × 78, 2 × 46, 1 × 14, 0 × 0, Not applicable × 16.
 
 Exposure and impact are curated architectural judgements, not Microsoft claims and not readiness evidence. **Criticality is not a readiness score**: it is never combined with the score and is not remediation urgency. The website does not display criticality (it is not a filter, sort or column, and it is not in the CSV export). It is present only in the data, and therefore in the verbatim JSON export, as groundwork for the deferred prioritization feature described in [TODO.md](./TODO.md).
 

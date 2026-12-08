@@ -10,90 +10,66 @@
   "description": "Set of monitoring and diagnostic tools for Azure virtual networks, including connection monitoring, IP flow verify, next hop, packet capture, VPN troubleshooting and flow logs.",
   "url": "https://azure.microsoft.com/en-us/products/network-watcher/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. Baseline says in-transit encryption is on by default; no protocol/version/PQ information. (Network Watcher can only report observed TLS versions/cipher suites in packet capture insights.)",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Diagnostic and monitoring service; it reports on traffic rather than carrying application data.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 2
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 1,
-      "exposure": "internal",
-      "impact": "moderate",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Internal (1) with moderate impact (1): 1 + 1 - 1 = 1."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
     {
       "id": "management-plane-via-arm-microsoft-network-networkwatchers-and",
-      "title": "Management plane via ARM (`Microsoft.Network/networkWatchers`) and VM extension to platform IPs `169.254.169.254:80` / `168.63.129.16:8037`",
+      "title": "Management plane via ARM and VM extension",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
-      "protocols": "Baseline: data-plane in-transit encryption supported, enabled by default, Microsoft-managed; no TLS version/cipher/PQ detail. The agent talks to Azure platform IPs on ports 80/8037 (no crypto stated).",
+      "protocols": "Management calls go through Azure Resource Manager (TLS 1.2 minimum). The agent talks to Azure platform IPs on ports 80/8037. No PQ algorithms are documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "ARM minimum TLS 1.2 per ARM docs.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service.",
       "sources": [
         {
           "title": "Azure security baseline for Network Watcher > DP-3",
           "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/network-watcher-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
           "role": "checked"
-        },
-        {
-          "title": "Manage Network Watcher agent",
-          "url": "https://learn.microsoft.com/azure/network-watcher/network-watcher-agent-manage",
-          "role": "checked"
-        },
-        {
-          "title": "Migrating to TLS 1.2 for Azure Resource Manager",
-          "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/tls-support",
-          "role": "checked"
-        },
-        {
-          "title": "MicrosoftDocs/azure-docs articles/network-watcher (searched, no PQC terms)",
-          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/network-watcher",
-          "role": "checked"
         }
-      ],
-      "sourcesNote": "(checked: no TLS/PQC content)"
+      ]
     },
     {
       "id": "flow-log-packet-capture-storage-and-connection-monitor-to-non",
-      "title": "Flow-log / packet-capture storage and Connection monitor to non-Azure sources (storage private endpoint/service endpoint, Log Analytics)",
+      "title": "Flow-log / packet-capture storage and Connection monitor",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
-      "protocols": "Not documented; packet capture data at rest is encrypted by Storage encryption. Packet capture insights can surface TLS version and cipher suite of observed traffic (e.g., `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` in a sample) - an observability feature, not a statement about Network Watcher's own endpoints.",
+      "protocols": "Packet capture data at rest is protected by Storage encryption. Packet capture insights can report the TLS version and cipher suite of observed traffic; that is an observability feature, not a property of Network Watcher's own endpoints.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Packet capture insights record `TlsVersion` and `CipherSuite` fields only.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service.",
       "sources": [
         {
           "title": "Secure Network Watcher",
           "url": "https://learn.microsoft.com/azure/network-watcher/secure-network-watcher",
-          "role": "cited"
-        },
-        {
-          "title": "Packet capture insights - how to",
-          "url": "https://learn.microsoft.com/azure/network-watcher/packet-capture-insights-how-to",
           "role": "cited"
         }
       ]

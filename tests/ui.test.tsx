@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 describe('dashboard', () => {
-  it('renders 271 tiles for 191 unique services and shows unique-service counts', async () => {
+  it('renders 268 tiles for 189 unique services and shows unique-service counts', async () => {
     const data = realDataset();
     renderAt('#/');
     await screen.findByRole('heading', { level: 2, name: 'Services' });
@@ -32,7 +32,7 @@ describe('dashboard', () => {
     expect(screen.queryByText(/Based on official Microsoft documentation/)).toBeNull();
     expect(screen.queryByRole('heading', { name: /All inventoried services/ })).toBeNull();
     expect(screen.queryByRole('meter', { name: 'Scoring coverage' })).toBeNull();
-    expect(screen.queryByText(/Showing 191 of 191/)).toBeNull();
+    expect(screen.queryByText(/Showing 189 of 189/)).toBeNull();
     expect(within(screen.getByRole('contentinfo')).getByTestId('scope-note')).toHaveTextContent('Unknown does not mean unsupported');
     const legend = screen.getByRole('button', { name: /Legend/ });
     expect(legend).toHaveAttribute('aria-expanded', 'false');
@@ -54,7 +54,7 @@ describe('dashboard', () => {
   it('opens search for a query in the URL and shows the narrowed count', async () => {
     renderAt('#/?q=front%20door');
     expect(await screen.findByRole('searchbox', { name: 'Search services' })).toHaveValue('front door');
-    expect(screen.getByText(/Showing \d+ of 191 services/)).toBeInTheDocument();
+    expect(screen.getByText(/Showing \d+ of 189 services/)).toBeInTheDocument();
   });
 
   it('shows coverage on numeric-score tiles and never renders Unknown as red or unsupported', async () => {
@@ -65,10 +65,10 @@ describe('dashboard', () => {
     expect(fd.textContent).toMatch(/Score based on 1 of 4 relevant endpoints/);
     expect(fd.textContent).toMatch(/Remaining endpoints unscored/);
     expect(fd.getAttribute('aria-label')).toBe('Azure Front Door, 5, Ready by default. Score based on 1 of 4 relevant endpoints. Remaining endpoints unscored');
-    const agw = document.querySelector('a.tile[data-service-id="azure-application-gateway"]')!;
+    const agw = document.querySelector('a.tile[data-service-id="azure-cosmos-db"]')!;
     expect(agw).toHaveAttribute('data-score', 'unknown');
     expect(agw.textContent).not.toMatch(/not ready|unsupported|not supported/i);
-    expect(agw.getAttribute('aria-label')).toBe('Azure Application Gateway, Unknown');
+    expect(agw.getAttribute('aria-label')).toBe('Azure Cosmos DB, Unknown');
     for (const t of document.querySelectorAll('a.tile[data-score="unknown"], a.tile[data-score="not-applicable"]')) {
       expect(t.textContent).not.toMatch(/unsupported|not supported/i);
     }
@@ -87,7 +87,7 @@ describe('dashboard', () => {
 
   it('applies URL filters and shows removable chips', async () => {
     renderAt('#/?score=unknown&cat=networking');
-    await screen.findByText(/Showing \d+ of 191 services/);
+    await screen.findByText(/Showing \d+ of 189 services/);
     expect(screen.getByRole('button', { name: /Remove filter Score: Unknown/ })).toBeInTheDocument();
     const tiles = [...document.querySelectorAll('a.tile')];
     expect(tiles.length).toBeGreaterThan(0);

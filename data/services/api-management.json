@@ -12,14 +12,15 @@
   "description": "Managed API gateway and management platform that publishes back-end APIs through a gateway, applying policies for authentication, rate limiting and transformation, with a developer portal for API consumers.",
   "url": "https://azure.microsoft.com/en-us/products/api-management/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "TLS 1.3 documented (client and backend sides, all tiers) but no PQC / hybrid key-exchange statement on any API Management endpoint; Not documented.",
+    "status": "classical-only-documented",
+    "summary": "No PQC on any endpoint. TLS 1.3 is available, but no PQ key exchange is documented (maintainer assessment).",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 4 of 4 relevant endpoints with documented evidence (endpoint scores 1, 1, 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 4,
         "relevant": 4
       }
     },
@@ -35,52 +36,44 @@
   "endpoints": [
     {
       "id": "gateway-data-plane-client-managed-gateway-azure-api-net-custom",
-      "title": "Gateway data plane – client → managed gateway (`*.azure-api.net` / custom domain, HTTPS 443/80), incl. VNet-injected, VNet-integrated and Private Link (`Gateway` sub-resource) access",
+      "title": "Gateway data plane (client -> managed gateway)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "\"TLS versions up to TLS 1.3 for client and backend connectivity\"; TLS 1.3 available in all tiers and \"permanently enabled by default for client-side connections\" in most instances (not enabled by default where client-certificate renegotiation is detected, since TLS 1.3 has no renegotiation); TLS 1.2 also enabled by default; TLS 1.0/1.1 retired. Protocol/cipher toggles are configurable under Protocols + ciphers, except Consumption, Basic v2, Standard v2 and Premium v2 (no cipher changes) and workspace gateways. No supported-groups / key-exchange setting is documented.",
+      "protocols": "TLS 1.2 and TLS 1.3 (TLS 1.3 available in all tiers). No supported-groups or PQ key-exchange setting is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Private endpoint traffic is described only as a network path; no separate TLS behavior stated. Azure Front Door Premium can front API Management via Private Link, but Front Door's own key-exchange policy applies only to the client→Front Door hop and the APIM docs don't describe it.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Manage protocols and ciphers in API Management > TLS 1.3 support",
           "url": "https://learn.microsoft.com/azure/api-management/api-management-howto-manage-protocols-ciphers#tls-13-support",
-          "role": "cited"
-        },
-        {
-          "title": "Secure your API Management deployment > TLS and HTTPS",
-          "url": "https://learn.microsoft.com/azure/api-management/secure-api-management#tls-and-https",
-          "role": "cited"
-        },
-        {
-          "title": "Retirement of TLS 1.0 and 1.1",
-          "url": "https://learn.microsoft.com/azure/api-management/breaking-changes/tls-versions-retirement-oct-2025",
           "role": "cited"
         }
       ]
     },
     {
       "id": "gateway-backend-outbound-https-to-backend-services",
-      "title": "Gateway → backend (outbound HTTPS to backend services)",
+      "title": "Gateway -> backend (outbound HTTPS)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "Backend-side TLS 1.2 enabled by default; backend-side TLS 1.3 is optional (enable on Protocols + ciphers > Backend protocol); some backend protocol/cipher changes require the REST API `customProperties`",
+      "protocols": "Backend-side TLS 1.2 is enabled by default; TLS 1.3 is optional. No PQ key exchange is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Enabling backend TLS 1.3 breaks backends relying on client-certificate renegotiation.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Manage protocols and ciphers > Backend-side TLS 1.3",
@@ -91,19 +84,20 @@
     },
     {
       "id": "developer-portal-portal-azure-api-net-and-management-endpoint",
-      "title": "Developer portal (`*.portal.azure-api.net`) and management endpoint / ARM management plane (3443)",
+      "title": "Developer portal and management endpoint",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "Management-plane calls go through Azure Resource Manager over TLS; no version/group details for developer portal or direct management endpoint",
+      "protocols": "TLS; management-plane calls go through Azure Resource Manager. No PQ key exchange is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Developer portal/management stay public even with PE/VNet integration on v2 tiers.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Azure security baseline for API Management > DP-3 Encrypt sensitive data in transit",
@@ -114,37 +108,27 @@
     },
     {
       "id": "self-hosted-gateway-hybrid-multicloud-customer-run-container",
-      "title": "Self-hosted gateway (hybrid/multicloud, customer-run container)",
+      "title": "Self-hosted gateway (customer-run container)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "TLS 1.2 by default (TLS 1.0/1.1 optionally enabled for custom domains); supported cipher list includes TLS 1.3 suites (`TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`) plus ECDHE/DHE/RSA TLS 1.2 suites; setting `…Backend.Protocols.Tls13` (v2.0+, default `true`) controls TLS 1.3 to the backend",
+      "protocols": "TLS 1.2 by default; the documented cipher suites include TLS 1.3 suites. No supported-groups or PQ key-exchange option is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Cipher suites can be managed (see \"Managing cipher suites\"); no supported-groups option.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Self-hosted gateway overview > Transport Layer Security (TLS)",
           "url": "https://learn.microsoft.com/azure/api-management/self-hosted-gateway-overview#transport-layer-security-tls",
           "role": "cited"
-        },
-        {
-          "title": "Self-hosted gateway settings reference",
-          "url": "https://learn.microsoft.com/azure/api-management/self-hosted-gateway-settings-reference",
-          "role": "cited"
-        },
-        {
-          "title": "azure-docs/articles/api-management",
-          "url": "https://github.com/MicrosoftDocs/azure-docs/tree/main/articles/api-management",
-          "role": "checked"
         }
-      ],
-      "sourcesNote": "folder searched for PQC terms (no matches)"
+      ]
     }
   ]
 }

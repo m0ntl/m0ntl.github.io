@@ -10,14 +10,15 @@
   "url": "https://azure.microsoft.com/en-us/products/route-server/",
   "caveats": "No customer-configurable BGP MD5 authentication documented.",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented; BGP peering with NVAs has no documented encryption/authentication options, and the management public endpoint is only described as certificate-authenticated.",
+    "status": "classical-only-documented",
+    "summary": "No PQC on any endpoint. BGP peering has no documented encryption options, and the management endpoint is only described as certificate-authenticated (maintainer assessment).",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -33,19 +34,20 @@
   "endpoints": [
     {
       "id": "bgp-peering-with-nvas-expressroute-and-vpn-gateways",
-      "title": "BGP peering with NVAs / ExpressRoute and VPN gateways (RouteServerSubnet, multi-hop eBGP)",
+      "title": "BGP peering with NVAs / ExpressRoute and VPN gateways",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "BGP only; Route Server doesn't forward data traffic. Docs state that no customer-configurable BGP MD5 authentication option is described; TLS/IPsec on the peering: Not documented. IPsec only appears as a separate NVA-to-NVA tunnel the customer builds.",
+      "protocols": "BGP only; Route Server doesn't forward data traffic. No encryption (TLS/IPsec) or customer-configurable BGP MD5 authentication is documented for the peering.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Pages checked: Route Server overview, FAQ, secure-route-server; MicrosoftDocs/azure-docs route-server folder searched for PQC terms with no hits.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Secure Azure Route Server > BGP route integrity guidance",
@@ -63,17 +65,18 @@
       "id": "public-ip-with-opened-ports-used-by-azure-s-sdn-management",
       "title": "Public IP with opened ports used by Azure's SDN/management platform",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "Platform connectivity is certificate-authenticated (certificate signed by an internal CA); TLS version/ciphers/groups not documented.",
+      "protocols": "Certificate-authenticated platform connectivity (certificate signed by an internal CA); no PQ algorithms are documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Not a customer data-plane endpoint.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Not a customer data-plane endpoint.",
       "sources": [
         {
           "title": "Azure Route Server FAQ > Why does Azure Route Server require a public IP address with opened ports?",

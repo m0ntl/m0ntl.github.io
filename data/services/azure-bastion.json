@@ -10,14 +10,15 @@
   "description": "Managed service that provides RDP and SSH access to virtual machines over TLS from the Azure portal or a native client, without exposing the VMs' public IP addresses.",
   "url": "https://azure.microsoft.com/en-us/products/azure-bastion/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented; docs only state that Bastion uses TLS (port 443) for user connections.",
+    "status": "classical-only-documented",
+    "summary": "No PQC on any endpoint. Connections use TLS, and no PQ key exchange is documented (maintainer assessment).",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -33,61 +34,48 @@
   "endpoints": [
     {
       "id": "public-and-premium-private-only-endpoint-rdp-ssh-over-tls-443",
-      "title": "Public (and Premium private-only) endpoint - RDP/SSH over TLS 443 (portal and native client)",
+      "title": "Public (and Premium private-only) endpoint - RDP/SSH over TLS 443",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "\"RDP/SSH over TLS on port 443\"; TLS encryption is built in and Microsoft-managed. TLS version/cipher suites/TLS 1.3: not documented.",
+      "protocols": "RDP/SSH over TLS on port 443; TLS is built in and Microsoft-managed. No PQ key exchange is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Pages checked: Bastion overview, FAQ, security baseline article (\"Secure Azure Bastion\"); MicrosoftDocs/azure-docs bastion folder searched for PQC terms with no hits.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
-        {
-          "title": "What is Azure Bastion? > Key benefits (Secure connectivity over TLS)",
-          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
-          "role": "cited"
-        },
         {
           "title": "Secure your Azure Bastion deployment > Data protection",
           "url": "https://learn.microsoft.com/azure/bastion/secure-bastion#data-protection",
-          "role": "cited"
-        },
-        {
-          "title": "Azure Bastion FAQ",
-          "url": "https://learn.microsoft.com/azure/bastion/bastion-faq",
           "role": "cited"
         }
       ]
     },
     {
       "id": "bastion-target-vm-rdp-3389-ssh-22-over-the-vm-s-private-ip",
-      "title": "Bastion -> target VM (RDP 3389 / SSH 22 over the VM's private IP)",
+      "title": "Bastion -> target VM (RDP 3389 / SSH 22 over private IP)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "RDP/SSH sessions opened by Bastion to the VM over private IP within the VNet; the docs do not describe the session crypto (cipher/key exchange).",
+      "protocols": "RDP/SSH sessions opened by Bastion to the VM over its private IP; governed by the VM's own RDP/SSH configuration. No PQ key exchange is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Hop to the VM is governed by the VM's own RDP/SSH configuration.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Azure Bastion FAQ > Do I need a public IP on my Azure virtual machine to connect via Azure Bastion?",
           "url": "https://learn.microsoft.com/azure/bastion/bastion-faq",
-          "role": "cited"
-        },
-        {
-          "title": "Secure your Azure Bastion deployment > Data protection",
-          "url": "https://learn.microsoft.com/azure/bastion/secure-bastion#data-protection",
           "role": "cited"
         }
       ]

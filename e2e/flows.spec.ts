@@ -74,7 +74,7 @@ test.describe('search and details', () => {
   test('Enter in search opens the only match', async ({ page }) => {
     await ready(page);
     await (await openSearch(page)).fill('Azure Kubernetes Service (AKS)');
-    await expect(page.getByText(/Showing 1 of 191 services/)).toBeVisible();
+    await expect(page.getByText(/Showing 1 of 189 services/)).toBeVisible();
     await page.getByLabel('Search services').press('Enter');
     await expect(page.getByRole('heading', { name: 'Azure Kubernetes Service (AKS)', level: 2 })).toBeVisible();
   });
@@ -174,10 +174,10 @@ test.describe('search toggle and statistics', () => {
     await ready(page);
     const input = await openSearch(page);
     await input.fill('front');
-    await expect(page.getByText(/Showing \d+ of 191 services/)).toBeVisible();
+    await expect(page.getByText(/Showing \d+ of 189 services/)).toBeVisible();
     await input.press('Escape');
     await expect(input).toHaveValue('');
-    await expect(page.getByText(/Showing \d+ of 191 services/)).toHaveCount(0);
+    await expect(page.getByText(/Showing \d+ of 189 services/)).toHaveCount(0);
     await input.press('Escape');
     await expect(page.getByLabel('Search services')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Open search' })).toBeFocused();
@@ -191,7 +191,7 @@ test.describe('search toggle and statistics', () => {
     await page.getByRole('link', { name: /Requiring configuration/ }).click();
     await expect(page).toHaveURL(/#\/\?score=(4,3|3,4)$/);
     await expect(page.getByRole('button', { name: /Remove filter Score: 3/ })).toBeVisible();
-    await expect(page.getByText(/Showing 6 of 191 services/)).toBeVisible();
+    await expect(page.getByText(/Showing 6 of 189 services/)).toBeVisible();
   });
 });
 

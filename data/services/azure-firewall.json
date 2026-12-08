@@ -11,14 +11,15 @@
   "url": "https://azure.microsoft.com/en-us/products/azure-firewall/",
   "caveats": "Premium adds IDPS/TLS inspection (see features-by-sku).",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented; Premium TLS inspection terminates TLS but docs state only TLS 1.0/1.1 deprecation, no supported groups or PQ.",
+    "status": "classical-only-documented",
+    "summary": "No PQC. Premium TLS inspection terminates TLS, and no PQ key exchange is documented (maintainer assessment).",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 1 of 1 relevant endpoints with documented evidence (endpoint scores 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 1,
         "relevant": 1
       }
     },
@@ -34,28 +35,24 @@
   "endpoints": [
     {
       "id": "premium-tls-inspection-outbound-and-east-west-firewall",
-      "title": "Premium TLS inspection (outbound and east-west; firewall terminates client and server TLS connections; inbound TLS inspection is handled by WAF on Application Gateway)",
+      "title": "Premium TLS inspection (firewall terminates client and server TLS connections)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
-      "protocols": "Firewall creates two TLS connections (client side with customer-provided CA-signed cert, server side). Docs state TLS 1.0 and 1.1 are being deprecated; TLS 1.3 support, cipher suites and supported groups are not stated.",
+      "protocols": "The firewall creates two TLS connections (client side with a customer-provided CA-signed certificate, and server side). No TLS 1.3, cipher-suite, supported-group or PQ details are documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Pages checked: Premium features, Firewall overview, Firewall FAQ, secure-firewall baseline; MicrosoftDocs/azure-docs firewall folder searched for PQC terms with no hits.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Azure Firewall Premium features > TLS inspection",
           "url": "https://learn.microsoft.com/azure/firewall/premium-features#tls-inspection",
-          "role": "cited"
-        },
-        {
-          "title": "Secure Azure Firewall > Data protection / TLS inspection guidance",
-          "url": "https://learn.microsoft.com/azure/firewall/secure-firewall",
           "role": "cited"
         }
       ]

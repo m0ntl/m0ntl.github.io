@@ -9,24 +9,21 @@
   "description": "Logically isolated private network in Azure, defined by address spaces, subnets, route tables and network security groups, in which resources such as virtual machines communicate with each other, the internet and on-premises networks.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-network/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented; VNet encryption uses a DTLS tunnel and peering traffic between datacenters uses MACsec, with no PQ algorithms stated.",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Platform-managed virtual network fabric; the encryption of traffic that crosses it is covered by the owning services.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 3
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 2,
-      "exposure": "internal",
-      "impact": "high",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Internal (1) with high impact (2): 1 + 2 - 1 = 2."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
@@ -34,26 +31,21 @@
       "id": "vnet-encryption-vm-to-vm-traffic-in-a-vnet-and-across-peered",
       "title": "VNet encryption (VM-to-VM traffic in a VNet and across peered VNets)",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
-      "protocols": "Virtual network encryption encrypts and decrypts traffic between VMs \"by creating a DTLS tunnel\"; GA in public regions, preview in Azure Government/21Vianet; only AllowUnencrypted enforcement at GA. DTLS version, ciphers, key exchange: not documented.",
+      "protocols": "Virtual network encryption uses a DTLS tunnel between VMs. No PQ algorithms are documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Supported VM sizes only; traffic to unsupported VMs is unencrypted.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service.",
       "sources": [
         {
           "title": "What is Azure Virtual Network encryption?",
           "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview",
-          "role": "cited"
-        },
-        {
-          "title": "same page > Availability",
-          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-encryption-overview#availability",
           "role": "cited"
         }
       ]
@@ -62,17 +54,17 @@
       "id": "vnet-peering-platform-backbone-links",
       "title": "VNet peering / platform backbone links",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
-      "protocols": "When Azure traffic moves between datacenters outside physical boundaries Microsoft doesn't control, the underlying network hardware uses MACsec data-link layer encryption; this applies to VNet peering traffic. Cipher suites/key management: not documented on this page.",
+      "protocols": "Traffic between datacenters outside Microsoft-controlled physical boundaries uses MACsec link encryption. No PQ algorithms are documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Platform-managed.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. Platform-managed.",
       "sources": [
         {
           "title": "Virtual network FAQ > Is virtual network peering traffic encrypted?",
@@ -83,28 +75,23 @@
     },
     {
       "id": "service-endpoints-private-endpoints-hosted-in-the-vnet-and-s2s",
-      "title": "Service endpoints / private endpoints hosted in the VNet and S2S/P2S/ExpressRoute connectivity",
+      "title": "Service endpoints / private endpoints and S2S/P2S/ExpressRoute connectivity",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
-      "protocols": "VNet baseline guidance: require TLS 1.2 or higher, IPsec for VPN connections; the encryption of each path is covered by the owning service (see Azure VPN Gateway, Azure Private Link entries). No PQ statements.",
+      "protocols": "Encryption of each path is covered by the owning service (for example VPN Gateway or Private Link). No PQ statements.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Pages checked: VNet overview, FAQ, secure virtual network article, service endpoints overview; MicrosoftDocs/azure-docs virtual-network folder searched for PQC terms with no hits.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service.",
       "sources": [
         {
           "title": "Secure Azure Virtual Network > Data protection",
           "url": "https://learn.microsoft.com/azure/virtual-network/secure-virtual-network#data-protection",
-          "role": "cited"
-        },
-        {
-          "title": "Virtual network FAQ",
-          "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq",
           "role": "cited"
         }
       ]

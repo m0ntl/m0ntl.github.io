@@ -10,14 +10,15 @@
   "description": "Chaos engineering service that runs experiments injecting faults, such as VM shutdowns, CPU pressure or network disruption, into Azure resources to test how applications respond to outages.",
   "url": "https://azure.microsoft.com/en-us/products/chaos-studio/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented - Chaos Studio docs describe ARM management, an agent endpoint and VNet-injection paths with no TLS/PQC statements.",
+    "status": "classical-only-documented",
+    "summary": "No PQC on any endpoint (maintainer assessment). Chaos Studio docs describe ARM management, an agent endpoint and VNet-injection paths with no TLS/PQC statements.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 3 of 3 relevant endpoints with documented evidence (endpoint scores 1, 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 3,
         "relevant": 3
       }
     },
@@ -35,17 +36,18 @@
       "id": "management-plane-azure-resource-manager-management-azure-com",
       "title": "Management plane - Azure Resource Manager (`management.azure.com`) for service-direct faults",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "HTTPS to ARM; TLS details not in Chaos Studio docs.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "All user interactions go through ARM.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. All user interactions go through ARM.",
       "sources": [
         {
           "title": "Chaos Studio permissions and security",
@@ -63,17 +65,18 @@
       "id": "agent-based-faults-vm-vmss-agent-outbound-to-acs-prod-region",
       "title": "Agent-based faults - VM/VMSS agent outbound to `acs-prod-<region>.chaosagent.trafficmanager.net` (and agent Private Link preview, `Microsoft.Chaos/privateAccesses`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Outbound HTTPS to the agent service; TLS details not documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Agent Private Link is preview and available only through a preview API.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Agent Private Link is preview and available only through a preview API.",
       "sources": [
         {
           "title": "Private link for agent service",
@@ -91,17 +94,18 @@
       "id": "virtual-network-injection-aci-azure-relay-into-customer-vnet",
       "title": "Virtual network injection (ACI + Azure Relay into customer VNet) for private AKS / Key Vault targets",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Not documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Network and subnet requirements only.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Network and subnet requirements only.",
       "sources": [
         {
           "title": "Chaos Studio private networking",

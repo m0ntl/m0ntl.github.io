@@ -134,12 +134,12 @@ test.describe('search and details', () => {
   test('Previous/Next traverse the filtered list and [ ] shortcuts work', async ({ page }) => {
     await ready(page, '#/?score=5,3&sort=name-asc');
     await page.locator('a.tile').first().click();
-    await expect(page.getByText(/Service 1 of 9/)).toBeVisible();
+    await expect(page.getByText(/Service 1 of 13/)).toBeVisible();
     await expect(page.getByRole('button', { name: /Previous/ })).toBeDisabled();
     await page.getByRole('button', { name: /Next/ }).click();
-    await expect(page.getByText(/Service 2 of 9/)).toBeVisible();
+    await expect(page.getByText(/Service 2 of 13/)).toBeVisible();
     await page.locator('body').press('[');
-    await expect(page.getByText(/Service 1 of 9/)).toBeVisible();
+    await expect(page.getByText(/Service 1 of 13/)).toBeVisible();
   });
 
   test('direct load and refresh of a service URL render a standalone assessment', async ({ page }) => {
@@ -194,7 +194,7 @@ test.describe('search toggle and statistics', () => {
     await page.getByRole('link', { name: /Requiring configuration/ }).click();
     await expect(page).toHaveURL(/#\/\?score=(4,3|3,4)$/);
     await expect(page.getByRole('button', { name: /Remove filter Score: 3/ })).toBeVisible();
-    await expect(resultCount(page, /Showing 6 of 188 services/)).toBeVisible();
+    await expect(resultCount(page, /Showing 10 of 188 services/)).toBeVisible();
   });
 });
 
@@ -205,7 +205,7 @@ test.describe('mobile filters drawer', () => {
     await page.getByRole('button', { name: /^Filters/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Filters' });
     await dialog.getByLabel(/^3 · Significant config/).click();
-    await expect(dialog.getByRole('button', { name: /Show 6 services/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Show 10 services/ })).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(page).not.toHaveURL(/score=/);
     await page.getByRole('button', { name: /^Filters/ }).click();
@@ -214,7 +214,7 @@ test.describe('mobile filters drawer', () => {
     await expect(page).not.toHaveURL(/score=/);
     await page.getByRole('button', { name: /^Filters/ }).click();
     await dialog.getByLabel(/^3 · Significant config/).click();
-    await dialog.getByRole('button', { name: /Show 6 services/ }).click();
+    await dialog.getByRole('button', { name: /Show 10 services/ }).click();
     await expect(page).toHaveURL(/score=3/);
     await expect(page.getByRole('button', { name: /^Filters/ })).toBeFocused();
   });

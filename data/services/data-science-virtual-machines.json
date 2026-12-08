@@ -44,7 +44,7 @@
       "algorithms": {
         "text": "None documented"
       },
-      "notes": "Windows PQ TLS groups are documented for Windows 11 24H2/25H2/26H2 and Windows Server 2025 builds (disabled by default); the DSVM images documented are Windows Server 2019/2022 and Ubuntu 20.04, which are not listed there.",
+      "notes": "Maintainer assessment: the customer controls the guest OS as on any virtual machine, but the documented DSVM images do not qualify for the Windows hybrid ML-KEM groups, so no guest-OS endpoint is recorded; a VM rebuilt on a qualifying OS is covered by the Virtual Machines entry. Windows PQ TLS groups are documented for Windows 11 24H2/25H2/26H2 and Windows Server 2025 builds (disabled by default); the DSVM images documented are Windows Server 2019/2022 and Ubuntu 20.04, which are not listed there.",
       "sources": [
         {
           "title": "What is the Data Science Virtual Machine?",

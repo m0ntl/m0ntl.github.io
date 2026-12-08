@@ -8,9 +8,9 @@ Deferred work and known limitations of PQC-Azure. Numbers are for dataset 2.0.0 
 
 ## Unknown services and coverage gaps
 
-- [ ] Reduce Unknown scores with new official Microsoft evidence (never by guessing). **115 of 188 services are Unknown**; 51 have a numeric score and 22 are Not applicable, so scoring coverage is 51 ÷ 166 ≈ 31 %.
-- [ ] 317 of 447 endpoints are `not-documented` or otherwise Unknown. Each is a candidate for re-checking the official documentation.
-- [ ] 26 of the 51 numeric service scores rest on incomplete endpoint coverage (for example Azure Front Door: 1 of 4 relevant endpoints scored).
+- [ ] Reduce Unknown scores with new official Microsoft evidence (never by guessing). **111 of 188 services are Unknown**; 55 have a numeric score and 22 are Not applicable, so scoring coverage is 55 ÷ 166 ≈ 33 %.
+- [ ] 317 of 451 endpoints are `not-documented` or otherwise Unknown. Each is a candidate for re-checking the official documentation.
+- [ ] 30 of the 55 numeric service scores rest on incomplete endpoint coverage (for example Azure Front Door: 1 of 4 relevant endpoints scored).
 - [ ] Apply the schema 2.0.0 scope rule (network routes, other services and individual guest-OS protocols are not endpoints; METHODOLOGY.md "Unit of assessment") to the rest of the data. So far only the Virtual Machines family (Virtual Machines, Scale Sets, Spot VMs, Dedicated Host) was reviewed. Candidates include Data Science Virtual Machines (its only endpoint is VM remote access), Azure Lab Services, Microsoft Dev Box, and endpoints titled "Private endpoint", "Private Link", "hybrid" or "VNet" in other services.
 - [ ] Spot-check the rewritten service descriptions against the official product pages; several were written for new or renamed services (for example Foundry IQ, Foundry Safety, Azure SRE Agent, Azure Storage Discovery).
 - [ ] One endpoint has post-quantum evidence that cannot be scored because availability or enablement is not stated: Azure Key Vault "Data-plane key operations" (ML-DSA via a prerelease SDK; AES-256 enablement not stated). Re-check when Microsoft documents availability and enablement.

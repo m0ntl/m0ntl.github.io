@@ -1,54 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-vision-in-foundry-tools",
   "name": "Azure Vision in Foundry Tools",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Discover vision AI from image and video analysis.",
+  "description": "Cloud AI service in Foundry Tools that analyzes images, providing tagging, captioning, object detection, optical character recognition (OCR) and multimodal embeddings through REST APIs and SDKs.",
   "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/vision",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, as a `Microsoft.CognitiveServices/accounts` resource: default accepts any network; firewall/IP rules/VNet rules per [CSVN]; PNA can be disabled with private endpoints. Service-specific ports/FQDNs: Not documented on the pages reviewed."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported through the shared Foundry Tools mechanism (sub-resource `account`; zones `privatelink.cognitiveservices.azure.com` etc.; GA; public + Government regions) ([PL], [DNS]). No Vision-specific page."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented (no injection)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "The Computer Vision/Vision TOC links to the shared virtual-networks doc. Azure AI Vision is not named in the `CognitiveServicesManagement` included-services list in [CSVN] (it lists Face, Custom Vision, etc.)."
-    }
-  },
-  "caveats": "Vision-specific network behaviour (e.g., Studio, Video retrieval) not documented in pages reviewed.",
-  "sources": [
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/computer-vision/toc.json",
-      "note": "TOC only references the shared doc"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; shared Foundry Tools endpoint rule is TLS 1.2 enforced, TLS 1.3 optional.",

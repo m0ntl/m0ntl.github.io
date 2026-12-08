@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-key-vault",
   "name": "Azure Key Vault",
   "categories": [
     "security"
   ],
-  "description": "Safeguard and maintain control of keys and other secrets.",
+  "description": "Cloud service for storing and controlling access to secrets, cryptographic keys and certificates, with keys held in software or in hardware security modules (HSMs) and access controlled through Microsoft Entra ID.",
   "url": "https://azure.microsoft.com/en-us/products/key-vault/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – `<vault>.vault.azure.net` (HTTPS). Key Vault firewall is disabled by default (all networks can reach it; Entra auth + RBAC/access policy still required). Options: enable firewall with IPv4 rules (max 1000 CIDR; public IPs only, no RFC1918), VNet rules (max 200), trusted-services bypass; or set public network access to Disabled (private endpoint only); or \"Secure by perimeter\" via Network Security Perimeter. Firewall applies to data plane only (not control plane). Only IPv4 supported. After disabling public access the FQDN still resolves publicly by design but refuses requests."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "GA, all public and Government regions. Resource type `Microsoft.KeyVault/vaults`, sub-resource/group ID `vault`. Private DNS zone `privatelink.vaultcore.azure.net` (forwarder domains vault.azure.net / vaultcore.azure.net; Gov: `privatelink.vaultcore.usgovcloudapi.net`; China: `privatelink.vaultcore.azure.cn`). PE and VNet must be same region (vault may be elsewhere). Per-vault PE limits in service limits. Managed HSM has separate group `managedhsm` / `privatelink.managedhsm.azure.net`."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not deployed into a VNet. Access restriction is via service endpoints or private endpoint."
-    },
-    "serviceEndpoints": {
-      "availability": "supported",
-      "text": "Yes – `Microsoft.KeyVault`, GA in all regions (VNet rules; portal can enable it; up to 15 min to take effect). Standard service endpoint (with network identifiers/NSP integration) also available for Key Vault per the service endpoint overview."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureKeyVault` (outbound; regional; depends on AzureActiveDirectory). \"Allow trusted Microsoft services to bypass this firewall\" (`--bypass AzureServices`); bypass still applies when public access is Disabled but is overridden under \"Secure by perimeter\" (NSP). Trusted services list includes e.g., AI Search, API Management, App Service (certificate deploy only), Application Gateway, Backup, Batch, ACR, Data Factory, Disk Encryption, Front Door, Azure Firewall Premium, Azure Information Protection, Azure Machine Learning, Azure Monitor, etc. Private endpoint traffic is not subject to NSP rules. Network Security Perimeter GA for supported resources."
-    }
-  },
-  "caveats": "Portal/Key Vault pickers fail for clients outside allowed networks; services not on trusted list (e.g., Azure DevOps) are blocked unless allowed by IP/VNet/PE; trusted-bypass doesn't apply to all scenarios of a listed service.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/key-vault/general/network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/key-vault/general/private-link-service"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "No PQ TLS documented (TLS 1.2 and 1.3 supported on the vault HTTPS endpoint). Separately, the key-type docs call 256-bit AES keys quantum-resistant (CNSA 2.0) and the prerelease .NET Key Vault Keys SDK reference documents ML-DSA (AKP/AKP-HSM) key support in the data-plane API.",

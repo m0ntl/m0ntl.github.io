@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-lab-services",
   "name": "Azure Lab Services",
   "categories": [
     "virtual-desktop-infrastructure"
   ],
-  "description": "Set up virtual labs for classes, training, hackathons, and other related scenarios.",
+  "description": "Service for creating and managing labs of virtual machines for classes and training, with template images, usage quotas and schedules; retiring on June 28, 2027.",
   "url": "https://azure.microsoft.com/en-us/products/lab-services/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes (default). Lab VMs are reached via a single public IP per lab (all template and lab VMs share it) with per-VM ports: SSH 4980–4989 and 5000–6999; RDP 4990–4999 and 7000–8999 (lab plans). (Legacy lab accounts: ports 49152–65535.) Management portal `labs.azure.com`. Public IP doesn't change for the lab's life."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – \"advanced networking\" (VNet injection) for lab plans; set only at lab plan creation (can't be updated later). Requires a dedicated subnet delegated to `Microsoft.LabServices/labplans` (one lab plan per subnet; not a gateway or Bastion subnet), in same region as the lab plan; subnet needs enough IPs (each lab uses 512 IPs); NSG must allow inbound RDP (3389)/SSH (22) from lab users (changes take up to 10 min); Network Contributor on VNet required. Replaces older VNet peering model used with lab accounts."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "ExpressRoute/site-to-site VPN supported to reach on-prem resources (e.g., license servers, with UDR); hub-and-spoke supported; lab-to-lab communication supported. Not supported: opening extra ports on lab VMs, placing lab VMs behind a firewall/default route (asymmetric routing; forced-tunneling/fully isolated labs not out of the box), Azure Bastion, custom domain names. Private-IP-only labs possible but \"not recommended\" (don't delete lab public IP/load balancer)."
-    }
-  },
-  "caveats": "**Azure Lab Services is retiring on June 28, 2027.** No built-in content filtering or network-level filtering (use third-party/DNS/proxy-based).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/lab-services/how-to-connect-vnet-injection"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/lab-services/concept-lab-services-supported-networking-scenarios"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/lab-services/how-to-configure-firewall-settings"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/lab-services/how-to-configure-firewall-settings-1"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/lab-services/administrator-guide"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Docs describe RDP/SSH connectivity and firewall/VNet requirements only; no TLS/IPsec/PQC statements.",

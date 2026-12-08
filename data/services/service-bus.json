@@ -1,65 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "service-bus",
   "name": "Service Bus",
   "categories": [
     "integration"
   ],
-  "description": "Connect across private and public cloud environments.",
+  "description": "Managed enterprise message broker that provides queues and publish-subscribe topics for asynchronous communication between applications and services.",
   "url": "https://azure.microsoft.com/en-us/products/service-bus/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes `<ns>.servicebus.windows.net`; AMQP 5671 and HTTPS 443. Public network access can be Disabled (private-only) or Enabled; IPv4 IP firewall rules (CIDR; first match wins; no IP/VNet rules → open to internet with key/Entra auth) – Standard and Premium (Standard supports IP filtering but without trusted-services option; Basic: Not documented)."
-    },
-    "privateEndpoint": {
-      "availability": "conditional",
-      "text": "Yes, **Premium tier only** (GA, all public + Gov regions [X1]); group ID `namespace`; PE must be in same region as its VNet (namespace can be elsewhere); DNS `privatelink.servicebus.windows.net` (also `privatelink.servicebus.azure.net`); Gov `privatelink.servicebus.usgovcloudapi.net`. Networking tab only shown for Premium namespaces. App Service/Functions must use VNet integration (not trusted-service bypass)."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "None (namespace not injected)."
-    },
-    "serviceEndpoints": {
-      "availability": "conditional",
-      "text": "Yes – `Microsoft.ServiceBus` service endpoint + virtual network rules, Premium only (don't mix Standard & Premium in apps using the endpoint) [X3]."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `ServiceBus` (Outbound, regional, Azure Firewall yes; now covers all tiers). \"Allow trusted Microsoft services to bypass firewall\" (needs managed identity) for Event Grid, Stream Analytics, IoT Hub, API Management, IoT Central, Digital Twins, Azure Monitor, Synapse, Data Explorer, Health Data Services, Arc, AKS, Machine Learning, Purview, Defender for Cloud, Provider Hub. Network security perimeter supported (`publicNetworkAccess` shows `SecuredByPerimeter`; NSP rules don't govern PE traffic; some NSP features need feature flags e.g. `EnableServiceTagsInNsp`). ExpressRoute/VPN: use IP rules for on-prem NAT IPs or PE."
-    }
-  },
-  "caveats": "Standard/Basic have no PE or VNet rules. Binding to service endpoint/PE can block other Azure services unless trusted.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/service-bus-messaging/network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/service-bus-messaging/private-link-service"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-ip-filtering"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-service-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/service-bus-messaging/network-security-perimeter"
-    },
-    {
-      "ref": "X1"
-    },
-    {
-      "ref": "X3"
-    },
-    {
-      "ref": "X4"
-    },
-    {
-      "ref": "X5"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "TLS 1.3 documented as the default on public endpoints (TLS 1.2 still supported, min-TLS configurable); no PQC / hybrid key exchange documented.",

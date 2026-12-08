@@ -1,62 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "foundry-iq",
   "name": "Foundry IQ",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Unlock ubiquitous knowledge for agents. Deliver superior results with AI agents grounded on organizational data.",
+  "description": "Knowledge layer in Microsoft Foundry, built on Azure AI Search, that connects AI agents to organizational data sources through knowledge bases used for retrieval and grounding.",
   "url": "https://azure.microsoft.com/en-us/products/foundry/iq",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Foundry IQ = Azure AI Search (\"Foundry IQ (Azure AI Search)\"): `https://<service-name>.search.windows.net`; all endpoints HTTPS/443, TLS 1.2/1.3 only. Public network access: All networks / \"Selected IP addresses\" (IP firewall: IPs, CIDR, subnets) / Disabled (when using private endpoint). Rejected requests return 403. Firewall rules scope data-plane operations only; portal Import data wizard uses public endpoint for hosted sample data/models."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA, all public + Government regions ([PL]). Sub-resource `searchService`, zone `privatelink.search.windows.net`. Requires Basic tier or higher (not Free); search service, VNet and VM must be same region in the tutorial. PE controls inbound only. Some portal features (index/indexer/skillset data views) are disabled when the endpoint is private. Outbound: indexers use shared private links (private execution environment only, `executionEnvironment: private`; requires billable tier; not on S3 HD or Serverless; needs owner approval)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Cannot be provisioned into a VNet (\"it doesn't run natively on a virtual machine\"). Outbound private access via shared private links."
-    },
-    "serviceEndpoints": {
-      "availability": "not-supported",
-      "text": "Not offered (\"Foundry IQ doesn't offer this functionality\")."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureCognitiveSearch` = multitenant indexer execution environment IPs (does NOT cover the search service IP – also allow the service's own IP). Trusted-services bypass inbound for Microsoft.CognitiveServices (Azure OpenAI/Foundry Tools) and Microsoft.MachineLearningServices (managed identity + role). Same-region Azure Storage traffic uses private IP/backbone, so storage firewall/PE can't be used for those connections. Agent access from Foundry via private endpoint in the private agentic-retrieval tutorial."
-    }
-  },
-  "caveats": "Billable shared private links/PEs; PE doesn't make indexer outbound calls private; Search-to-Foundry embedding ingestion still relies on trusted-service bypass in the tutorial.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/search/service-create-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/search/service-configure-firewall"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/search/search-indexer-securing-resources"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/search/search-security-built-in"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-tutorial-private-overview"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; TLS 1.2 or 1.3 (1.3 default for newer systems) on all HTTPS/443 endpoints.",

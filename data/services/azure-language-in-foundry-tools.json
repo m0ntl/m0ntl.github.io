@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-language-in-foundry-tools",
   "name": "Azure Language in Foundry Tools",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Build apps that understand, analyze, and generate human language with AI.",
+  "description": "AI service that provides natural language processing of text through APIs, including sentiment analysis, entity and key phrase extraction, PII detection, summarization, conversational language understanding and question answering.",
   "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/language",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, `Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN]; Language Studio from a VNet needs tags AzureActiveDirectory, AzureFrontDoor.Frontend, AzureResourceManager, CognitiveServicesManagement, CognitiveServicesFrontEnd."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported (shared Foundry Tools PE; sub-resource `account`; GA). Language secure-deployment guidance recommends private endpoints, service endpoints and firewall rules. Custom question answering: private endpoint support is to the Foundry IQ (Azure AI Search) service – enabling it requires giving the language resource's identity Contributor on the Search service, setting the Search \"Endpoint connectivity data\" to Private (up to ~30 min), and setting Language networking to \"Selected Networks and private endpoints\"."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented for the service. Language containers can be deployed in isolated/disconnected environments (docker) – Text Analytics for health explicitly mentioned."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Included in `CognitiveServicesManagement` tag."
-    }
-  },
-  "caveats": "Question answering: changing the Search service after enabling private access makes the language resource unusable; switching Search networking back to Public breaks the PE connection.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/language-service/secure-deployment"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/language-service/question-answering/how-to/network-isolation"
-    },
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",

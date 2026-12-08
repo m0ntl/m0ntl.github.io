@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-app-configuration",
   "name": "Azure App Configuration",
   "categories": [
     "security"
   ],
-  "description": "Fast, scalable parameter storage for app configuration.",
+  "description": "Managed service that stores application settings and feature flags centrally as key-value pairs, which applications read at run time instead of keeping configuration in code or files.",
   "url": "https://azure.microsoft.com/en-us/products/app-configuration/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – `<store>.azconfig.io` public endpoint (HTTPS); by default reachable over the internet by any client with valid credentials. Public network access setting: Automatic (enabled until a private endpoint is created, then inbound disabled; only at creation), Enabled, Disabled (inbound only via private endpoint), Secured by perimeter (inbound disabled except PE/NSP-allowed). Outbound public access allowed for Automatic/Enabled/Disabled; governed by NSP for Secured by perimeter. A built-in IP firewall (IP rules) is Not documented in pages consulted; IP/subscription-based inbound rules are available via Network Security Perimeter (preview)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – GA in all public, Government and China regions. Group ID/sub-resource `configurationStores`; private DNS zone `privatelink.azconfig.io` (Azure Government: `privatelink.azconfig.azure.us`). Max private endpoints by tier: Free 0, Developer 1, Standard 10, Premium 40. One PE reaches all geo-replicas (regional resource; consider a PE per replica for resilience, with DNS changes). Use the normal connection string, not the `privatelink` URL. Adding a PE denies public access by default (can re-enable via CLI)."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "No VNet injection."
-    },
-    "serviceEndpoints": {
-      "availability": "not-supported",
-      "text": "Not supported (\"App Configuration doesn't support service endpoints\"), but PEs can live in subnets that use service endpoints for other services."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AppConfiguration` (outbound; for NSG/Azure Firewall rules). Network Security Perimeter (preview): inbound/outbound access rules by IP, subscription, perimeter; private-endpoint traffic always permitted; Enforced mode overrides the store's public-access setting; if customer-managed keys are used the perimeter must allow outbound to the Key Vault (same perimeter or FQDN rule) and diagnostics destinations must be in the same perimeter. Auth via access keys or Microsoft Entra ID/RBAC/managed identity."
-    }
-  },
-  "caveats": "NSP is preview; subscription-based NSP rules don't work with access-key auth and don't apply to ARM-forwarded (Bicep/ARM/Terraform) data-plane requests. Free tier has no Private Link; Developer tier supports Private Link (1 PE); CMK, geo-replication in Standard/Premium.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-app-configuration/concept-network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-app-configuration/concept-network-security-perimeter"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-app-configuration/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Docs state all network communication uses TLS 1.2 or TLS 1.3; no PQC/hybrid key exchange documented.",

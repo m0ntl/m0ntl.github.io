@@ -1,66 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-expressroute",
   "name": "Azure ExpressRoute",
   "categories": [
     "hybrid-multicloud",
     "networking"
   ],
-  "description": "Experience a fast, reliable, and private connection to Azure.",
+  "description": "Connectivity service that links on-premises networks to Microsoft cloud services over private, dedicated circuits through a connectivity provider or directly at a peering location (ExpressRoute Direct), instead of over the public internet.",
   "url": "https://azure.microsoft.com/en-us/products/expressroute/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a PaaS endpoint; it's a private connectivity service (circuit via connectivity provider or ExpressRoute Direct 10/100/400 Gbps ports). Connections don't go over the public internet. Microsoft peering reaches Microsoft 365, Azure PaaS and PSTN services via public IPs (customer/provider-owned public IPs required; NAT recommended). Traffic isn't encrypted by default."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a Private Link target. ExpressRoute private peering can carry traffic to private endpoints in the connected VNet and peered VNets (ER gateway can provide reduced throughput/control-plane capacity for private endpoints, intermittent issues during maintenance/SKU upgrade; keep private endpoint network policies enabled at least for UDR; set TCP timeout 15–30s). FastPath supports private endpoints on ExpressRoute Direct only (limited GA; not on provider circuits; no cross-region)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "ExpressRoute virtual network gateway is deployed into a dedicated subnet named `GatewaySubnet` (/27 recommended; nothing else in it). Private peering connects on-prem to VNets by private IP; multiple VNets can link to the circuit. FastPath bypasses the gateway for data path to VMs (provider circuits and Direct: IPv4 hub VNet; Direct only: IPv6, VNet peering, UDR, Private Link)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Service-endpoint-secured resources aren't reachable from on-prem by default; add the NAT public IPs of ExpressRoute Microsoft peering to the resource IP firewall (service endpoints doc)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Two peerings: Azure private peering and Microsoft peering (BGP). ExpressRoute Global Reach links circuits together. MACsec encryption on ExpressRoute Direct only (bring your own key in Key Vault); IPsec VPN over private/Microsoft peering for end-to-end encryption. Used with Arc private link, Azure Monitor AMPLS, Defender Security Private Link, IoT Edge private link, Azure DevOps (dedicated /32 IPs) etc."
-    }
-  },
-  "caveats": "Azure Stack Hub doesn't support ExpressRoute for reaching the Azure services in its outbound table. ExpressRoute Direct doesn't support LACP/MLAG. Prefix-limit sessions terminate when exceeded.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/expressroute-introduction"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/expressroute-circuit-peerings"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-virtual-network-gateways"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/about-fastpath"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/expressroute-erdirect-about"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/expressroute/expressroute-nat"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-stack/operator/azure-stack-integrate-endpoints"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "No PQC documented. ExpressRoute circuits are documented as not encrypted by default; MACsec (ExpressRoute Direct) is documented with GCM-AES ciphers and preshared keys only; IPsec/IKE over ExpressRoute is documented without any PQ/PPK mention.",

@@ -1,51 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "static-web-apps",
   "name": "Static Web Apps",
   "categories": [
     "compute",
     "web"
   ],
-  "description": "Streamlined full-stack development from source code to global high availability.",
+  "description": "Hosting service for static web content that builds and deploys from a Git repository and can include serverless API back ends.",
   "url": "https://azure.microsoft.com/en-us/products/app-service/static/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes by default (`*.azurestaticapps.net` default hostname + custom domains; global distribution). Standard plan only: `networking.allowedIpRanges` in staticwebapp.config.json restricts access to listed IPv4 CIDR blocks (public or private ranges) and/or service tags; non-matching requests are denied."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA, all public regions; requires Standard hosting plan. Exposes 2 private IPs (production + staging environments). With a PE enabled, public requests receive 403 (including staging). Private DNS zone: `privatelink.azurestaticapps.net` or `privatelink.<partitionId>.azurestaticapps.net` (depends on the default domain suffix, e.g. `privatelink.3.azurestaticapps.net`). Default public DNS still resolves to public IP; client must resolve to PE IP (also for custom domains)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented (inbound via PE only)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "PE restricts incoming site traffic only; it doesn't apply to deployments of new site assets. Service tags allowed in `allowedIpRanges`."
-    }
-  },
-  "caveats": "With a PE the app is available only in the VNet's region (no multi-PoP); PE doc last updated 2023-08. Networking config only in Standard plan.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/static-web-apps/private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/static-web-apps/configuration"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Enterprise-grade edge is \"powered by Azure Front Door\" but SWA docs don't say Front Door's hybrid ML-KEM key exchange policy applies. No PQ findings.",

@@ -2,9 +2,9 @@
 
 ```
 data/
-  meta.json                 dataset info, provenance text, shared references, vocabularies (labels)
+  meta.json                 dataset info, provenance text, vocabularies (labels)
   categories.json           21 catalog categories: id, name, order, ordered serviceIds
-  services/<id>.json        one self-contained record per service (196)
+  services/<id>.json        one self-contained record per service (191)
   schema/
     service.schema.json     service record
     categories.schema.json
@@ -15,7 +15,7 @@ tools/
   score_overrides.json      curated score exceptions (with rationale) that the rules can't express
   compute_criticality.py    computes the 0-5 quantum-readiness criticality of every service (pqc.criticality)
   criticality_factors.json  curated exposure/impact factors per service (input of compute_criticality.py)
-  validate_data.py          schema + integrity + completeness-vs-services.md checks + stored scores and criticality up to date
+  validate_data.py          schema + integrity checks + stored scores and criticality up to date
   test_schema.py            negative schema tests, scoring-rule tests and criticality-rule tests
 ```
 
@@ -23,7 +23,7 @@ This layout follows the repository's [Design.md](../Design.md) §12 (`data/servi
 
 ## 1. What the source contains
 
-`services.md` had three views of the same 203 services (three of them were removed after the migration, leaving 200, and four more later, leaving 196; see [MIGRATION-REPORT.md](./MIGRATION-REPORT.md)):
+`services.md` had three views of the same 203 services (three of them were removed after the migration, leaving 200, four more later, leaving 196, and five storage services later merged into Storage Accounts, leaving 191; see [MIGRATION-REPORT.md](./MIGRATION-REPORT.md)):
 
 1. **Catalog** – 21 categories, 284 listings (66 services appear in 2–4 categories, with an optional `*(Preview)*` marker and sometimes a category-specific description).
 2. **Summary table** – one overall PQC status per service.
@@ -32,14 +32,15 @@ This layout follows the repository's [Design.md](../Design.md) §12 (`data/servi
    - `Caveats`, `Sources` (bare URLs and shared `[PL]`-style labels), a PQC summary,
    - 1–6 **assessed endpoints** (489 total), each with PQ status, protocols/TLS, PQC algorithms, notes and source links.
 
-Key finding: **PQC readiness is assessed per *endpoint (communication path)*, not per connectivity facet.** One endpoint ("Public / private endpoint – HTTPS") can span several facets, and some endpoints (SFTP, MACsec, guest-OS TLS, signing keys) match none. So connectivity and PQC readiness are two related lists on the service rather than a strict nesting; forcing a nesting would require inventing mappings the source does not make.
+Key finding: **PQC readiness is assessed per *endpoint (communication path)*, not per connectivity facet.** One endpoint ("Public / private endpoint – HTTPS") can span several facets, and some endpoints (SFTP, MACsec, guest-OS TLS, signing keys) match none.
+
+**Schema 2.0.0 removed the connectivity facets**, together with the service-level `Sources` that backed them and the shared `[PL]`-style references. How traffic reaches a service (public or private IP, Private Link, VNet integration, service endpoints, firewall rules, VPN/ExpressRoute) does not change the algorithms negotiated on its cryptographic paths, and the endpoints already record those paths' protocols and algorithms. 2.0.0 also replaced the catalog marketing descriptions with neutral, factual `description`s (dropping `descriptionByCategory`). `caveats` became optional, keeping only cryptography-relevant text verbatim (6 services). The Virtual Machines family (Virtual Machines, Virtual Machine Scale Sets, Spot Virtual Machines, Dedicated Host) lost its endpoints for management access (RDP/SSH), Azure Bastion and hybrid VPN/ExpressRoute access with managed-disk Private Link: network routes and other services are not endpoints of a service (see [METHODOLOGY.md](../METHODOLOGY.md#unit-of-assessment-the-endpoint)).
 
 ## 2. Model
 
 ```mermaid
 erDiagram
   CATEGORY ||--o{ SERVICE : "lists (many-to-many, by id)"
-  SERVICE ||--|{ CONNECTIVITY-FACET : "5 required (publicEndpoint, privateEndpoint, vnetIntegration, serviceEndpoints, otherExposure)"
   SERVICE ||--|| PQC-ROLLUP : "pqc {status, summary, score, criticality}"
   SERVICE ||--|{ ENDPOINT : "assessed paths"
   ENDPOINT ||--|| READINESS : "status, qualifier, parts, provider"
@@ -47,21 +48,21 @@ erDiagram
   ENDPOINT ||--o{ ALGORITHM : "only when PQ is documented"
   ENDPOINT ||--|{ SOURCE : "cited | checked"
   READINESS }o--o| SERVICE : "provider.serviceId (e.g. WAF -> Front Door)"
-  SERVICE }o--o{ SHARED-REFERENCE : "sources[].ref"
 ```
 
 Design decisions
 
 | Decision | Reason |
 |---|---|
-| One file per service, self-contained records; categories/meta separate | Small diffs, no merge conflicts, each file loads independently. Only cross-file links are category ids, shared-reference labels and `provider.serviceId`, all checked by `validate_data.py`. |
-| `connectivity` is an object with five **required** keys, each `{availability, text}` | The source always states all five; making them required means "not documented" is explicit, never an absent key. Plain property access for the UI; a new facet kind is an optional property in a minor schema version. |
+| One file per service, self-contained records; categories/meta separate | Small diffs, no merge conflicts, each file loads independently. Only cross-file links are category ids and `provider.serviceId`, both checked by `validate_data.py`. |
+| No connectivity facets or service-level sources (2.0.0) | Network reachability does not change a path's cryptography, and the facets drew attention away from the endpoints. Schema 1.x had five required facets `{availability, text}` and connectivity `sources` (URLs or shared `[LABEL]` references). |
+| `description` is authored; `caveats` is optional | One neutral, factual statement of what the service does (no marketing, no PQC claims). Caveats keep only cryptography-relevant source text, verbatim; omitted when none applies. |
 | `endpoints[]` is a separate list with its own `readiness` | Matches where the source assesses PQC (see §1). |
-| Source prose kept verbatim as inline-Markdown strings (`text`, `protocols`, `notes`, `title`, `caveats`, `summary`) | Zero information loss. Only fields that are filtered on (status, availability, algorithms, provider, source role) are structured. |
+| Assessment prose kept verbatim as inline-Markdown strings (`protocols`, `notes`, `title`, `caveats`, `summary`) | No loss of assessment information. Only fields that are filtered on (status, algorithms, provider, source role) are structured. |
 | Omitted property = no information; `"Not documented"` = a source statement | Missing, unknown and not-documented are never conflated. No empty strings, no `null`s (schema forbids both). |
-| Normalised only where the source already shares: categories, shared `[LABEL]` references | Endpoint citations stay embedded; de-duplicating them would add a join for ~1.2k short items. |
+| Normalised only where the source already shares: categories | Endpoint citations stay embedded; de-duplicating them would add a join for ~1.1k short items. |
 | Ids: kebab-case, derived from the name (`azure-front-door`); endpoint ids unique per service (`<service>/<endpoint>`) | Stable keys for URLs and history. Never rename or reuse; file name must equal `id`. |
-| Versioning: `schemaVersion` (semver, `^1\.x`) in every file, `datasetVersion` in `meta.json` | Major = breaking; minor = additive. `additionalProperties:false` everywhere so new fields require a deliberate schema bump. |
+| Versioning: `schemaVersion` (semver, `^2\.x`) in every file, `datasetVersion` in `meta.json` | Major = breaking; minor = additive. `additionalProperties:false` everywhere so new fields require a deliberate schema bump. |
 
 ## 3. PQC readiness vocabulary
 
@@ -73,7 +74,7 @@ Only values the source uses are in the vocabulary. Definitions are in `meta.json
 | `classical-only-documented` | "Classical only (documented)" (service level: "… on some endpoints; no PQ") | Docs enumerate only classical algorithms | That the docs say PQ is unsupported (most notes say they don't) |
 | `not-documented` | "Not documented" | Examined docs don't mention PQC | Unsupported, or classical-only |
 | `not-applicable` | "N/A" | Assessment doesn't apply (retired, control-plane only, no TLS termination…) | Unknown |
-| `mixed` | "N/A (platform channels); Not documented (hybrid VPN/ExpressRoute)" | Several scopes with different statuses; `readiness.parts[]` lists them | – |
+| `mixed` | "N/A (platform channels); Not documented (hybrid VPN/ExpressRoute)" | Several scopes with different statuses; `readiness.parts[]` lists them. No endpoint uses it at dataset 2.0.0 (the only one was removed with the VM-family hybrid paths) | – |
 
 Dimensions the source distinguishes, and where they live
 
@@ -83,12 +84,10 @@ Dimensions the source distinguishes, and where they live
 | Default vs opt-in | `algorithms.items[].enablement`: `default-on` / `opt-in` / `unspecified` |
 | Algorithm vs protocol support | `protocols` (text) vs `algorithms.items[]` (`function`: key-exchange, signature, certificates, cryptographic-api, symmetric-encryption; `form`: hybrid, pure, composite; optional `standard`) |
 | Native vs dependency-based | `readiness.provider`: `service` / `other-service` (+ `serviceId`) / `operating-system` |
-| General vs connectivity-specific | service `pqc` rollup vs per-endpoint `readiness` |
+| Service-wide vs path-specific | service `pqc` rollup vs per-endpoint `readiness` |
 | Qualified status | `readiness.qualifier` (e.g. "PQ signature key type only; not a transport/key-exchange feature") |
 
 Schema-enforced consistency: `pq-hybrid-documented` ⇒ `algorithms.items` and `provider` required; any other status ⇒ neither allowed; `mixed` ⇔ `parts`; `other-service` ⇒ `serviceId`.
-
-Connectivity `availability` (`supported`, `conditional`, `not-supported`, `not-applicable`, `not-documented`, `unclassified`) is an index of the **opening words** of `text`, for filtering only. `text` is authoritative; `unclassified` is deliberate when the text is descriptive or mixed. `otherExposure` is descriptive and only ever `not-documented`/`unclassified`.
 
 ### Quantum-readiness score (schema 1.1)
 
@@ -117,7 +116,7 @@ Every service carries `pqc.criticality`: **how important it is that the service 
 | `basis` | `derived` (computed from the factors, or from a not-applicable readiness score) or `curated` (a `not-applicable` entry in `tools/criticality_factors.json`). |
 | `rationale` | Always present: the arithmetic plus the optional per-service `note` from the factors file. |
 
-Not applicable is derived automatically when the service's readiness score is not applicable (13 services: no cryptographic channel of its own, retired or pass-through such as DDoS Protection, Load Balancer and Web Application Firewall; they must have no factors entry) and curated for `sdks` (a client library with no channel of its own). Current distribution of the 196 services (criticality version `meta.dataset.criticalityVersion`): 5 × 7, 4 × 29, 3 × 82, 2 × 49, 1 × 15, 0 × 0, not applicable × 14. Value 0 is reserved (internal with low impact). Bump `criticalityVersion` when the rules or factor definitions change.
+Not applicable is derived automatically when the service's readiness score is not applicable (13 services: no cryptographic channel of its own, retired or pass-through such as DDoS Protection, Load Balancer and Web Application Firewall; they must have no factors entry) and curated for `sdks` (a client library with no channel of its own). Current distribution of the 191 services (criticality version `meta.dataset.criticalityVersion`): 5 × 7, 4 × 28, 3 × 78, 2 × 49, 1 × 15, 0 × 0, not applicable × 14. Value 0 is reserved (internal with low impact). Bump `criticalityVersion` when the rules or factor definitions change.
 
 ## 4. Examples
 
@@ -128,13 +127,7 @@ Service with one endpoint, not applicable (`azure-load-balancer`, abridged):
   "id": "azure-load-balancer",
   "name": "Azure Load Balancer",
   "categories": ["networking"],
-  "connectivity": {
-    "publicEndpoint":   { "availability": "unclassified",   "text": "Public load balancer has Standard public IP frontend(s)…" },
-    "privateEndpoint":  { "availability": "unclassified",   "text": "Load Balancer itself isn't a private endpoint target. …" },
-    "vnetIntegration":  { "availability": "unclassified",   "text": "Frontend/backend IPs are in your VNet …" },
-    "serviceEndpoints": { "availability": "not-applicable", "text": "Not applicable." },
-    "otherExposure":    { "availability": "unclassified",   "text": "Health probes come from 168.63.129.16 …" }
-  },
+  "description": "Layer 4 load balancer that distributes TCP and UDP traffic across backend instances …",
   "pqc": { "status": "not-applicable", "summary": "Not applicable - Layer 4 pass-through load balancer …" },
   "endpoints": [ { "id": "public-standard-public-ip-and-internal-frontends-health-probes",
                    "readiness": { "status": "not-applicable" },
@@ -161,7 +154,9 @@ PQ documented, with algorithms, enablement and provider (`azure-front-door` endp
 
 PQ inherited from another service (`azure-web-application-firewall`): `"provider": { "kind": "other-service", "serviceId": "azure-front-door" }`.
 
-Mixed (`virtual-machine-scale-sets`): `"readiness": { "status": "mixed", "parts": [ { "scope": "platform channels", "status": "not-applicable" }, { "scope": "hybrid VPN/ExpressRoute", "status": "not-documented" } ] }`.
+Mixed (no endpoint at dataset 2.0.0; shape kept in the schema): `"readiness": { "status": "mixed", "parts": [ { "scope": "platform channels", "status": "not-applicable" }, { "scope": "hybrid VPN/ExpressRoute", "status": "not-documented" } ] }`.
+
+Cryptography-relevant caveat (`azure-traffic-manager`): `"caveats": "HTTPS probes don't validate certificates."`.
 
 Planned vs current: an item documented as available has `availability: "available"` (for example `MLDsa44`, `MLDsa65`, `MLDsa87` in `azure-key-vault`), and an item that Microsoft documents only as a future capability has `availability: "planned"`. No record currently has a `planned` item; the schema, vocabulary and UI support it.
 
@@ -172,24 +167,22 @@ Sources distinguish pages that support a finding from pages the author only revi
 | Future need | How |
 |---|---|
 | New services | Add `data/services/<id>.json`, add its id to the category's `serviceIds`. No code change. |
-| New connectivity kind | Optional property under `connectivity` + vocabulary entry (minor version). |
 | New PQ algorithm / standard | New `algorithms.items[]` entry (`name` is free text; `standard` optional). |
 | New status value | Extend `pqcStatus` enum + `meta` vocabulary (minor/major as appropriate). |
 | Verification dates / history | Optional `lastVerified` (service, `pqc`, endpoint) and `history[]` (`asOf`, `status`, `note`, `sources`) already in the schema; none populated because the source has only one snapshot. |
 | Regional / SKU / build differences, timelines | Currently in `notes` text. Add a structured optional field (e.g. `conditions[]`) when needed; deliberately not pre-populated. |
-| Link PQC endpoints to facets | Add optional `endpoints[].connectivityKinds[]`; not added because the source never states the mapping. |
 
 ## 6. Validation
 
 ```
 pip install jsonschema
-python tools/validate_data.py          # schema + integrity + completeness vs services.md + stored scores and criticality current
+python tools/validate_data.py          # schema + integrity + stored scores and criticality current
 python tools/compute_scores.py         # recompute scores into data/services/*.json (use --check to only verify)
 python tools/compute_criticality.py    # recompute criticality into data/services/*.json (use --check to only verify)
 python -m unittest tools.test_schema   # negative schema tests + scoring-rule and criticality-rule tests
 ```
 
-`validate_data.py` checks: every file against its schema; file name = `id`; unique service/endpoint ids; categories exist and `categories.json` membership/order equals the services' `categories` and the catalog; `provider.serviceId` and `sources[].ref` resolve; vocabularies in `meta.json` equal the schema enums (including the score and criticality vocabularies); every stored endpoint and service score equals what `compute_scores.py` derives from the rules and `score_overrides.json`; every service has a factors entry (except those with a not-applicable readiness score) and its stored `pqc.criticality` equals what `compute_criticality.py` derives; service rollup vs endpoint statuses (warning only); and a fresh re-read of `services.md` confirming every service, endpoint, field text, status, qualifier, URL and category listing is present.
+`validate_data.py` checks: every file against its schema; file name = `id`; unique service/endpoint ids; categories exist and `categories.json` membership equals the services' `categories`; `provider.serviceId` resolves; vocabularies in `meta.json` equal the schema enums (including the score and criticality vocabularies); every stored endpoint and service score equals what `compute_scores.py` derives from the rules and `score_overrides.json`; every service has a factors entry (except those with a not-applicable readiness score) and its stored `pqc.criticality` equals what `compute_criticality.py` derives; and service rollup vs endpoint statuses (warning only). The completeness check against `services.md` was removed in 2.0.0: that file is gone, and the data now deliberately differs from it (descriptions, connectivity, VM-family endpoints).
 
 ## 7. Frontend guidance
 
@@ -197,7 +190,7 @@ Load order: `meta.json` + `categories.json` first (small; give labels/filters/la
 
 - **Design.md §12 is the contract for this repository's site:** the data is shipped as static assets rather than bundled into JavaScript. A build step copies `data/` and writes one concatenated `services` asset (derived, not committed; records unchanged), so the dashboard needs a single request. Adding a service needs no code change. In this repository that build step is `scripts/vite-plugin-pqc-data.ts` (it also validates `data/` with Ajv), the browser loader is `src/data/load.ts` (schema-major check, distinct fetch/malformed/unsupported-schema errors), and the shared counting, filtering and search module is `src/data/model.ts`.
 - **Other consumers, with a bundler:** `import.meta.glob('/data/services/*.json', { eager: true })`.
-- **No bundler:** `fetch` the ids from `categories.json` (`new Set(cats.flatMap(c => c.serviceIds))`) and `Promise.all` the service files (HTTP/2 on GitHub Pages handles ~200 small gzipped files well; whole set ≈ 1.3 MB raw, a fraction of that gzipped). Fetch a single record lazily for a details page. If a single request is preferred, concatenate the files in a build step; records are self-contained, so nothing else changes.
+- **No bundler:** `fetch` the ids from `categories.json` (`new Set(cats.flatMap(c => c.serviceIds))`) and `Promise.all` the service files (HTTP/2 on GitHub Pages handles ~200 small gzipped files well; whole set ≈ 0.7 MB raw, a fraction of that gzipped). Fetch a single record lazily for a details page. If a single request is preferred, concatenate the files in a build step; records are self-contained, so nothing else changes.
 - **Don't hand-write types:** generate them from the schema (e.g. `json-schema-to-typescript`) and validate at build time with Ajv (`ajv/dist/2020`) using the same schema; do not re-declare the model in another schema language. Do not validate in the browser.
 - **Derive indexes in memory once**, e.g.:
 
@@ -205,16 +198,16 @@ Load order: `meta.json` + `categories.json` first (small; give labels/filters/la
 const byId = new Map(services.map(s => [s.id, s]));
 const byCategory = Object.groupBy(services.flatMap(s => s.categories.map(c => [c, s] as const)), ([c]) => c);
 const hasPq = (s: Service) => s.endpoints.some(e => e.readiness.status === 'pq-hybrid-documented');
-const withPrivateLink = services.filter(s => ['supported', 'conditional'].includes(s.connectivity.privateEndpoint.availability));
+const withCaveats = services.filter(s => s.caveats !== undefined);
 const statusCounts = Object.groupBy(services, s => s.pqc.status);
 ```
 
-- **Heatmap tile colour:** use `service.pqc.score` (`state` + `value`): 0-5 map to the colours in Design.md §5.3, `unknown` to the hatched gray, `not-applicable` to the neutral "not applicable" style. Show `coverage` visibly next to numeric scores, including on tiles: "Score based on 2 of 5 relevant endpoints", with remaining endpoints labelled unscored. Review is not the same as a numeric score; 31 of 32 numeric service scores have incomplete endpoint coverage at dataset 1.2.0. Never describe score 5 as whole-service certification. `service.pqc.status` remains the source's rollup; keep its values visually distinct and never merge `not-documented` with `classical-only-documented` or `not-applicable`. Never compute scores in the browser; they are already in the JSON.
+- **Heatmap tile colour:** use `service.pqc.score` (`state` + `value`): 0-5 map to the colours in Design.md §5.3, `unknown` to the hatched gray, `not-applicable` to the neutral "not applicable" style. Show `coverage` visibly next to numeric scores, including on tiles: "Score based on 2 of 5 relevant endpoints", with remaining endpoints labelled unscored. Review is not the same as a numeric score; 26 of 31 numeric service scores have incomplete endpoint coverage at dataset 2.0.0. Never describe score 5 as whole-service certification. `service.pqc.status` remains the source's rollup; keep its values visually distinct and never merge `not-documented` with `classical-only-documented` or `not-applicable`. Never compute scores in the browser; they are already in the JSON.
 - **Unknown is not always undocumented:** Azure Key Vault has PQ signature/symmetric evidence but cannot be scored because availability/enablement are insufficiently specified. Content Delivery Network has a curated Unknown service score despite a scored endpoint for a separate migration target. Show the stored rationale, summary and endpoint qualifications, not a blanket "no PQ documentation" explanation. Site-wide scoring coverage is numeric service scores divided by services with a relevant score, not the percentage reviewed or quantum-safe.
-- **Categories:** a service has no primary category; 65 of the 196 services are listed in 2-4 categories (276 listings). A category-based heatmap therefore shows a service in each of its categories, and every other count must be of unique services (Design.md §5.8). `categories.json` has no icon field; the frontend maps category ids to icons (Design.md §5.6).
+- **Categories:** a service has no primary category; 65 of the 191 services are listed in 2-4 categories (271 listings). A category-based heatmap therefore shows a service in each of its categories, and every other count must be of unique services (Design.md §5.8). `categories.json` has no icon field; the frontend maps category ids to icons (Design.md §5.6).
 - **Criticality:** `service.pqc.criticality` (`state` + `value` 0-5, plus `exposure`, `impact`, `rationale`) is a separate dimension from readiness. Do not use score colours for it (Design.md §5.1); show it as a distinct badge, sort or filter column once the deferred prioritization feature (Design.md §18) is built, and never compute it in the browser. The first website release does not display it.
-- **Detail view:** show `endpoints[]` as the PQC table; link `provider.serviceId` to the other service while preserving navigation context. Keep the score rationale, summary, endpoint qualifiers and limitations visible within their expanded section. Endpoint `sources` with `role === 'cited'` support the recorded finding, not necessarily PQ support; show `checked` separately ("reviewed, no PQC content found") and preserve `sourcesNote`. Service connectivity sources have no Cited/Checked role; resolve shared references and otherwise show their URL and any note without inventing a title or role.
-- **Long-content layout:** Comfortable tiles show full wrapping service names. Endpoint titles reach 282 characters, and one endpoint contains 10 structured algorithm items in dataset 1.2.0. In narrow components (including desktop details panels), stack labelled algorithm records instead of compressing a wide table; keep each item's function, availability, enablement and full note together. Secondary description/connectivity prose may collapse, but notes and scoring limitations must not be independently clamped (Design.md §5.10/§5.13).
-- **Search and filters:** index `name`, `description`, every `descriptionByCategory` value, `pqc.summary`, endpoint titles and `endpoints[].algorithms.items[].name`; broader prose is opt-in as specified in Design.md §11. There is no alias field. Reveal matching groups even when mobile browsing categories were collapsed. Combined algorithm conditions must match one item, with active endpoint status/provider conditions on that same endpoint; do not imply a capability by combining different items or endpoints. Design.md §11 defines option counts, filter scope and recovery.
-- **Rendering text:** fields are inline Markdown (code spans, `**bold**`, `*italic*`, a few links) and may contain literal placeholders such as `<region>`. Render them with a small purpose-built renderer that produces React nodes (supports exactly these constructs, `http(s)` links only, everything else literal; never `dangerouslySetInnerHTML`), as specified in Design.md §12; a Markdown library with a sanitizer is an alternative for other consumers. Inline `[PL]`/`[X1]`-style tokens resolve through `meta.sharedReferences`.
+- **Detail view:** show `endpoints[]` as the PQC table; link `provider.serviceId` to the other service while preserving navigation context. Keep the score rationale, summary, endpoint qualifiers and limitations visible within their expanded section. Endpoint `sources` with `role === 'cited'` support the recorded finding, not necessarily PQ support; show `checked` separately ("reviewed, no PQC content found") and preserve `sourcesNote`.
+- **Long-content layout:** Comfortable tiles show full wrapping service names. Endpoint titles reach 282 characters, and one endpoint contains 10 structured algorithm items in dataset 2.0.0. In narrow components (including desktop details panels), stack labelled algorithm records instead of compressing a wide table; keep each item's function, availability, enablement and full note together. The secondary description may collapse, but notes and scoring limitations must not be independently clamped (Design.md §5.10/§5.13).
+- **Search and filters:** index `name`, `description`, `pqc.summary`, endpoint titles and `endpoints[].algorithms.items[].name`; broader prose is opt-in as specified in Design.md §11. There is no alias field. Reveal matching groups even when mobile browsing categories were collapsed. Combined algorithm conditions must match one item, with active endpoint status/provider conditions on that same endpoint; do not imply a capability by combining different items or endpoints. Design.md §11 defines option counts, filter scope and recovery.
+- **Rendering text:** fields are inline Markdown (code spans, `**bold**`, `*italic*`, a few links) and may contain literal placeholders such as `<region>`. Render them with a small purpose-built renderer that produces React nodes (supports exactly these constructs, `http(s)` links only, everything else literal; never `dangerouslySetInnerHTML`), as specified in Design.md §12; a Markdown library with a sanitizer is an alternative for other consumers.
 - **Caching/versioning:** check `meta.dataset.datasetVersion` and `schemaVersion` major before using the data.

@@ -1,14 +1,14 @@
 {
   "$schema": "./schema/meta.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "dataset": {
     "name": "Azure services PQC readiness",
-    "datasetVersion": "1.2.0",
+    "datasetVersion": "2.0.0",
     "scoringVersion": "1.0.0",
     "criticalityVersion": "1.0.0",
     "generatedFrom": "services.md",
     "catalogRetrievedOn": "2026-12-07",
-    "serviceCount": 196
+    "serviceCount": 191
   },
   "source": {
     "file": "services.md",
@@ -23,55 +23,7 @@
       "Quantum readiness (post-quantum cryptography) per network endpoint is in each service's connectivity entry, with a summary table in [Quantum readiness summary](#quantum-readiness-summary). Only Microsoft-managed documentation was used (learn.microsoft.com and its MicrosoftDocs source repos, azure.microsoft.com, plus code.visualstudio.com for Visual Studio Code); blogs, Tech Community and Azure Updates were excluded. Every finding links to its source page.",
       "Full per-service documentation: <https://learn.microsoft.com/en-us/azure/>"
     ],
-    "readinessSummaryIntro": "Summary of the \"Quantum readiness\" entries in [Connectivity details](#connectivity-details). \"Not documented\" means the official Microsoft documentation examined does not mention post-quantum cryptography for that service; it does not mean the service lacks support.",
-    "connectivityIntro": "Per service: public endpoint, private endpoint (Private Link), VNet integration/injection, service endpoints, other exposure and caveats. Services are in alphabetical order.",
-    "sharedSourcesIntro": "Shared sources cited by label in the entries: [PL] / [X1] Azure Private Link availability; [DNS] / [X5] Azure Private Endpoint private DNS zone values; [SE] / [X3] Azure virtual network service endpoints; [TAGS] / [X4] Azure service tags overview; [VNI] / [X2] Virtual network integration for Azure services; [CSVN] Configure virtual networks for Foundry Tools."
-  },
-  "sharedReferences": {
-    "PL": {
-      "title": "Azure Private Link availability",
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    "X1": {
-      "title": "Azure Private Link availability",
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    "DNS": {
-      "title": "Azure Private Endpoint private DNS zone values",
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    "X5": {
-      "title": "Azure Private Endpoint private DNS zone values",
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    "SE": {
-      "title": "Azure virtual network service endpoints",
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    },
-    "X3": {
-      "title": "Azure virtual network service endpoints",
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    },
-    "TAGS": {
-      "title": "Azure service tags overview",
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    },
-    "X4": {
-      "title": "Azure service tags overview",
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    },
-    "VNI": {
-      "title": "Virtual network integration for Azure services",
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-for-azure-services"
-    },
-    "X2": {
-      "title": "Virtual network integration for Azure services",
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-for-azure-services"
-    },
-    "CSVN": {
-      "title": "Configure virtual networks for Foundry Tools",
-      "url": "https://learn.microsoft.com/azure/ai-services/cognitive-services-virtual-networks"
-    }
+    "readinessSummaryIntro": "Summary of the \"Quantum readiness\" entries in [Connectivity details](#connectivity-details). \"Not documented\" means the official Microsoft documentation examined does not mention post-quantum cryptography for that service; it does not mean the service lacks support."
   },
   "vocabularies": {
     "pqcStatuses": [
@@ -116,70 +68,6 @@
         "sourceLabels": [
           "N/A (platform channels); Not documented (hybrid VPN/ExpressRoute)"
         ]
-      }
-    ],
-    "connectivityKinds": [
-      {
-        "id": "publicEndpoint",
-        "label": "Public endpoint",
-        "sourceLabel": "Public endpoint",
-        "order": 1
-      },
-      {
-        "id": "privateEndpoint",
-        "label": "Private endpoint (Private Link)",
-        "sourceLabel": "Private endpoint (Private Link)",
-        "order": 2
-      },
-      {
-        "id": "vnetIntegration",
-        "label": "VNet integration / injection",
-        "sourceLabel": "VNet integration / injection",
-        "order": 3
-      },
-      {
-        "id": "serviceEndpoints",
-        "label": "Service endpoints",
-        "sourceLabel": "Service endpoints",
-        "order": 4
-      },
-      {
-        "id": "otherExposure",
-        "label": "Other exposure",
-        "sourceLabel": "Other exposure",
-        "order": 5
-      }
-    ],
-    "facetAvailability": [
-      {
-        "id": "supported",
-        "label": "Supported",
-        "description": "Facet text opens with an affirmative statement (Yes / Supported / GA) and the first sentence has no restriction keyword."
-      },
-      {
-        "id": "conditional",
-        "label": "Supported with conditions",
-        "description": "Facet text opens affirmatively but the first sentence contains a restriction keyword (only / but / unless / except / not supported / not for / preview). Read the text."
-      },
-      {
-        "id": "not-supported",
-        "label": "Not supported",
-        "description": "Facet text opens with an unconditional negative (Not supported / Not offered / No / None)."
-      },
-      {
-        "id": "not-applicable",
-        "label": "Not applicable",
-        "description": "Facet text opens with Not applicable / N/A."
-      },
-      {
-        "id": "not-documented",
-        "label": "Not documented",
-        "description": "Facet text says Not documented. NOT the same as not supported."
-      },
-      {
-        "id": "unclassified",
-        "label": "See text",
-        "description": "Text is qualified, mixed or descriptive and was deliberately not reduced to one value."
       }
     ],
     "sourceRoles": [

@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "windows-for-iot",
   "name": "Windows for IoT",
   "categories": [
     "internet-of-things"
   ],
-  "description": "Build intelligent edge solutions with world-class developer tools, long-term support, and enterprise-grade security.",
+  "description": "Editions of Windows, such as Windows IoT Enterprise, licensed for fixed-purpose and edge devices, including Long-Term Servicing Channel releases.",
   "url": "https://azure.microsoft.com/en-us/products/windows-iot/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable – it is an operating-system/licensing product (Windows IoT Enterprise / IoT Core Services), not a network-exposed Azure service. No service-specific network exposure documented. Windows 10 IoT Core retired Nov 10, 2020 (migrate to Windows IoT Core Services); Windows 10 IoT Enterprise (Modern Lifecycle Policy) reached end of support Oct 14, 2025 (lifecycle pages)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not a PaaS). Devices running Azure IoT Edge on Windows connect to IoT Hub/DPS/ACR/Blob; with Private Link, IoT Edge must be configured with the `privatelink` FQDNs (e.g. `<hub>.privatelink.azure-devices.net`, `global.privatelink.azure-devices-provisioning.net`)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Connectivity of devices to Azure services is covered by the target service (IoT Hub/DPS) docs; ExpressRoute/S2S VPN + DNS Private Resolver reference architecture in IoT Edge private-link article."
-    }
-  },
-  "caveats": "Treat as device OS; nothing documented about Azure-side network exposure.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/iot-edge/using-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/lifecycle/products/windows-10-iot-enterprise"
-    },
-    {
-      "url": "https://learn.microsoft.com/lifecycle/products/windows-10-iot-core"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "PQ documented at the OS level for Windows 11 IoT Enterprise 26H2 (ML-KEM / ML-DSA APIs and ML-KEM TLS key exchange; the Windows TLS groups doc lists hybrid groups, disabled by default); not an Azure-hosted endpoint, and the IoT Hub/DPS cloud endpoints devices connect to have no documented PQ.",

@@ -1,57 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-iot-edge",
   "name": "Azure IoT Edge",
   "categories": [
     "hybrid-multicloud",
     "internet-of-things"
   ],
-  "description": "Extend cloud intelligence and analytics to edge devices.",
+  "description": "Device runtime that deploys and manages containerized modules from Azure IoT Hub on edge devices, processes data locally and relays messages between downstream devices and the cloud, including during intermittent connectivity.",
   "url": "https://azure.microsoft.com/en-us/products/iot-edge/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Software runtime on your own devices; no inbound public endpoint. All communication channels to the cloud are outbound. Firewall starting list (outbound TCP): `*.azure-devices.net` 5671 (AMQP)/8883 (MQTT)/443 (via WebSocket); `global.azure-devices-provisioning.net` 443 (optional DPS); `mcr.microsoft.com` 443; `*.data.mcr.microsoft.com` 443; `*.cdn.azcr.io` 443; `*.azurecr.io` 443; `*.blob.core.windows.net` 443; `*.docker.io` optional; identity service version check `aka.ms`, `raw.githubusercontent.com` 443. Default upstream protocol AMQP; `AmqpWs` for proxies. Use FQDNs (IoT Hub IP can change). Gateway scenarios: child devices connect to the IoT Edge gateway by hostname/FQDN/IP on local network."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "IoT Edge itself isn't a Private Link target; IoT Hub, DPS, Azure Container Registry and Blob Storage private endpoints are used. Must configure IoT Edge to use private-endpoint FQDNs (`<hub>.privatelink.azure-devices.net`, `global.privatelink.azure-devices-provisioning.net`, `<registry>.privatelink.azurecr.io`, `<account>.privatelink.blob.core.windows.net`) or modules fail after public access is disabled; requires private DNS zones linked to VNet and DNS Private Resolver for on-prem."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable (device-side runtime); IoT Edge for Linux on Windows has its own networking docs (not reviewed in detail)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Proxy support (HTTPS_PROXY for daemons/edgeAgent/edgeHub); ExpressRoute or S2S VPN plus Private Link for isolated factory networks; can pull runtime images from private registry instead of MCR; service tag `AzureIoTHub` (outbound) listed for IoT Hub."
-    }
-  },
-  "caveats": "Public hostnames fail once public access is disabled on IoT Hub/DPS/ACR/Storage; DNS must resolve private FQDNs. Some proxies block AMQP ports.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/iot-edge/using-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-edge/production-checklist"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-edge/how-to-configure-proxy-support"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-edge/iot-edge-as-gateway"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. The IoT Edge-to-IoT Hub path is documented (in IoT Hub docs) as TLS 1.2 with ECDHE cipher suites on the classic `<hub>.azure-devices.net` endpoint (TLS 1.3 only on IoT Hub's newer device/service endpoints, which IoT Edge docs don't reference); the IoT Edge hub local gateway is documented as TLS-only without versions.",

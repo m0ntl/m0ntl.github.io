@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-managed-applications",
   "name": "Azure Managed Applications",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Simplify management of cloud offerings.",
+  "description": "Service for publishing Azure applications through a service catalog or Azure Marketplace, whose resources are deployed in a managed resource group in the consumer's subscription that the publisher can access and manage.",
   "url": "https://azure.microsoft.com/en-us/products/managed-applications/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane offering (`Microsoft.Solutions` applications/definitions via ARM). A managed application deploys resources into a managed resource group in the consumer's subscription; any public endpoints are those of the deployed resources, defined by the publisher's template. No Managed Applications-specific endpoint/firewall documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Managed Applications itself. The security baseline marks Private Link as supported (customer-configured) with the note that managed applications deploy underlying resources and their features, so private endpoints depend on the services in the application's template."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Supported via template design: the UI element `Microsoft.Network.VirtualNetworkCombo` lets the consumer choose a new or existing VNet/subnets (existing VNet can be outside the managed resource group; creating subnets in an existing VNet isn't supported; subnet size/availability constraints apply). Example: \"Use existing virtual network with Azure Managed Applications\"."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Publisher access to the managed resource group via role/JIT; the customer has limited access to managed resource group resources by default. Network exposure depends entirely on the deployed resources."
-    }
-  },
-  "caveats": "No Managed Applications-specific firewall/private-link/service-tag guidance; the security baseline gives only generic guidance (deploy private endpoints / disable public access on the underlying resources).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/existing-vnet-integration"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/managed-applications/microsoft-network-virtualnetworkcombo"
-    },
-    {
-      "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/managed-applications-security-baseline"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Control-plane service; the baseline states in-transit encryption is on by default with no protocol/PQ detail. Crypto of deployed resources depends on each resource's own docs.",

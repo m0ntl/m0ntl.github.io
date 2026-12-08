@@ -14,7 +14,9 @@ The website is a presentation layer over the JSON data in `data/`. Almost every 
 
 - **Never invent readiness claims.** If official evidence is missing, record the endpoint as `not-documented` (its score is then Unknown). Do not guess.
 - **Official Microsoft sources only:** Microsoft Learn (`learn.microsoft.com` and its source repositories), `azure.microsoft.com`, and `code.visualstudio.com` for Visual Studio Code. Blogs, Tech Community posts, Azure Updates and third-party sites are not accepted as evidence. Standards documents (NIST FIPS, IETF) may define algorithms but do not prove Azure support.
-- **Keep source text verbatim.** Do not paraphrase or "fix" wording taken from the documentation.
+- **Keep assessment text verbatim.** Do not paraphrase or "fix" wording taken from the documentation. The exception is `description`: write it yourself as a neutral, factual statement of what the service does, without marketing language or PQC claims.
+- **Assess only the service's own cryptographic paths.** Network routes to a service (public or private IPs, Private Link, VNet integration, service endpoints, firewalls, VPN/ExpressRoute), other services (for example Azure Bastion) and individual protocols inside a guest OS are not endpoints. See [METHODOLOGY.md](./METHODOLOGY.md#unit-of-assessment-the-endpoint).
+- **Caveats are optional** and only for cryptography-relevant statements (TLS, certificates, keys, signing, algorithms). Omit the field otherwise.
 - **Never hand-edit a score or a criticality.** Both are generated (see below). For a case the scoring rules cannot express, add an entry with a written rationale to [tools/score_overrides.json](./tools/score_overrides.json).
 - **Ids are stable.** A service id equals its file name, is kebab-case, and is never renamed or reused.
 
@@ -55,7 +57,7 @@ A cited source supports the finding as recorded; it is not by itself proof of po
 
 ## Correct an inaccurate assessment
 
-Open a [Report an inaccurate assessment](https://github.com/m0ntl/m0ntl.github.io/issues/new?template=inaccurate-assessment.yml) issue. The **Report an issue with this assessment** link on each service page pre-fills the service id, name, dataset version and endpoint. Include official Microsoft documentation that supports the correction. The issue forms are in [.github/ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE/).
+Open a [Report an inaccurate assessment](https://github.com/m0ntl/m0ntl.github.io/issues/new?template=inaccurate-assessment.yml) issue. The **Report a mistake** link on each service page pre-fills the service id, name, dataset version and endpoint. Include official Microsoft documentation that supports the correction. The issue forms are in [.github/ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE/).
 
 ## Git workflow
 

@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "foundry-safety",
   "name": "Foundry Safety",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Protect AI applications and agents from development through runtime with comprehensive safety controls.",
+  "description": "Safety and guardrail capabilities in Microsoft Foundry, including Azure AI Content Safety, that detect harmful content and prompt attacks in the inputs and outputs of AI models and agents.",
   "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, Azure AI Content Safety is a Foundry Tools (`Microsoft.CognitiveServices/accounts`) resource: default any network; firewall/IP/VNet rules per [CSVN]. Service-specific FQDNs/ports: Not documented in pages reviewed."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported through the shared Foundry Tools mechanism (sub-resource `account`; GA); the Content Safety TOC links to the shared virtual-networks article ([PL], [DNS])."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Content Safety is not named in the `CognitiveServicesManagement` included-services list in [CSVN] (it lists Content Moderator, among others). Foundry guardrails/content filtering are applied within Foundry deployments (not documented as a separate network path in pages reviewed)."
-    }
-  },
-  "caveats": "Several Content Safety public-preview capabilities retire on 2027-04-30 (per overview page); preview API versions are deprecated 90 days after the next preview.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/content-safety/overview"
-    },
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",

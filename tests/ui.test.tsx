@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 describe('dashboard', () => {
-  it('renders 276 tiles for 196 unique services and shows unique-service counts', async () => {
+  it('renders 271 tiles for 191 unique services and shows unique-service counts', async () => {
     const data = realDataset();
     renderAt('#/');
     await screen.findByRole('heading', { level: 2, name: 'Services' });
@@ -32,7 +32,7 @@ describe('dashboard', () => {
     expect(screen.queryByText(/Based on official Microsoft documentation/)).toBeNull();
     expect(screen.queryByRole('heading', { name: /All inventoried services/ })).toBeNull();
     expect(screen.queryByRole('meter', { name: 'Scoring coverage' })).toBeNull();
-    expect(screen.queryByText(/Showing 196 of 196/)).toBeNull();
+    expect(screen.queryByText(/Showing 191 of 191/)).toBeNull();
     expect(within(screen.getByRole('contentinfo')).getByTestId('scope-note')).toHaveTextContent('Unknown does not mean unsupported');
     const legend = screen.getByRole('button', { name: /Legend/ });
     expect(legend).toHaveAttribute('aria-expanded', 'false');
@@ -54,7 +54,7 @@ describe('dashboard', () => {
   it('opens search for a query in the URL and shows the narrowed count', async () => {
     renderAt('#/?q=front%20door');
     expect(await screen.findByRole('searchbox', { name: 'Search services' })).toHaveValue('front door');
-    expect(screen.getByText(/Showing \d+ of 196 services/)).toBeInTheDocument();
+    expect(screen.getByText(/Showing \d+ of 191 services/)).toBeInTheDocument();
   });
 
   it('shows coverage on numeric-score tiles and never renders Unknown as red or unsupported', async () => {
@@ -87,7 +87,7 @@ describe('dashboard', () => {
 
   it('applies URL filters and shows removable chips', async () => {
     renderAt('#/?score=unknown&cat=networking');
-    await screen.findByText(/Showing \d+ of 196 services/);
+    await screen.findByText(/Showing \d+ of 191 services/);
     expect(screen.getByRole('button', { name: /Remove filter Score: Unknown/ })).toBeInTheDocument();
     const tiles = [...document.querySelectorAll('a.tile')];
     expect(tiles.length).toBeGreaterThan(0);
@@ -165,6 +165,22 @@ describe('service details', () => {
     expect(screen.getAllByRole('link', { name: 'Azure Front Door' }).length).toBeGreaterThan(0);
   });
 
+  it('shows Caveats only when the service has them and never a connectivity section', async () => {
+    renderAt('#/services/azure-traffic-manager');
+    await screen.findByRole('heading', { level: 1, name: 'Azure Traffic Manager' });
+    expect(screen.getByRole('heading', { name: 'Caveats' })).toBeInTheDocument();
+    expect(screen.getByText(/HTTPS probes don't validate certificates/)).toBeInTheDocument();
+  });
+
+  it('Virtual Machines lists only its own paths, without caveats or connectivity', async () => {
+    renderAt('#/services/virtual-machines');
+    await screen.findByRole('heading', { level: 1, name: 'Virtual Machines' });
+    expect(within(screen.getByRole('group', { name: 'Endpoint scores' })).getAllByRole('button')).toHaveLength(2);
+    expect(screen.queryByRole('heading', { name: 'Caveats' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Connectivity/ })).toBeNull();
+    expect(screen.queryByText(/Bastion/)).toBeNull();
+  });
+
   it('unknown service id shows Not found with the id', async () => {
     renderAt('#/services/does-not-exist');
     expect(await screen.findByRole('heading', { name: 'Service not found' })).toBeInTheDocument();
@@ -193,6 +209,13 @@ describe('content pages', () => {
     await screen.findByRole('heading', { level: 1, name: 'About PQC-Azure' });
     expect(screen.getAllByText(/not an official Microsoft website/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/trademarks of the Microsoft group of companies/).length).toBeGreaterThan(0);
+  });
+
+  it('contact page shows the email and a report link on service details', async () => {
+    renderAt('#/contact');
+    await screen.findByRole('heading', { level: 1, name: 'Contact' });
+    expect(screen.getByRole('link', { name: 'adammontlake@microsoft.com' })).toHaveAttribute('href', 'mailto:adammontlake@microsoft.com');
+    expect(screen.getByRole('link', { name: /Contact me \/ submit a new idea/ })).toHaveAttribute('href', expect.stringMatching(/^mailto:adammontlake@microsoft\.com/));
   });
 
   it('glossary defines required terms and every vocabulary value', async () => {

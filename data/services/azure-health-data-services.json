@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-health-data-services",
   "name": "Azure Health Data Services",
   "categories": [
     "integration"
   ],
-  "description": "Unify and manage health data and protected health information (PHI) in the cloud.",
+  "description": "Set of managed services for storing and exchanging health data in industry-standard formats, including a FHIR service for clinical data and a DICOM service for medical imaging, grouped in workspaces.",
   "url": "https://azure.microsoft.com/en-us/products/health-data-services/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes by default (FHIR/DICOM endpoints `*.fhir.azurehealthcareapis.com`, `*.dicom.azurehealthcareapis.com`, `*.workspace.azurehealthcareapis.com`); HTTPS. Creating an approved private endpoint automatically disables public traffic (public network access flag; up to five minutes to take effect). IP firewall: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – configured at the **workspace** level (group/sub-resource `healthcareworkspace`, resource type `Microsoft.HealthcareApis/workspaces`), applies automatically to all FHIR and DICOM services in the workspace. Private DNS zones (public cloud): `privatelink.azurehealthcareapis.com` and `privatelink.dicom.azurehealthcareapis.com` (two zones, workspace/FHIR and DICOM). Not listed in the Private Link availability table [X1]. Constraints: PE must be in same region as its VNet; can't move the workspace/private link between resource groups/subscriptions once enabled (delete PL, move, recreate); associate DNS zone with a single VNet (multiple VNets → resolution conflicts/403); with manual approval no automatic private DNS integration; new services added to the workspace need DNS A records if DNS was manually configured (otherwise 403)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "None documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Outbound features (FHIR export/import/convert/events/CMK; DICOM import/export/events/CMK; de-identification (preview)) use **Microsoft Trusted Service** bypass on target Storage / ACR / Event Hubs / Key Vault. Service tag `AzureHealthcareAPIs` (Both, not regional, Azure Firewall yes) exists but Microsoft says not to rely on it for network isolation (shared across all customers/instances)."
-    }
-  },
-  "caveats": "Service tags give no tenant isolation. Service Bus also lists Azure Health Data Services as a trusted service.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/healthcare-apis/configure-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/healthcare-apis/network-access-security"
-    },
-    {
-      "ref": "X1"
-    },
-    {
-      "ref": "X4"
-    },
-    {
-      "ref": "X5"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – no TLS version/cipher or PQC statement found for FHIR/DICOM/workspace endpoints.",

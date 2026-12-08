@@ -1,42 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "github-advanced-security",
   "name": "GitHub Advanced Security",
   "categories": [
     "devops"
   ],
-  "description": "Empower your developers to work better together, fix security issues faster, and reduce overall security risk.",
+  "description": "GitHub product that provides code scanning with CodeQL, secret scanning and dependency review for repositories hosted on GitHub.",
   "url": "https://azure.microsoft.com/en-us/products/github/Advanced-Security",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented in the permitted sources (GitHub docs on docs.github.com not used)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources. (The Azure DevOps variant is covered under \"GitHub Advanced Security for Azure DevOps\".)"
-    }
-  },
-  "caveats": "SaaS feature of GitHub; outside the Azure resource model.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability",
-      "note": "confirms not listed"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented in the permitted Microsoft-managed docs (GitHub's own documentation is outside the allowed sources).",

@@ -1,50 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-route-server",
   "name": "Azure Route Server",
   "categories": [
     "networking"
   ],
-  "description": "Enable network appliances to exchange routes dynamically with virtual networks in Azure.",
+  "description": "Managed networking service that exchanges routes over BGP with network virtual appliances and programs the learned routes into an Azure virtual network and its gateways.",
   "url": "https://azure.microsoft.com/en-us/products/route-server/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Route Server requires public IP address(es) with opened ports used by Azure's SDN/management platform to communicate with it; these are certificate-authenticated and described as not a security exposure of the VNet (FAQ). Recommends enabling DDoS Protection on the VNet. Not a customer data-plane endpoint."
-    },
-    "privateEndpoint": {
-      "availability": "not-supported",
-      "text": "Not supported/not listed in Private Link availability."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – deployed in a dedicated subnet named `RouteServerSubnet` (dedicated \"Yes\" in VNet-integration table; min /26 per security best-practice article); only one Route Server per VNet; NSG and UDR association on RouteServerSubnet NOT supported; don't associate service endpoint policies. Subnet-peering spokes aren't supported for route maps."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable. (System routes for VNet/peering/service endpoints are preferred over BGP routes; UDRs still needed to override.)"
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "BGP only: peers with NVAs in the VNet (multi-hop eBGP; NVA ASN must differ from Route Server ASN 65515; reserved ASNs 65515, 65517-65520). Doesn't forward data traffic. Branch-to-branch option exchanges routes with ExpressRoute/VPN gateways (VPN gateway must be active-active with ASN 65515). Keep BGP control-plane traffic out of firewall inspection."
-    }
-  },
-  "caveats": "No customer-configurable BGP MD5 authentication documented. Routes with 65515 in AS_PATH are dropped. Don't route BGP between Route Server and gateways through a firewall.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/route-server/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/route-server/route-server-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/route-server/secure-route-server"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
+  "caveats": "No customer-configurable BGP MD5 authentication documented.",
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; BGP peering with NVAs has no documented encryption/authentication options, and the management public endpoint is only described as certificate-authenticated.",

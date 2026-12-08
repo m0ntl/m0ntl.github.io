@@ -1,48 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-firewall-manager",
   "name": "Azure Firewall Manager",
   "categories": [
     "networking",
     "security"
   ],
-  "description": "Central network security policy and route management for globally distributed, software-defined perimeters.",
+  "description": "Management service for centrally defining firewall policies and routing for Azure Firewall instances in virtual networks and Virtual WAN secured hubs, and for associating related settings such as DDoS protection plans and WAF policies.",
   "url": "https://azure.microsoft.com/en-us/products/firewall-manager/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Management/control-plane service via Azure portal/ARM only; no data-plane endpoint of its own (the managed Azure Firewalls, WAF, partner providers expose their own endpoints)."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable. Documents how to secure traffic to private endpoints in a Virtual WAN secured virtual hub with Azure Firewall (application rules preferred because of SNAT; enable network policies/UDR support on the PE subnets)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Manages two architectures: **secured virtual hub** (Virtual WAN hub, Microsoft-managed; spokes via hub VNet connection) and **hub virtual network** (customer-managed VNet, spokes via peering; only Azure Firewall Policy supported). Security partner providers (V2I/B2I filtering) only in secured virtual hubs."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Central Azure Firewall policies reusable across regions/subscriptions; DDoS protection plan association; WAF policy management for Front Door and Application Gateway; trusted security partners (third-party SECaaS) in secured hubs."
-    }
-  },
-  "caveats": "Region availability: policies can be used across regions. Some features secured-virtual-hub-only.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/firewall-manager/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/firewall-manager/vhubs-and-vnets"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/firewall-manager/private-link-inspection-secure-virtual-hub"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "Not applicable - central policy/management service with no data-plane endpoint of its own; no PQC documented.",

@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-confidential-ledger",
   "name": "Azure confidential ledger",
   "categories": [
@@ -8,52 +8,8 @@
     "security",
     "storage"
   ],
-  "description": "Protect data with a tamperproof, unstructured data store hosted in trusted execution environments (TEEs) and backed by cryptographically verifiable evidence.",
+  "description": "Managed, append-only ledger that stores data in tamper-evident form, running on trusted execution environments and producing cryptographic receipts that verify recorded transactions.",
   "url": "https://azure.microsoft.com/en-us/products/azure-confidential-ledger/",
-  "descriptionByCategory": {
-    "security": "Tamperproof, unstructured data store hosted in trusted execution environments (TEEs) and backed by cryptographically verifiable evidence.",
-    "storage": "Tamperproof, unstructured data store hosted in trusted execution environments (TEEs) and backed by cryptographically verifiable evidence."
-  },
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – ledger endpoint of the form `https://<ledger-name>.confidential-ledger.azure.net/` (per quickstart) and a separate identity service endpoint `https://identity.confidential-ledger.core.azure.com` for retrieving the service identity certificate. Clients use TLS 1.3 terminating inside the node's AMD SEV-SNP TEE. Authentication via Microsoft Entra ID or certificate; user management is local to the ledger. Ability to disable public access or configure IP firewall: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not listed in the Private Link availability table)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented (not in the service endpoint list)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "User-defined endpoints (UDEs) can add custom endpoints with custom authN/Z. Nodes deployed across availability zones; replication to secondary storage not configurable."
-    }
-  },
-  "caveats": "Ledger type (public/private) can't change after creation. No network-isolation documentation found in the pages consulted.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/secure-confidential-ledger"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/quickstart-portal"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/confidential-ledger/authenticate-ledger-nodes"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "TLS 1.3 documented for client connections (terminating in an AMD SEV-SNP TEE); no PQC/hybrid key exchange documented.",

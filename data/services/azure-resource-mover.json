@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-resource-mover",
   "name": "Azure Resource Mover",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Simplify how you move multiple resources between Azure regions.",
+  "description": "Service that moves Azure resources, such as virtual machines, virtual networks and SQL databases, together with their dependencies between Azure regions, using move collections to prepare, initiate, commit or discard each move.",
   "url": "https://azure.microsoft.com/en-us/products/resource-mover/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane service (move collections in ARM; Azure portal). For moving Azure VMs, Resource Mover uses Site Recovery-based replication: if a URL-based firewall proxy is used, allow `*.blob.core.windows.net` (cache storage in source region), `login.microsoftonline.com`, `*.hypervrecoverymanager.windowsazure.com`, `*.servicebus.windows.net`. Resource Mover-specific public endpoint/toggle: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Resource Mover (no private link content in its docs). Private endpoints are among resource types relocated via ARM relocation guidance (see ARM relocation docs), not a Resource Mover feature."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "NSG outbound HTTPS (443) service tag rules for VM moves: `Storage` (source region), `AzureSiteRecovery` (with dependencies `AzureActiveDirectory`, `EventHub`, `AzureKeyVault`, `GuestAndHybridManagement`). SQL moves: server-level firewall rules aren't moved (database-level are copied) – reconfigure in target region."
-    }
-  },
-  "caveats": "Network configuration for moved resources must be recreated/verified in the target region; no other network guidance.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/resource-mover/support-matrix-move-region-azure-vm"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/resource-mover/support-matrix-move-region-sql"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/resource-mover/tutorial-move-region-virtual-machines"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Docs say collected metadata is encrypted in transit (sent over the internet using HTTPS) and at rest but give no TLS version/PQ detail.",

@@ -1,48 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-ddos-protection",
   "name": "Azure DDoS Protection",
   "categories": [
     "networking",
     "security"
   ],
-  "description": "Protect your Azure resources from distributed denial-of-service (DDoS) attacks.",
+  "description": "Service that monitors traffic to public IP addresses in Azure virtual networks and mitigates distributed denial-of-service (DDoS) attacks at the network layer.",
   "url": "https://azure.microsoft.com/en-us/products/ddos-protection/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable as a data-plane endpoint – it is a protection service applied to public IP addresses (DDoS Network Protection: enabled on a VNet via a DDoS protection plan; DDoS IP Protection: enabled per public IP, no plan needed). Management via Azure Resource Manager only."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable / not listed in Private Link availability."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not deployed into a subnet. Network Protection is associated with a virtual network (plan can span multiple subscriptions in a tenant) and protects public IPs of resources in it. Designed for services deployed in a VNet."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Protected resources are public IPs in ARM VNets attached to IaaS VMs, Standard/Classic Load Balancer, Application Gateway (incl. WAF), Azure Firewall, Bastion, VPN Gateway, Service Fabric, IaaS NVAs (also BYOIP custom prefixes). Mitigation: three auto-tuned policies (TCP SYN, TCP, UDP) per public IP; optional custom policy to tune thresholds. Layer 3/4 only – pair with WAF for L7. Multi-tenant single-VIP PaaS public IPs (Storage, Event Hubs, App Service/Cloud Services VIPs) are NOT supported; those get default infrastructure-level DDoS protection only."
-    }
-  },
-  "caveats": "Two tiers: DDoS IP Protection (per-IP; no Basic-tier public IP protection) and DDoS Network Protection (supports Basic-tier public IP; rapid response, cost protection, WAF discount). Peacetime telemetry is preview. DDoS Protection for NAT Gateway StandardV2 public IPs is in preview (Standard SKU NAT Gateway and custom policy for NAT Gateway not supported in that preview).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-sku-comparison"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "Not applicable - L3/L4 protection applied to public IPs; no cryptographic channel of its own is documented and no PQC statements exist.",

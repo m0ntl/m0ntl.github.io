@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-sql-managed-instance",
   "name": "Azure SQL Managed Instance",
   "categories": [
     "databases"
   ],
-  "description": "Modernize SQL Server applications with a managed, always-up-to-date SQL instance in the cloud.",
+  "description": "Fully managed instance of the SQL Server database engine deployed in a customer's virtual network, with near-complete SQL Server compatibility including instance-level features such as SQL Server Agent and cross-database queries.",
   "url": "https://azure.microsoft.com/en-us/products/azure-sql/managed-instance/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Optional, must be explicitly enabled: `<mi_name>.public.<dns_zone>.database.windows.net`, port 3342, always Proxy; needs an admin to enable it on the instance and a network admin to allow port 3342 in the subnet NSG. Carries client traffic only (not failover groups/MI link). Enables access from Power BI, App Service, on-premises etc. without VPN."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – group `managedInstance`, zone `privatelink.{dnsPrefix}.database.windows.net`; port 1433 only, one-direction, fixed IP; multiple private endpoints/VNets per instance; SQL admin approves/rejects (automatic if the requester has sufficient Azure RBAC permissions on the instance, otherwise manual); can't carry replication traffic (failover groups/MI link)."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – inbound injection into a dedicated subnet delegated to `Microsoft.Sql/managedInstances`; subnet can't be a gateway subnet and holds only SQL MI resources; requires an associated NSG and route table (service-managed rules/routes, e.g. `Microsoft.Sql-managedInstances_UseOnly_mi-*`); ≥32 IPs; VNet-local endpoint `<mi_name>.<dns_zone>.database.windows.net` on port 1433 (Proxy/Redirect) resolves to an internal load balancer IP in the subnet."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented as a target for MI in the pages consulted (the `Microsoft.Sql` endpoint pages cover SQL Database). Policy note: `contextualServiceEndpointPolicies` resources must be excluded from Azure Policy deny."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Reachable from the VNet, peered VNets, or VPN/ExpressRoute networks. Data plane depends on Azure Storage, Entra ID, telemetry services. Peered VNets with MI subnets must use different route tables and NSGs; global VNet peering doesn't work for subnets created before 2020-09-09. Microsoft peering on ExpressRoute circuits attached to the VNet causes availability issues (deployments expected to fail). Blocking `AzurePlatformDNS` tag may make MI unavailable. Resource locks can interfere."
-    }
-  },
-  "caveats": "See above (peering, Microsoft peering, locks, policy).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/connectivity-architecture-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/public-endpoint-configure"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/private-endpoint-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/vnet-subnet-determine-size"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "TLS always enforced with minimum TLS 1.2; TLS 1.3 mentioned in shared SQL docs; no PQC documented on any endpoint. Azure Virtual Network encryption is not supported for MI.",

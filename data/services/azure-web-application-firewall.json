@@ -1,60 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-web-application-firewall",
   "name": "Azure Web Application Firewall",
   "categories": [
     "networking",
     "security"
   ],
-  "description": "A cloud-native web application firewall (WAF) service that provides powerful protection for web apps.",
+  "description": "Web application firewall that inspects HTTP(S) requests against managed rule sets and custom rules, applied as a policy on Azure Front Door, Application Gateway or Application Gateway for Containers.",
   "url": "https://azure.microsoft.com/en-us/products/web-application-firewall/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "WAF is not a standalone endpoint; it's a policy feature deployed on Azure Application Gateway (WAF_v2; WAF_v1 retired with App Gateway v1), Application Gateway for Containers, and Azure Front Door (Premium has full WAF; Standard only custom rules). WAF on Azure CDN (CDN Standard from Microsoft classic) is preview and closed to new customers. Exposure is that of the host service (public/private frontend IP for App Gateway; global edge for Front Door)."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable to WAF itself; depends on host (App Gateway Private Link GA; Front Door Premium Private Link is to origins)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Inherited: Application Gateway WAF is injected into the App Gateway dedicated subnet; Front Door WAF is global/edge (no VNet)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Custom rules (IP, geo, header, method, rate limit) apply before managed rules; geo-filtering should include `ZZ`. Pair with DDoS Protection (L3/L4) – App Gateway WAF in a DDoS-protected VNet has no extra WAF charge. Management via Entra ID/RBAC."
-    }
-  },
-  "caveats": "WAF policy associations are WAF_v2 only. Front Door Standard supports only custom rules. WAF-on-CDN preview not accepting new customers.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/web-application-firewall/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/web-application-firewall/secure-web-application-firewall"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/web-application-firewall/afds/afds-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/web-application-firewall/cdn/cdn-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ddos-protection/ddos-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/v1-retirement"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "WAF has no PQC statements of its own; hybrid ML-KEM (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) is documented only for the Azure Front Door Standard/Premium host that WAF policies attach to; Application Gateway for Containers documents classical curves only; Application Gateway WAF not documented.",

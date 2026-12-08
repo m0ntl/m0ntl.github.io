@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-boards",
   "name": "Azure Boards",
   "categories": [
     "devops"
   ],
-  "description": "Plan, track, and discuss work across your teams.",
+  "description": "Azure DevOps work-tracking service for managing work items such as user stories, bugs and tasks on Kanban boards, backlogs, sprints and dashboards.",
   "url": "https://azure.microsoft.com/en-us/products/devops/boards/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Part of Azure DevOps Services (SaaS): HTTPS 443 to `dev.azure.com`/`*.dev.azure.com` (and `{org}.visualstudio.com`); sign-in via `login.microsoftonline.com`, `*.vssps.visualstudio.com`. No private-only option documented; IP allowlisting is done on your own firewall/proxy."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable; Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Inbound from Azure DevOps (e.g., Azure Boards connecting to GitHub Enterprise Server / GitHub Enterprise Cloud with data residency; service hooks; audit streaming to Splunk) originates from the published regional IPs or the `AzureDevOps` service tag on 443. Outbound IP ranges and ExpressRoute /32 list as for Azure Artifacts. Entra Conditional Access applies."
-    }
-  },
-  "caveats": "Azure DevOps has no native IP allowlist setting; org data residency in 8 geographies.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/data-protection"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - Azure DevOps docs say only \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",

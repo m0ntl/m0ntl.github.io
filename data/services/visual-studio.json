@@ -1,44 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "visual-studio",
   "name": "Visual Studio",
   "categories": [
     "developer-tools"
   ],
-  "description": "Powerful and flexible environment to develop apps in the cloud.",
+  "description": "Integrated development environment for Windows for writing, debugging, testing and deploying applications, including to Azure.",
   "url": "https://azure.microsoft.com/en-us/products/visual-studio/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Desktop IDE (not a hosted service). Installer and IDE need outbound access to Microsoft domains; documented allow-list with ports http/80 and https/443 (e.g., Azure Tools: management endpoints, publish endpoints; Service Fabric remote debugging uses ports 19080/443/tcp-dynamic as listed). Visual Studio uses TLS 1.2+ for NuGet/Azure DevOps connections."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Works behind a firewall/proxy using domain URL allow lists. Connections to Azure DevOps use `dev.azure.com` on 443 (see Azure DevOps)."
-    }
-  },
   "caveats": "Security appliances must support TLS 1.2+ to avoid connection issues with NuGet/Azure DevOps.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/visualstudio/install/install-and-use-visual-studio-behind-a-firewall-or-proxy-server"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/organizations/security/allow-list-ip-url"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; only TLS 1.2+ for NuGet/Azure DevOps connections.",

@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-disk-storage",
   "name": "Azure Disk Storage",
   "categories": [
     "storage"
   ],
-  "description": "High-performance, highly durable block storage.",
+  "description": "Block storage volumes (Azure managed disks) used as operating system and data disks for Azure virtual machines, offered in several disk types, including Standard HDD, Standard SSD, Premium SSD and Ultra Disk.",
   "url": "https://azure.microsoft.com/en-us/products/storage/disks/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Managed disks attached to VMs have no customer-facing network endpoint (disk I/O isn't affected by storage account network rules). Import/export (SAS-based upload/download) uses public endpoints by default; per-disk/snapshot `NetworkAccessPolicy`: AllowAll, AllowPrivate (via disk access + private endpoint), DenyAll (blocks export). Azure Policy \"Configure managed disks to disable public network access\" is available."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "GA (all public, Gov, China regions) for import/export via a `Microsoft.Compute/diskAccesses` resource; sub-resource `disks`; DNS zone `privatelink.blob.core.windows.net`. Limits: ≤100 disks/snapshots concurrently per disk access; can't upload to a disk with both disk access and disk encryption set; disk access must be in same region and subscription as the disk; extra ingress/egress scale targets per disk access. NSG on PE subnet is disabled for private endpoints only."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented. (Storage account firewall rules don't apply to managed disk traffic.)"
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Azure Key Vault trusted services list includes Azure Disk Storage (with disk encryption set) and Azure Disk Encryption. RBAC permissions `Microsoft.Compute/disks/beginGetAccess/action` etc. gate export; Entra-based upload auth available."
-    }
-  },
-  "caveats": "Private Link applies only to import/export, not to VM disk attachment.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-machines/linux/disks-export-import-private-links-cli"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-machines/disks-restrict-import-export-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security-limitations"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Managed disks attached to VMs expose no customer network endpoint; import/export uses HTTPS SAS URIs (public or Private Link). The only PQC statement is that Azure Disk Encryption has no planned PQC support (at-rest feature, not an endpoint).",

@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-iot-operations",
   "name": "Azure IoT Operations",
   "categories": [
     "internet-of-things"
   ],
-  "description": "Unlock insights for intelligent local actions and global visibility. Enabled by Azure Arc.",
+  "description": "Set of edge services that runs on Azure Arc-enabled Kubernetes clusters, including an MQTT broker, connectors for industrial assets and data flows that process data locally and send it to cloud services.",
   "url": "https://azure.microsoft.com/en-us/products/iot-operations",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Runs on **Azure Arc-enabled Kubernetes** clusters at the edge; no Azure-hosted data-plane endpoint of its own. Cloud-side: Arc/ARM control plane (outbound from cluster, 200+ Arc FQDNs on 443 unless Arc Gateway is used). Local MQTT broker listeners: default listener `ClusterIp` on port 18883 (TLS, internal); up to three listeners (one per service type); extra ports (e.g. 1883 no-TLS/no-auth) can be added. Operations experience web UI reaches your Key Vault/Storage/Event Grid via region-specific IPs that must be allow-listed when those resources have firewalls."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a PE target itself. Private connectivity pattern: Private Link to Azure Storage (`blob`, `privatelink.blob.core.windows.net`), Key Vault (`vault`, `privatelink.vaultcore.azure.net`), Event Grid MQTT (`topicspace`, `privatelink.ts.eventgrid.azure.net`, port 8883); data-flow destinations: Event Hubs `namespace`/`privatelink.servicebus.windows.net` (Kafka 9093), Azure Data Explorer `cluster`/`privatelink.<region>.kusto.windows.net` (443), ADLS Gen2 `blob`/`dfs` (443), Fabric OneLake `onelake`/`privatelink.dfs.fabric.microsoft.com` (443). Arc itself via Arc Private Link Scope (`privatelink.his.arc.azure.com` etc. [X5])."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable (edge cluster); cluster needs network path to a VNet with the private endpoints (VNet, peered VNet, or on-prem VPN/ER). **Layered network** (Purdue/ISA-95 L2/L3/L4) with Envoy proxy chaining and CoreDNS per layer; **network policies** (Kubernetes/Cilium default-deny) guidance."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "**Azure Arc gateway** (reduces ~200+ endpoints to ~9; up to 5 gateways per subscription); **Azure Firewall Explicit Proxy (Preview)** for fully private egress. Supports local processing during cloud outages (validated up to 45 days offline in tested configurations). Network Security Perimeter/tenant policies can override resource firewall allow-lists."
-    }
-  },
-  "caveats": "Layered network/private connectivity are separate designs (single cluster private connectivity vs. multi-layer). Explicit Proxy is preview.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/iot-operations/manage-layered-network/overview-layered-network"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-operations/manage-layered-network/howto-private-connectivity"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-operations/manage-mqtt-broker/howto-configure-brokerlistener"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-operations/overview-iot-operations"
-    },
-    {
-      "ref": "X5"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – TLS is required by default on the MQTT broker listener and data-flow endpoints, with EC and RSA keys supported; no TLS versions or PQC statements.",

@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { HashRouter, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import * as RTooltip from '@radix-ui/react-tooltip';
-import { DataProvider, useData } from './data/DataContext';
-import { MarkdownContext } from './lib/markdown';
+import { DataProvider } from './data/DataContext';
 import { Footer, Header } from './components/Layout';
 import { ToastProvider } from './components/Toasts';
 import { DashboardRoute } from './pages/Dashboard';
@@ -14,6 +13,7 @@ const MethodologyPage = lazy(() => import('./pages/Methodology'));
 const GlossaryPage = lazy(() => import('./pages/Glossary'));
 const AboutPage = lazy(() => import('./pages/About'));
 const StatisticsPage = lazy(() => import('./pages/Statistics'));
+const ContactPage = lazy(() => import('./pages/Contact'));
 
 const isDashboardPath = (p: string) => p === '/' || p.startsWith('/services/');
 
@@ -59,10 +59,8 @@ function ScrollManager() {
 }
 
 function Shell() {
-  const { state } = useData();
-  const refs = state.status === 'ready' ? state.data.meta.sharedReferences : {};
   return (
-    <MarkdownContext.Provider value={{ refs }}>
+    <>
       <a href="#main" className="sr-only-focusable btn fixed left-2 top-2 z-[90] bg-surface" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
         Skip to main content
       </a>
@@ -76,13 +74,14 @@ function Shell() {
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </main>
       <Footer />
       <ScrollManager />
-    </MarkdownContext.Provider>
+    </>
   );
 }
 

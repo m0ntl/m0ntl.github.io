@@ -1,62 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-openai-in-foundry-models",
   "name": "Azure OpenAI in Foundry Models",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Apply advanced coding and language models to a variety of use cases.",
+  "description": "Service that hosts OpenAI models, such as GPT language and reasoning, embedding and image generation models, as deployments in Microsoft Foundry and exposes them through REST APIs and SDKs.",
   "url": "https://azure.microsoft.com/en-us/products/ai-services/openai-service/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. `https://<resource>.openai.azure.com` (and `https://<resource>.services.ai.azure.com/openai/v1/`); HTTPS/443. Default any network; Networking \"Disabled\" blocks all networks except private endpoint connections; selected networks/IP rules per [CSVN]."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA ([PL], \"Foundry Tools\"). Resource type `Microsoft.CognitiveServices/accounts`, target sub-resource `account`; uses a different private DNS zone and public DNS forwarder than other Foundry Tools: `privatelink.openai.azure.com` (forwarder `openai.azure.com`). PE region must match the VNet region; the OpenAI resource may be in another region. Clients must use the custom subdomain, not `*.privatelink.openai.azure.com`."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented (no injection); hub-spoke peering and VPN gateway/P2S for local access described."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Trusted-services bypass: Microsoft.CognitiveServices, Microsoft.MachineLearningServices, Microsoft.Search (managed identity + role) via `networkAcls.bypass` (set to `None` to revoke). Network security perimeter association supported (Foundry NSP doc references \"Assign an Azure OpenAI account to a network security perimeter\"). On-prem: VPN gateway/Azure VPN client, hosts-file override, ExpressRoute. Configure NSG to allow traffic. Included in `CognitiveServicesManagement` tag."
-    }
-  },
-  "caveats": "The detailed OpenAI networking article is marked \"Foundry (classic) portal\" only. For the Foundry portal/Studio use extra tags (see Foundry Tools). Data-processing/deployment types (Global/Data Zone/regional) affect processing location, not endpoint exposure.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/foundry-classic/openai/how-to/network"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/foundry/foundry-models/concepts/endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/foundry/how-to/add-foundry-to-network-security-perimeter"
-    },
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",

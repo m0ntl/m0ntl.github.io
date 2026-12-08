@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-ai-video-indexer",
   "name": "Azure AI Video Indexer",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Easily extract meaningful insights from audio and video files using media AI.",
+  "description": "Azure AI service that analyzes video and audio files to extract insights such as transcripts, translations, faces, objects, topics and scene changes, and makes the content searchable.",
   "url": "https://azure.microsoft.com/en-us/products/ai-video-indexer/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – account API at `api.videoindexer.ai` (`<account>.api.videoindexer.ai`) ([DNS], PE doc). A Video Indexer firewall can be manually configured to block all connections from the public endpoint; if public access is disabled the account can't be used via the Video Indexer web app."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA, all public regions ([PL]). Resource type `Microsoft.VideoIndexer/accounts`, sub-resource `account`, zone `privatelink.api.videoindexer.ai`. Consent request goes to account owner (auto-approved if requester is owner). Supports Video Indexer API; Player widget supported only with `accountName` query param and iframe `allow=\"local-network-access\"`; Insights and Editor widgets not supported with PEs. On-prem access via VPN/ExpressRoute private peering."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented for the Video Indexer account. For the associated storage account, trusted-service access via managed identity is documented (storage must be Standard general-purpose v2)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `VideoIndexer` (Both; global tag only; replaces old `AzureVideoAnalyzerForMedia`; not available for trial accounts; Switzerland North IPs not in the tag). Used in NSG rules so VI callbacks/indexing reach your resources."
-    }
-  },
-  "caveats": "Cloud-based VI only. Web app unusable with public access disabled. Service tag unsupported for Switzerland North accounts.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-video-indexer/private-endpoint-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-video-indexer/network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-video-indexer/storage-behind-firewall"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; TLS 1.2 minimum enforced, cipher suites not customer-controllable.",

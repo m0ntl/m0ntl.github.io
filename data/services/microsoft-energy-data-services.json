@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-energy-data-services",
   "name": "Microsoft Energy Data Services",
   "categories": [
     "integration"
   ],
-  "description": "Accelerate your journey to energy data modernization and digital transformation.",
+  "description": "Managed Azure implementation of the OSDU Data Platform for ingesting, storing and managing subsurface and other energy-industry data.",
   "url": "https://azure.microsoft.com/en-us/products/data-manager-for-energy",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes by default (Networking → Public Access: \"Enabled from all networks\" or Disabled). Resource provider `Microsoft.OpenEnergyPlatform/energyServices` (Azure Data Manager for Energy). IP firewall: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, GA (regions per products-by-region [X1]). Target sub-resource shown as \"Azure Data Manager for Energy\" (don't enter the resource type). To enable PE, public access must be disabled (if public enabled and PE created, instance is accessed only via PE). Private DNS zones: `privatelink.energy.azure.com` (service) and `privatelink.blob.core.windows.net` (backing storage) – associate both with one DNS zone group. PE must be in same region as its VNet; instance can be in another region/subscription/tenant (cross-subscription/tenant needs manual approval; register `Microsoft.OpenEnergyPlatform` and `Microsoft.Network` in both subscriptions)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Terraform doesn't support PE creation. No service tag in [X4]."
-    }
-  },
-  "caveats": "Cross-tenant PE approvals can fail and need a documented recovery.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/energy-data-services/how-to-set-up-private-links"
-    },
-    {
-      "ref": "X1"
-    },
-    {
-      "ref": "X4"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – docs state TLS 1.2 and HTTPS for all transactions; no TLS 1.3 or PQC statements.",

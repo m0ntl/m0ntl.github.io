@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-entra-verified-id",
   "name": "Microsoft Entra Verified ID",
   "categories": [
     "identity"
   ],
-  "description": "Build unique user-owned identity scenarios designed for trustworthy, secure, and efficient interactions between people and organizations.",
+  "description": "Service for issuing and verifying verifiable credentials, such as proof of employment, based on W3C open standards for verifiable credentials and decentralized identifiers.",
   "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-verified-id",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Multitenant SaaS; Request Service REST API `https://verifiedid.did.msidentity.com/v1.0/...` over HTTPS. Your callback URL must point to a reachable endpoint on the internet (IPv4, IPv6 or DNS name) otherwise the service returns an unreadable-callback error; wallet-facing endpoints must be publicly accessible. Service deployed in West Europe, North Europe, West US 2, West Central US, Australia and Japan. No IP firewall / public-access toggle documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not listed in [X1]; Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Optional customer Azure Key Vault (manual setup) for keys; `*.msidentity.com` in the portal allow-list. No dedicated service tag in [X4]."
-    }
-  },
-  "caveats": "Callback hosts that are internal-only won't work.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/entra/verified-id/presentation-request-api"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/verified-id/plan-verification-solution"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/verified-id/verifiable-credentials-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Classical only for credential signing (secp256k1 / P-256 / Ed25519 documented); no PQC and no TLS version statements for the Request Service API.",

@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-storage-mover",
   "name": "Azure Storage Mover",
   "categories": [
@@ -8,45 +8,8 @@
     "migration",
     "storage"
   ],
-  "description": "Explore Azure Storage Mover to migrate data to Azure from on-premises or another cloud. Simplify migration with safe, scalable transfers built for modernization.",
+  "description": "Migration service that uses agents deployed near the source to copy files and folders from SMB and NFS shares, and from other clouds such as AWS S3, to Azure Storage, with centrally managed migration jobs.",
   "url": "https://azure.microsoft.com/en-us/products/storage-mover",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Agent (VM on-prem/your network, Arc-enabled server) talks HTTPS 443 to public endpoints that do NOT support private endpoints: Microsoft Artifact Registry `mcr.microsoft.com` (updates), Storage Mover service `<region>.agentgateway.prd.azsm.azure.com` (heartbeats/job assignment), Event Hubs `evhns-sm-ur-prd-<region>.servicebus.windows.net` (copy logs), Entra ID `login.microsoftonline.com`+`pas.windows.net`, ARM `management.azure.com`. SMB 445/TCP and NFS 2049/TCP from agent to source shares; 443 to Blob/File targets. Control messages, progress telemetry and copy logs can't go through Private Link (go to the storage mover resource's public endpoint)."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a PE target itself. Data path agent→storage account (`*.blob`, `*.dfs`, `*.file.core.windows.net`) and Key Vault (`*.vault.azure.net`) can use PEs; Arc registration can use an Azure Arc Private Link Scope (`*.his.arc.azure.com`, `*.guestconfiguration.azure.com`). Cloud-to-cloud (AWS S3): Storage Mover \"private connections\" use Private Link Service Direct Connect (IP-based PLS) + auto-created PE that you approve; limit 10 private connections per subscription per region; PLS can't be created from Storage Mover (create first). Private DNS zones for target services (not for Storage Mover): create/link per Private Endpoint docs."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "None for the service; agent VM sits in your network (hybrid link via S2S VPN or ExpressRoute, hub-spoke recommended)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented for Storage Mover. Service tag `StorageMover` (Outbound, regional supported, Azure Firewall supported) [X4]."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Agent supports external HTTP/HTTPS proxy (configured in agent shell). SSL inspection breaks the agent (custom certs unsupported) → bypass required endpoints. Required public endpoints can be reached over ExpressRoute Microsoft peering."
-    }
-  },
-  "caveats": "Private-link-for-S3 feature (doc 03/2026) relies on Private Link Service Direct Connect, listed as Public Preview in [X1]. Doesn't validate AWS VPC/S3 mapping.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/storage-mover/network-prerequisites"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage-mover/migrations-requiring-private-connections"
-    },
-    {
-      "ref": "X1"
-    },
-    {
-      "ref": "X4"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – all agent/service traffic is HTTPS (443) plus SMB/NFS to sources; docs give no TLS versions, groups or PQC statements.",

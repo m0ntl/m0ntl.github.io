@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-copilot",
   "name": "Azure Copilot",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Harness the collective intelligence of Azure agents with an AI companion.",
+  "description": "AI assistant in the Azure portal and Azure mobile app that answers questions about Azure, explains resources and helps with tasks such as troubleshooting, queries and deployment.",
   "url": "https://azure.microsoft.com/en-us/products/copilot",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "SaaS-style feature of the Azure portal and Azure mobile app (no customer-resource endpoint). Reached through the Azure portal; Azure portal allow-list (service tags `AzureActiveDirectory`, `AzureResourceManager`, `AzureFrontDoor.Frontend`, `AzureFrontDoor.FirstParty`; FQDNs such as `*.portal.azure.com`, `management.azure.com`, login endpoints; ports 80/443). Azure Copilot additionally requires allowing websocket connections to `https://directline.botframework.com`; Copilot-specific IPs: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Acts through the Azure control plane with the signed-in user's permissions (RBAC, Policy, locks, PIM honored; confirmation required for actions). Access gated by Global Admin tenant setting and the \"Copilot for Azure User\" role. No Azure Copilot service tag in [X4]."
-    }
-  },
-  "caveats": "Network isolation features for Azure Copilot itself are Not documented in the pages read; it follows the portal's network path.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/copilot/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/copilot/manage-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls"
-    },
-    {
-      "ref": "X4"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – the Azure Copilot docs contain no TLS, encryption-in-transit or PQC statements; it is reached through the Azure portal / mobile app.",

@@ -1,0 +1,191 @@
+?AI Anomaly Detector - https://azure.microsoft.com/en-us/products/ai-services/ai-anomaly-detector/
++API Management - https://azure.microsoft.com/en-us/products/api-management/
++App Configuration - https://azure.microsoft.com/en-us/products/app-configuration/
++App Service - https://azure.microsoft.com/en-us/products/app-service/
+?Artifact Signing - https://azure.microsoft.com/en-us/products/artifact-signing
+?Automation - https://azure.microsoft.com/en-us/products/automation/
+?Azure Adaptive Virtual Patching - https://azure.microsoft.com/en-us/products/adaptive-virtual-patching
++Azure Advisor - https://azure.microsoft.com/en-us/products/advisor/
+?Azure AI Bot Service - https://azure.microsoft.com/en-us/products/ai-services/ai-bot-service/
+?Azure AI Custom Vision - https://azure.microsoft.com/en-us/products/ai-services/ai-custom-vision/
+?Azure AI Immersive Reader - https://azure.microsoft.com/en-us/products/ai-services/ai-immersive-reader/
++Azure AI Video Indexer - https://azure.microsoft.com/en-us/products/ai-video-indexer/
+?Azure Analysis Services - https://azure.microsoft.com/en-us/products/analysis-services/
++Azure App Configuration - https://azure.microsoft.com/en-us/products/app-configuration/
+?Azure App Testing - https://azure.microsoft.com/en-us/products/app-testing/
++Azure Application Gateway - https://azure.microsoft.com/en-us/products/application-gateway
+?Azure Arc - https://azure.microsoft.com/en-us/products/azure-arc/
+?Azure Artifacts - https://azure.microsoft.com/en-us/products/devops/artifacts/
+?Azure Automanage - https://azure.microsoft.com/en-us/products/azure-automanage/
++Azure Backup - https://azure.microsoft.com/en-us/products/backup/
++Azure Bastion - https://azure.microsoft.com/en-us/products/azure-bastion/
+?Azure Blueprints - https://azure.microsoft.com/en-us/products/blueprints/
+?Azure Boards - https://azure.microsoft.com/en-us/products/devops/boards/
+?Azure Catalyst - https://azure.microsoft.com/en-us/products/catalyst
++Azure Chaos Studio - https://azure.microsoft.com/en-us/products/chaos-studio/
++Azure Cloud HSM - https://azure.microsoft.com/en-us/products/cloud-hsm
+?(depricated)Azure Communication Services - https://azure.microsoft.com/en-us/products/communication-services/
+Azure Compute Fleet - https://azure.microsoft.com/en-us/products/compute-fleet
+Azure confidential ledger - https://azure.microsoft.com/en-us/products/azure-confidential-ledger/
+Azure Container Apps - https://azure.microsoft.com/en-us/products/container-apps/
+Azure Container Instances - https://azure.microsoft.com/en-us/products/container-instances/
+Azure Container Registry - https://azure.microsoft.com/en-us/products/container-registry/
+Azure Container Storage - https://azure.microsoft.com/en-us/products/container-storage/
+Azure Content Delivery Network - https://azure.microsoft.com/en-us/products/cdn/
+Azure Copilot - https://azure.microsoft.com/en-us/products/copilot
+Azure Cosmos DB - https://azure.microsoft.com/en-us/products/cosmos-db/
+Azure Data Box - https://azure.microsoft.com/en-us/products/databox/
+Azure Data Explorer - https://azure.microsoft.com/en-us/products/data-explorer/
+Azure Data Factory - https://azure.microsoft.com/en-us/products/data-factory/
+Azure Data Lake Storage - https://azure.microsoft.com/en-us/products/storage/data-lake-storage/
+Azure Data Share - https://azure.microsoft.com/en-us/products/data-share/
+Azure Database for MySQL - https://azure.microsoft.com/en-us/products/mysql/
+Azure Database for PostgreSQL - https://azure.microsoft.com/en-us/products/postgresql/
+Azure Database Migration Service - https://azure.microsoft.com/en-us/products/database-migration/
+Azure Databricks - https://azure.microsoft.com/en-us/products/databricks/
+Azure DDoS Protection - https://azure.microsoft.com/en-us/products/ddos-protection/
+Azure Dedicated Host - https://azure.microsoft.com/en-us/products/virtual-machines/dedicated-host/
+Azure Deployment Environments - https://azure.microsoft.com/en-us/products/deployment-environments/
+Azure DevOps - https://azure.microsoft.com/en-us/products/devops/
+Azure DevTest Labs - https://azure.microsoft.com/en-us/products/devtest-lab/
+Azure Digital Twins - https://azure.microsoft.com/en-us/products/digital-twins/
+Azure Disk Storage - https://azure.microsoft.com/en-us/products/storage/disks/
+Azure DNS - https://azure.microsoft.com/en-us/products/dns/
+Azure Document Intelligence and Content Understanding in Microsoft Foundry - https://azure.microsoft.com/en-us/products/ai-foundry/tools/document-intelligence
+Azure DocumentDB - https://azure.microsoft.com/en-us/products/documentdb
+Azure Elastic SAN - https://azure.microsoft.com/en-us/products/storage/elastic-san/
+Azure Enclave - https://azure.microsoft.com/en-us/products/enclave
+Azure ExpressRoute - https://azure.microsoft.com/en-us/products/expressroute/
+Azure Firewall - https://azure.microsoft.com/en-us/products/azure-firewall/
+Azure Firewall Manager - https://azure.microsoft.com/en-us/products/firewall-manager/
+Azure Fluid Relay - https://azure.microsoft.com/en-us/products/fluid-relay/
+Azure Front Door - https://azure.microsoft.com/en-us/products/frontdoor/
+Azure Functions - https://azure.microsoft.com/en-us/products/functions/
+Azure Health Data Services - https://azure.microsoft.com/en-us/products/health-data-services/
+Azure HorizonDB - https://azure.microsoft.com/en-us/products/horizondb
+Azure Information Protection - https://www.microsoft.com/en-us/security/business/information-protection/microsoft-purview-information-protection
+Azure Infrastructure Resiliency Manager - https://azure.microsoft.com/en-us/products/infrastructure-resiliency-manager
+Azure IoT Central - https://azure.microsoft.com/en-us/products/iot-central/
+Azure IoT Edge - https://azure.microsoft.com/en-us/products/iot-edge/
+Azure IoT Hub - https://azure.microsoft.com/en-us/products/iot-hub/
+Azure IoT Operations - https://azure.microsoft.com/en-us/products/iot-operations
+Azure Key Vault - https://azure.microsoft.com/en-us/products/key-vault/
+Azure Kubernetes Fleet Manager - https://azure.microsoft.com/en-us/products/kubernetes-fleet-manager/
+Azure Kubernetes Service (AKS) - https://azure.microsoft.com/en-us/products/kubernetes-service/
+Azure Lab Services - https://azure.microsoft.com/en-us/products/lab-services/
+Azure Language in Foundry Tools - https://azure.microsoft.com/en-us/products/ai-foundry/tools/language
+Azure Lighthouse - https://azure.microsoft.com/en-us/products/azure-lighthouse/
+Azure Linux - https://azure.microsoft.com/en-us/products/azure-linux/
+Azure Load Balancer - https://azure.microsoft.com/en-us/products/load-balancer/
+Azure Local - https://azure.microsoft.com/en-us/products/local/
+Azure Machine Learning - https://azure.microsoft.com/en-us/products/machine-learning/
+Azure Managed Applications - https://azure.microsoft.com/en-us/products/managed-applications/
+Azure Managed Grafana - https://azure.microsoft.com/en-us/products/managed-grafana/
+Azure Managed Instance for Apache Cassandra - https://azure.microsoft.com/en-us/products/managed-instance-apache-cassandra/
+Azure Managed Lustre - https://azure.microsoft.com/en-us/products/managed-lustre/
+Azure Managed Redis - https://azure.microsoft.com/en-us/products/managed-redis
+Azure Maps - https://azure.microsoft.com/en-us/products/azure-maps/
+Azure Monitor - https://azure.microsoft.com/en-us/products/monitor/
+Azure Multicloud Interconnect - https://azure.microsoft.com/en-us/products/multicloud-interconnect
+Azure NAT Gateway - https://azure.microsoft.com/en-us/products/azure-nat-gateway
+Azure NetApp Files - https://azure.microsoft.com/en-us/products/netapp/
+Azure Network Function Manager - https://azure.microsoft.com/en-us/products/azure-network-function-manager/
+Azure Network Watcher - https://azure.microsoft.com/en-us/products/network-watcher/
+Azure Open Datasets - https://azure.microsoft.com/en-us/products/open-datasets/
+Azure OpenAI in Foundry Models - https://azure.microsoft.com/en-us/products/ai-services/openai-service/
+Azure Operator Nexus - https://azure.microsoft.com/en-us/products/operator-nexus/
+Azure Operator Service Manager - https://azure.microsoft.com/en-us/products/operator-service-manager/
+Azure Pipelines - https://azure.microsoft.com/en-us/products/devops/pipelines/
+Azure Policy - https://azure.microsoft.com/en-us/products/azure-policy/
+Azure Private Link - https://azure.microsoft.com/en-us/products/private-link/
+Azure Quantum - https://azure.microsoft.com/en-us/products/quantum/
+Azure Red Hat OpenShift - https://azure.microsoft.com/en-us/products/openshift/
+Azure Repos - https://azure.microsoft.com/en-us/products/devops/repos/
+Azure Resource Manager - https://azure.microsoft.com/en-us/get-started/azure-portal/resource-manager/
+Azure Resource Manager templates - https://azure.microsoft.com/en-us/products/arm-templates/
+Azure Resource Mover - https://azure.microsoft.com/en-us/products/resource-mover/
+Azure Route Server - https://azure.microsoft.com/en-us/products/route-server/
+Azure SignalR Service - https://azure.microsoft.com/en-us/products/signalr-service/
+Azure Site Recovery - https://azure.microsoft.com/en-us/products/site-recovery/
+Azure Speech in Foundry Tools - https://azure.microsoft.com/en-us/products/ai-foundry/tools/speech/
+Azure Sphere - https://azure.microsoft.com/en-us/products/azure-sphere/
+Azure Spot Virtual Machines - https://azure.microsoft.com/en-us/products/virtual-machines/spot/
+Azure Spring Apps - https://azure.microsoft.com/en-us/products/spring-apps/
+Azure SQL - https://azure.microsoft.com/en-us/products/azure-sql/
+Azure SQL Database - https://azure.microsoft.com/en-us/products/azure-sql/database/
+Azure SQL Managed Instance - https://azure.microsoft.com/en-us/products/azure-sql/managed-instance/
+Azure SRE Agent - https://azure.microsoft.com/en-us/products/sre-agent
+Azure Stack Edge - https://azure.microsoft.com/en-us/products/azure-stack/edge/
+Azure Stack Hub - https://azure.microsoft.com/en-us/products/azure-stack/hub/
+Azure Storage Actions - https://azure.microsoft.com/en-us/products/storage-actions
+Azure Storage Discovery - https://azure.microsoft.com/en-us/products/storage-discovery
+Azure Storage Mover - https://azure.microsoft.com/en-us/products/storage-mover
+Azure Stream Analytics - https://azure.microsoft.com/en-us/products/stream-analytics/
+Azure Synapse Analytics - https://azure.microsoft.com/en-us/products/synapse-analytics/
+Azure Test Plans - https://azure.microsoft.com/en-us/products/devops/test-plans/
+Azure Traffic Manager - https://azure.microsoft.com/en-us/products/traffic-manager/
+Azure Translator in Foundry Tools - https://azure.microsoft.com/en-us/products/ai-foundry/tools/translator
+Azure Virtual Desktop - https://azure.microsoft.com/en-us/products/virtual-desktop/
+Azure Virtual Network - https://azure.microsoft.com/en-us/products/virtual-network/
+Azure Virtual Network Manager - https://azure.microsoft.com/en-us/products/virtual-network-manager
+Azure Virtual WAN - https://azure.microsoft.com/en-us/products/virtual-wan/
+Azure Vision in Foundry Tools - https://azure.microsoft.com/en-us/products/ai-foundry/tools/vision
+Azure VM Image Builder - https://azure.microsoft.com/en-us/products/image-builder/
+Azure VMware Solution - https://azure.microsoft.com/en-us/products/azure-vmware/
+Azure VPN Gateway - https://azure.microsoft.com/en-us/products/vpn-gateway/
+Azure Web Application Firewall - https://azure.microsoft.com/en-us/products/web-application-firewall/
+Azure Web PubSub - https://azure.microsoft.com/en-us/products/web-pubsub/
+Batch - https://azure.microsoft.com/en-us/products/batch/
+Cloud Services - https://azure.microsoft.com/en-us/products/cloud-services/
+Cloud Shell - https://azure.microsoft.com/en-us/get-started/azure-portal/cloud-shell/
+Content Delivery Network - https://azure.microsoft.com/en-us/products/cdn/
+Data Catalog - https://azure.microsoft.com/en-us/products/data-catalog/
+Data Lake Analytics - https://azure.microsoft.com/en-us/products/data-lake-analytics/
+Data Science Virtual Machines - https://azure.microsoft.com/en-us/products/virtual-machines/data-science-virtual-machines/
+Defender External Attack Surface Management - https://azure.microsoft.com/en-us/products/defender-external-attack-surface-management/
+DevOps tool integrations - https://azure.microsoft.com/en-us/products/devops/
+Event Grid - https://azure.microsoft.com/en-us/products/event-grid/
+Event Hubs - https://azure.microsoft.com/en-us/products/event-hubs/
+Foundry IQ - https://azure.microsoft.com/en-us/products/foundry/iq
+Foundry Safety - https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety/
+Foundry Tools - https://azure.microsoft.com/en-us/products/ai-foundry/tools/
+GitHub Advanced Security - https://azure.microsoft.com/en-us/products/github/Advanced-Security
+GitHub Advanced Security for Azure DevOps - https://azure.microsoft.com/en-us/products/devops/github-advanced-security
+GitHub Copilot - https://azure.microsoft.com/en-us/products/github/Copilot
+Github Enterprise - https://azure.microsoft.com/en-us/products/github
+HDInsight - https://azure.microsoft.com/en-us/products/hdinsight/
+Health Bot - https://azure.microsoft.com/en-us/products/bot-services/health-bot/
+Logic Apps - https://azure.microsoft.com/en-us/products/logic-apps/
+Microsoft Azure Attestation - https://azure.microsoft.com/en-us/products/azure-attestation/
+Microsoft Cost Management - https://azure.microsoft.com/en-us/products/cost-management/
+Microsoft Defender External Attack Surface Management - https://azure.microsoft.com/en-us/products/defender-external-attack-surface-management/
+Microsoft Defender for Cloud - https://azure.microsoft.com/en-us/products/defender-for-cloud/
+Microsoft Dev Box - https://azure.microsoft.com/en-us/products/dev-box/
+Microsoft Energy Data Services - https://azure.microsoft.com/en-us/products/data-manager-for-energy
+Microsoft Entra Domain Services - https://azure.microsoft.com/en-us/products/microsoft-entra-ds
+Microsoft Entra External ID - https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-external-id
+Microsoft Entra ID (formerly Azure AD) - https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id
+Microsoft Entra Verified ID - https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-verified-id
+Microsoft Fabric - https://www.microsoft.com/en-us/microsoft-fabric
+Microsoft Foundry - https://azure.microsoft.com/en-us/products/ai-foundry
+Microsoft Graph Data Connect - https://azure.microsoft.com/en-us/products/graph-data-connect/
+Microsoft Planetary Computer Pro - https://azure.microsoft.com/en-us/products/planetary-computer-pro
+Microsoft Playwright Testing - https://azure.microsoft.com/en-us/products/playwright-testing/
+Microsoft Purview - https://www.microsoft.com/en-us/security/business/risk-management/microsoft-purview-data-governance
+Microsoft Security Copilot - https://www.microsoft.com/en-us/security/business/ai-machine-learning/microsoft-security-copilot
+Microsoft Sentinel - https://azure.microsoft.com/en-us/products/microsoft-sentinel/
+Notification Hubs - https://azure.microsoft.com/en-us/products/notification-hubs/
+Nutanix Cloud Clusters - https://azure.microsoft.com/en-us/products/nutanix
+Power BI - https://www.microsoft.com/en-us/power-platform/products/power-bi/
+Power BI Embedded - https://azure.microsoft.com/en-us/products/power-bi-embedded/
+SDKs - https://azure.microsoft.com/en-us/downloads/
+Service Bus - https://azure.microsoft.com/en-us/products/service-bus/
+Static Web Apps - https://azure.microsoft.com/en-us/products/app-service/static/
+Storage Accounts - https://azure.microsoft.com/en-us/products/category/storage/
+Storage Explorer - https://azure.microsoft.com/en-us/products/storage/storage-explorer/
+Update management center - https://azure.microsoft.com/en-us/products/azure-update-management-center/
+Virtual Machine Scale Sets - https://azure.microsoft.com/en-us/products/virtual-machine-scale-sets/
+Virtual Machines - https://azure.microsoft.com/en-us/products/virtual-machines
+Visual Studio - https://azure.microsoft.com/en-us/products/visual-studio/
+Visual Studio Code - https://azure.microsoft.com/en-us/products/visual-studio-code/
+Windows for IoT - https://azure.microsoft.com/en-us/products/windows-iot/

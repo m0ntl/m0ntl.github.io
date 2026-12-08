@@ -4,7 +4,7 @@ This document explains how PQC-Azure assesses the post-quantum cryptography (PQC
 
 - **Methodology version:** the readiness methodology version is `meta.dataset.scoringVersion` in [data/meta.json](./data/meta.json) (currently **1.0.0**). The criticality methodology version is `meta.dataset.criticalityVersion` (currently **1.0.0**). Each version is incremented whenever its rules change.
 - **Precise reference:** the rules are implemented in [tools/compute_scores.py](./tools/compute_scores.py) and [tools/compute_criticality.py](./tools/compute_criticality.py). Their docstrings are the authoritative wording; this document restates them in plain language. The website only displays the stored results and never recomputes them.
-- **Numbers in this document** are for dataset version 1.2.0 (catalog retrieved 2026-12-07) and were computed from `data/services/*.json`.
+- **Numbers in this document** are for dataset version 2.0.0 (catalog retrieved 2026-12-07) and were computed from `data/services/*.json`.
 
 PQC-Azure is an independent, community-maintained project. It is not an official Microsoft website and is not affiliated with, endorsed by, or maintained by Microsoft Corporation. Always verify current product capabilities using official Microsoft documentation before making security or architecture decisions.
 
@@ -24,9 +24,15 @@ Key exchange, signatures, certificates and symmetric encryption are different fu
 
 ## Unit of assessment: the endpoint
 
-Readiness is assessed **per endpoint**, meaning a communication path of a service, such as "Front Door -> origin (public origin, HTTPS)" or "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)". It is not assessed per capability or per connectivity facet. Each of the 196 services has 1 to 6 assessed endpoints, 469 in total.
+Readiness is assessed **per endpoint**, meaning a communication path of a service, such as "Front Door -> origin (public origin, HTTPS)" or "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)". It is not assessed per capability or per network route. Each of the 191 services has 1 to 7 assessed endpoints, 452 in total.
 
-Each endpoint records its readiness status (with an optional qualifier, the parts of a mixed status, and the provider of the capability), a generated score, the protocols (text), the algorithms (text, plus structured items only when post-quantum support is documented), notes, and its sources. Each service records a rollup (`pqc.status`, `pqc.summary`, `pqc.score`, `pqc.criticality`) and five connectivity facets. One endpoint can span several connectivity facets and some match none, so the two lists are related but not nested.
+An endpoint is a cryptographic path or operation that the service itself provides. These are **not** endpoints of a service:
+
+- **Network routes to it.** Public or private IP addresses, private endpoints (Private Link), VNet integration, service endpoints, firewalls and VPN/ExpressRoute connectivity only decide how traffic reaches the service. They do not change the algorithms negotiated on the path.
+- **Other services.** For example, Azure Bastion or managed disks are assessed in their own records.
+- **Individual protocols inside a guest operating system.** For example, RDP or SSH to a virtual machine is not assessed separately. When the guest operating system's TLS stack documents post-quantum support (Windows Schannel), it is recorded once as a guest-OS endpoint with provider *operating system*, because it applies to every protocol that uses that stack.
+
+Each endpoint records its readiness status (with an optional qualifier, the parts of a mixed status, and the provider of the capability), a generated score, the protocols (text), the algorithms (text, plus structured items only when post-quantum support is documented), notes, and its sources. Each service records a rollup (`pqc.status`, `pqc.summary`, `pqc.score`, `pqc.criticality`), a factual description of what the service does, and optional caveats that are relevant to cryptography.
 
 ## PQC status vocabulary
 
@@ -38,11 +44,11 @@ Labels and definitions come from `vocabularies.pqcStatuses` in [data/meta.json](
 | `classical-only-documented` | Classical only (documented) | The documentation lists only classical algorithms for this path. | That the documentation states post-quantum is unsupported. Most notes say it does not. |
 | `not-documented` | Not documented | The official Microsoft documentation examined does not mention PQC for this path. | That the path is unsupported or classical-only. It is a statement about the documentation, not about the product. |
 | `not-applicable` | Not applicable | A PQC assessment does not apply, for example a retired service, a control-plane-only service, or no TLS termination. | Unknown. |
-| `mixed` | Mixed | The endpoint covers several scopes with different statuses; `readiness.parts` lists them. | – |
+| `mixed` | Mixed | The endpoint covers several scopes with different statuses; `readiness.parts` lists them. Defined, but no current endpoint uses it. | – |
 
-The service-level `pqc.status` is the source's rollup (`mixed` is not used there). The rollup and the endpoint statuses can disagree; both are shown as stored and neither is corrected from the other. The only such case at dataset 1.2.0 is Content Delivery Network (see the [worked examples](#worked-examples)).
+The service-level `pqc.status` is the source's rollup (`mixed` is not used there). The rollup and the endpoint statuses can disagree; both are shown as stored and neither is corrected from the other. The only such case at dataset 2.0.0 is Content Delivery Network (see the [worked examples](#worked-examples)).
 
-Endpoint statuses at dataset 1.2.0: Not documented 416, Classical only (documented) 28, Not applicable 28, PQ hybrid documented 16, Mixed 1.
+Endpoint statuses at dataset 2.0.0: Not documented 383, Not applicable 28, Classical only (documented) 27, PQ hybrid documented 14, Mixed 0.
 
 ### Provider and qualifier
 
@@ -51,7 +57,7 @@ Endpoint statuses at dataset 1.2.0: Not documented 416, Classical only (document
 
 ## Algorithms: functions, forms, availability and enablement
 
-When post-quantum support is documented, `algorithms.items[]` describes each algorithm in a structured way, next to the verbatim `algorithms.text`. At dataset 1.2.0, 16 endpoints of 14 services have structured items. Labels come from [data/meta.json](./data/meta.json).
+When post-quantum support is documented, `algorithms.items[]` describes each algorithm in a structured way, next to the verbatim `algorithms.text`. At dataset 2.0.0, 14 endpoints of 13 services have structured items. Labels come from [data/meta.json](./data/meta.json).
 
 | Property | Values (label) |
 |---|---|
@@ -105,12 +111,12 @@ A service's score is the **aggregate of its scored endpoints**. Unknown and Not 
 
 ### Coverage
 
-- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 1.2.0, 31 of the 32 services with a numeric score have incomplete coverage.
-- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 32 ÷ (196 − 13) = 32 ÷ 183 ≈ 17 %.
+- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 31 services with a numeric score have incomplete coverage.
+- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 31 ÷ (191 − 13) = 31 ÷ 178 ≈ 17 %.
 
 ### Curated exceptions
 
-[tools/score_overrides.json](./tools/score_overrides.json) holds scores that the rules cannot express, each with a mandatory rationale grounded in the documented evidence: Not applicable, score 0, and other special cases. At dataset 1.2.0 it contains 4 service entries (Azure Resource Manager Templates and Azure Private Link: Not applicable; Content Delivery Network: Unknown; Azure Elastic SAN: 0) and 2 endpoint entries (the Azure Elastic SAN iSCSI data path: 0; the Microsoft Entra External ID custom URL domain path through a customer-owned Azure Front Door: 3). Services whose score is Not applicable stay in the heatmap.
+[tools/score_overrides.json](./tools/score_overrides.json) holds scores that the rules cannot express, each with a mandatory rationale grounded in the documented evidence: Not applicable, score 0, and other special cases. At dataset 2.0.0 it contains 4 service entries (Azure Resource Manager Templates and Azure Private Link: Not applicable; Content Delivery Network: Unknown; Azure Elastic SAN: 0) and 2 endpoint entries (the Azure Elastic SAN iSCSI data path: 0; the Microsoft Entra External ID custom URL domain path through a customer-owned Azure Front Door: 3). Services whose score is Not applicable stay in the heatmap.
 
 ### Generation
 
@@ -118,7 +124,7 @@ A service's score is the **aggregate of its scored endpoints**. Unknown and Not 
 
 ## Worked examples
 
-The values below are quoted from the stored records at dataset 1.2.0.
+The values below are quoted from the stored records at dataset 2.0.0.
 
 ### Azure Front Door (`azure-front-door`): score 5, coverage 1 of 4
 
@@ -131,11 +137,11 @@ The values below are quoted from the stored records at dataset 1.2.0.
 
 Service rule: the three Unknown endpoints are ignored, so the only scored endpoint gives the service score **5**, coverage **1 of 4**. Stored rationale: "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 5). 3 other endpoints are not documented or not scorable and not counted." The score does not certify the origin connections or Front Door (classic).
 
-### Virtual Machines (`virtual-machines`): score 3, coverage 1 of 4
+### Virtual Machines (`virtual-machines`): score 3, coverage 1 of 1
 
 The endpoint "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)" is PQ hybrid documented with provider **operating-system**. Its items `x25519_mlkem768`, `secp256r1_mlkem768` and `secp384r1_mlkem1024` are key exchange, hybrid, available now and opt-in (algorithm text: "TLS 1.3 only; disabled by default"). Only opt-in generally available items, provided by the operating system, give **3**.
 
-The other endpoints are: inbound management (RDP/SSH), Azure Bastion, and hybrid access (VPN/ExpressRoute) with managed-disk Private Link import/export, all Not documented (Unknown); and the platform channels WireServer and IMDS, Not applicable. The service score is **3** with coverage **1 of 4** (the Not applicable endpoint is not relevant). Stored rationale: "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 3). 3 other endpoints are not documented or not scorable and not counted."
+The only other endpoint is the platform channels WireServer and IMDS (plain HTTP to platform and link-local addresses), which is Not applicable. The service score is **3** with coverage **1 of 1** (the Not applicable endpoint is not relevant). Stored rationale: "Derived from 1 of 1 relevant endpoints with documented evidence (endpoint scores 3)." Management protocols, Azure Bastion and hybrid connectivity are not endpoints of the VM service (see [Unit of assessment](#unit-of-assessment-the-endpoint)). The score 3 reflects the guest operating system, not the Azure VM platform.
 
 ### Azure Key Vault (`azure-key-vault`): Unknown despite post-quantum evidence
 
@@ -158,9 +164,9 @@ Two endpoints (the CDN edge endpoint and CDN-to-origin connections) are Not docu
 
 ### Why most services are Unknown
 
-Most endpoints (399 of 469) are Not documented: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
+Most endpoints (384 of 452) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
 
-Service scores at dataset 1.2.0 (196 services):
+Service scores at dataset 2.0.0 (191 services):
 
 | Score | Services |
 |---|---|
@@ -168,12 +174,12 @@ Service scores at dataset 1.2.0 (196 services):
 | 4 Minimal config | 0 |
 | 3 Significant config | 6 |
 | 2 Partial | 2 |
-| 1 Not ready | 21 |
+| 1 Not ready | 20 |
 | 0 Not possible | 1 |
-| Unknown | 151 |
+| Unknown | 147 |
 | Not applicable | 13 |
 
-Endpoint scores at dataset 1.2.0 (469 endpoints): 5 × 6, 3 × 7, 1 × 28, 0 × 1, Unknown × 401, Not applicable × 26. Scoring coverage is 32 ÷ 183 ≈ 17 %.
+Endpoint scores at dataset 2.0.0 (452 endpoints): 5 × 6, 3 × 7, 1 × 27, 0 × 1, Unknown × 384, Not applicable × 27. Scoring coverage is 31 ÷ 178 ≈ 17 %.
 
 ## Criticality
 
@@ -183,19 +189,18 @@ Criticality answers a different question from readiness: **how important is it t
 - **Exposure:** Internet-facing 3 (designed to be reached from the public internet by end users, devices, partners or other untrusted clients, or tunnels across the internet); Customer network 2 (used by the customer's own workloads, administrators or on-premises systems, over public or private endpoints); Internal 1 (private by design: platform-internal, in-VNet or hardware-bound).
 - **Impact:** Critical 3 (protects credentials, keys, identity or the traffic of many workloads); High 2 (customer data of a workload at rest or in transit, often long-lived, harvest-now-decrypt-later); Moderate 1 (operational data, telemetry, configuration, code or metadata); Low 0 (public, ephemeral or non-sensitive data).
 - **Values:** 5 Critical, 4 High, 3 Elevated, 2 Moderate, 1 Low, 0 Minimal.
-- **Not applicable:** the service does not need to be quantum ready. It is derived when the readiness score is Not applicable and curated otherwise (one service at dataset 1.2.0: SDKs). There is no Unknown criticality.
+- **Not applicable:** the service does not need to be quantum ready. It is derived when the readiness score is Not applicable and curated otherwise (one service at dataset 2.0.0: SDKs). There is no Unknown criticality.
 - **Examples:** Azure Front Door is Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Azure Key Vault is Customer network (2) with critical impact (3): 2 + 3 - 1 = 4.
-- **Distribution at dataset 1.2.0:** 5 × 7, 4 × 29, 3 × 82, 2 × 49, 1 × 15, 0 × 0, Not applicable × 14.
+- **Distribution at dataset 2.0.0:** 5 × 7, 4 × 28, 3 × 78, 2 × 49, 1 × 15, 0 × 0, Not applicable × 14.
 
 Exposure and impact are curated architectural judgements, not Microsoft claims and not readiness evidence. **Criticality is not a readiness score**: it is never combined with the score and is not remediation urgency. The website does not display criticality (it is not a filter, sort or column, and it is not in the CSV export). It is present only in the data, and therefore in the verbatim JSON export, as groundwork for the deferred prioritization feature described in [TODO.md](./TODO.md).
 
 ## Evidence policy
 
 - **Microsoft-only sources.** Evidence is limited to Microsoft-managed documentation: Microsoft Learn (`learn.microsoft.com` and its source repositories), `azure.microsoft.com`, and `code.visualstudio.com` for Visual Studio Code. Blogs, Tech Community posts and Azure Updates were excluded.
-- **Cited versus checked.** Every endpoint has at least one source with a role. **Cited** marks a page the source cites for the finding. **Checked** marks a page that was reviewed and, per the source, contained no relevant PQC statement. A cited source supports the recorded finding, whatever it is (including "not documented"); it is not by itself proof of post-quantum support. At dataset 1.2.0, 309 endpoints have at least one cited source and 180 have only checked sources.
-- **Shared references.** Service-level sources support the connectivity facets and may use shared labels such as `[PL]` or `[X1]`, resolved through `sharedReferences` in `data/meta.json`.
+- **Cited versus checked.** Every endpoint has at least one source with a role. **Cited** marks a page the source cites for the finding. **Checked** marks a page that was reviewed and, per the source, contained no relevant PQC statement. A cited source supports the recorded finding, whatever it is (including "not documented"); it is not by itself proof of post-quantum support. At dataset 2.0.0, 288 endpoints have at least one cited source and 164 have only checked sources.
 - **Standards bodies** (for example NIST FIPS 203, 204 and 205, and IETF RFCs or drafts) may be used to define algorithms, but not as evidence that an Azure service supports them.
-- **No invented claims.** When evidence is missing, the data records Not documented and the score Unknown. Source text is kept verbatim.
+- **No invented claims.** When evidence is missing, the data records Not documented and the score Unknown. Assessment text is kept verbatim. Service descriptions are neutral, factual statements of what each service does and make no PQC claims.
 
 ## Assessment limitations
 
@@ -214,5 +219,6 @@ Exposure and impact are curated architectural judgements, not Microsoft claims a
 | Schema 1.0.0 (initial migration) | Migration of the former `services.md` source into `data/`: endpoint statuses, structured algorithm items, sources. No scores. |
 | Scoring 1.0.0 (schema and dataset 1.1.0) | Introduced the 0–5 quantum-readiness score on every service and endpoint, with the endpoint rules, service rule, coverage and curated exceptions described above. |
 | Criticality 1.0.0 (schema and dataset 1.2.0) | Introduced `pqc.criticality` (exposure + impact - 1) on every service. Scoring rules unchanged. |
+| Schema and dataset 2.0.0 | Defined what is not an endpoint (network routes, other services, individual guest-OS protocols). Removed the connectivity facets, the service-level connectivity sources and the shared references. Rewrote descriptions as factual statements. Caveats became optional and keep only cryptography-relevant text. Removed the Virtual Machines, Virtual Machine Scale Sets, Spot Virtual Machines and Dedicated Host endpoints for management access, Azure Bastion and hybrid connectivity. Scoring and criticality rules unchanged. |
 
-Current versions (`data/meta.json`): dataset 1.2.0, scoring 1.0.0, criticality 1.0.0.
+Current versions (`data/meta.json`): dataset 2.0.0, scoring 1.0.0, criticality 1.0.0.

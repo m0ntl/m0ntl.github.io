@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "nutanix-cloud-clusters",
   "name": "Nutanix Cloud Clusters",
   "categories": [
     "compute"
   ],
-  "description": "Optimize costs and simplify scale, flexibility, app migration, and disaster recovery for your Nutanix workloads.",
+  "description": "Nutanix Cloud Clusters (NC2) runs the Nutanix hyperconverged infrastructure stack on Azure bare-metal nodes, managed with Nutanix tools.",
   "url": "https://azure.microsoft.com/en-us/products/nutanix",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented as public. NC2 on Azure runs Nutanix AHV/AOS on Azure bare-metal nodes with Prism Central/Prism Element; management reached over private connectivity (VNet, VPN Gateway/ExpressRoute)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Nodes reside in a delegated subnet (special BareMetal construct) in your VNet; Prism Central sits in the VNet; Nutanix Flow handles SDN. Connectivity patterns documented: local VNet, same-region peered VNet, cross-region peered VNet with Virtual WAN (without vWAN: not supported), on-premises via ExpressRoute (Global and Local; FastPath not supported) or VPN Gateway, spoke VNet over gateway transit."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "ExpressRoute gateway or VPN gateway (hub VNet) as entry from on-premises; Virtual WAN supported."
-    }
-  },
-  "caveats": "Licensing via Nutanix (BYO CBL) or Azure Marketplace; detailed port requirements not in reviewed pages.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/nutanix/architecture"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/nutanix/about-nc2-on-azure"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Azure docs for NC2 cover network architecture only; no TLS/PQC statements; no PQ findings.",

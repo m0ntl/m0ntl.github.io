@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-open-datasets",
   "name": "Azure Open Datasets",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Cloud platform to host and share curated open datasets to accelerate development of machine learning models.",
+  "description": "Catalog of curated public datasets, such as weather, holiday, demographic and transportation data, hosted on Azure and accessible from services such as Azure Machine Learning and Azure Databricks.",
   "url": "https://azure.microsoft.com/en-us/products/open-datasets/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Docs state datasets are curated public datasets \"cohosted with cloud compute in Azure\", accessible via Azure Machine Learning UI/SDK, Azure Databricks notebooks, Python SDK, and \"you don't need an Azure account to access Open Datasets; you can access them from any Python environment\" (implies public access). Dataset pages show data in the Azure Blob Storage account `azureopendatastorage` (`*.blob.core.windows.net`, read over HTTPS with an empty SAS token)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in [PL])."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureOpenDatasets` (Outbound; not regional; usable in Azure Firewall; depends on `AzureFrontDoor.Frontend` and `Storage` tags) per [TAGS]."
-    }
-  },
-  "caveats": "Public data catalog service; no networking/security configuration documentation found.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/open-datasets/overview-what-are-open-datasets"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/open-datasets/dataset-catalog"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/open-datasets/dataset-taxi-yellow"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented; the service docs contain no TLS information.",

@@ -47,8 +47,9 @@ export default function AboutPage() {
       <Sec id="contribute" title="How to contribute">
         <ul>
           <li>
-            Report an inaccurate assessment with the <strong>Report issue</strong> action on any service, which pre-fills the
-            service id, name and dataset version.
+            Report an inaccurate assessment with the <strong>Report a mistake</strong> action on any service, which pre-fills the
+            service id, name and dataset version. More ways to get in touch are on the{' '}
+            <Link to="/contact" className="link">Contact</Link> page.
           </li>
           <li>
             <ExternalAnchor href={`${REPO_URL}/issues/new?template=new-evidence.yml`}>Submit new evidence</ExternalAnchor> from an

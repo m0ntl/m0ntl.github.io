@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-vm-image-builder",
   "name": "Azure VM Image Builder",
   "categories": [
     "compute"
   ],
-  "description": "Simplify your image building process with easy to use tool.",
+  "description": "Managed service based on HashiCorp Packer that builds customized Windows and Linux virtual machine images from a template and distributes them to managed images, Azure Compute Gallery or VHDs.",
   "url": "https://azure.microsoft.com/en-us/products/image-builder/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-supported",
-      "text": "No customer-facing public endpoint; the AIB service component in the platform subscription has no network connectivity to the ACI or build VM. AIB does not deploy a public IP for direct connectivity to the build VM. Build VM needs internet/endpoint access only as required by your customizations."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "When you bring only the build-VM subnet, AIB uses Azure Private Link internally: AIB deploys an Azure Container Instance (ACI) plus a private endpoint/Private Link service to reach the build VM via an internal load balancer and a proxy VM (NSG must allow Azure Load Balancer to the proxy VM; the private service policy on your build-VM subnet must be disabled). Image Builder itself as a PE target: Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Build VM deployed in a VNet subnet; ACI also needs a VNet subnet. Three topologies: (1) no subnets specified → AIB creates a VNet with two NSG-protected subnets in the staging resource group; (2) bring your own build-VM subnet and ACI subnet (`vnetConfig.subnetId` + `containerInstanceSubnetId`, API 2024-02-01+; recommended); (3) bring only the build-VM subnet → AIB creates a temporary VNet for ACI and PE. Lets the build VM reach existing config servers, file shares etc."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Windows builds: WinRM switched to HTTPS port 5986 (instead of 5985). Customization artifacts can be fetched with a managed identity instead of public access. Public-preview in USGov Arizona/Virginia."
-    }
-  },
-  "caveats": "Quota/policy restrictions on VNet/NSG creation are the reason for BYO subnets.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/image-builder-networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/image-builder-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Docs describe WinRM over HTTPS (5986) for Windows builds and Private Link-based internal connectivity, but no PQC; no PQ findings.",

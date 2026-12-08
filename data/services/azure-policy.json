@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-policy",
   "name": "Azure Policy",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Implement corporate governance and standards at scale.",
+  "description": "Governance service that evaluates Azure resources against policy rules, reports their compliance and can audit, deny or modify non-compliant resources; machine configuration extends these checks to settings inside virtual machines and Arc-enabled servers.",
   "url": "https://azure.microsoft.com/en-us/products/azure-policy/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane service (`Microsoft.Authorization` policy resources via ARM); evaluation is done by the platform. No separate customer endpoint, firewall or public-access toggle documented. Machine configuration (guest configuration, used by Azure Policy for machines) uses endpoints `agentserviceapi.guestconfiguration.azure.com` plus regional `<region>-gas.guestconfiguration.azure.com` and regional `oaasguestconfig*.blob.core.windows.net` storage (outbound TCP 443; US Gov `*.guestconfiguration.azure.us`)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Azure Policy itself. For machine configuration, Azure VMs can use Private Link (apply the tag `EnablePrivateNetworkGC` = `TRUE`; no regional GAS endpoint allow-listing needed; traffic routed via the host connection/168.63.129.16); Arc-enabled servers using Arc Private Link get built-in packages over private link automatically (no tag)."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags `AzureArcInfrastructure` and `Storage` (both required) for NSG rules allowing machine configuration; `GuestAndHybridManagement` covers Azure Automation and Guest Configuration. Arc-enabled servers (on-premises/other cloud) need outbound 443 to `*.guestconfiguration.azure.com`. Policy can *govern* network exposure of other services (e.g., built-in definitions requiring private endpoints / blocking public network access, `Microsoft.*.Data` policy modes for data-plane such as Azure Load Testing private endpoints)."
-    }
-  },
-  "caveats": "Custom machine-configuration packages are downloaded from the location in the assignment; public/non-Azure URLs must be reachable from the VM.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/governance/machine-configuration/overview/03-network-requirements"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/governance/policy/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-basics"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Neither Azure Policy nor machine configuration docs state TLS versions, ciphers or PQ algorithms for their endpoints.",

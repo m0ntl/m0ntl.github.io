@@ -1,51 +1,15 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-traffic-manager",
   "name": "Azure Traffic Manager",
   "categories": [
     "management-and-governance",
     "networking"
   ],
-  "description": "Route incoming traffic for high performance and availability.",
+  "description": "DNS-based traffic load balancer that answers DNS queries with an endpoint chosen by a routing method (such as priority, weighted, performance or geographic) and endpoint health probes, across Azure regions or external endpoints.",
   "url": "https://azure.microsoft.com/en-us/products/traffic-manager/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "DNS-based global load balancer (`<profile>.trafficmanager.net`). It doesn't provide an endpoint/IP for clients to connect to: it only answers DNS queries and clients connect directly to the service endpoints. Endpoints must be internet-facing (Azure or external; IPv4/IPv6 addresses or FQDNs); private IP ranges (RFC 1918 etc.) aren't allowed as IP endpoints; endpoints in private networks (e.g., internal Load Balancer) can't be used with Traffic Manager. Traffic Manager health probes (HTTP/HTTPS/TCP) come from multiple locations."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureTrafficManager` (inbound; probe IPs) for NSGs/Azure Firewall on endpoints; for non-Azure endpoints allow the published IP ranges JSON. Probes aren't designed for endpoints resolving to private, non-routable or Microsoft-internal address spaces (these must be \"Always serve traffic\"). TLS 1.2+ required (TLS 1.0/1.1 support ended 28 Feb 2025). Subnet routing uses client DNS resolver source IP."
-    }
-  },
-  "caveats": "Blocking probes marks endpoints unhealthy and reroutes traffic; HTTPS probes don't validate certificates.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/traffic-manager/secure-traffic-manager"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-monitoring"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-faqs"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
+  "caveats": "HTTPS probes don't validate certificates.",
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Docs list supported TLS 1.2 and TLS 1.3 cipher suites (all classical, no key-exchange groups listed) and require TLS 1.2+; Traffic Manager itself is DNS-based and has no client data-path endpoint.",

@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-playwright-testing",
   "name": "Microsoft Playwright Testing",
   "categories": [
@@ -8,61 +8,8 @@
     "devops",
     "web"
   ],
-  "description": "Scalable end-to-end modern web app testing service.",
+  "description": "Retired on March 8, 2026 and replaced by Playwright Workspaces in Azure App Testing; it ran Playwright end-to-end web tests in parallel on cloud-hosted browsers.",
   "url": "https://azure.microsoft.com/en-us/products/playwright-testing/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Service now documented as Microsoft Playwright Workspaces under Azure App Testing (the old `learn.microsoft.com/azure/playwright-testing/...` URL redirects to the Azure App Testing docs). Clients run Playwright tests that connect to cloud-hosted browsers; auth is Microsoft Entra ID by default (cannot be disabled) or optional access tokens (disabled by default). Public endpoint FQDN/IP/port, IP firewall, ability to disable public access: Not documented in pages reviewed."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Private website access (Preview): create workspace with Networking > traffic mode = Private; requires a VNet + subnet in the same subscription and region as the workspace, subnet delegated to `Microsoft.App/environments`, min /27, and the Entra app `CloudNativeTesting` (client ID 847bd4c1-7486-4241-a783-f9bda69241c1) needs `subnet/join` (Network Contributor includes it). Same doc exists for the remote MCP flavour (cloud browsers)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "`exposeNetwork` Playwright option exposes localhost/private networks of the client machine to the remote browsers (no extra firewall config); browser proxy capability (Preview) routes browser traffic via your own proxy (HTTP/HTTPS/SOCKS4/SOCKS5) with credentials from Key Vault; not a network security boundary by itself."
-    }
-  },
-  "caveats": "Private website feature is Preview (no SLA). VNet and workspace must be same subscription and region; private workspaces can't use regional affinity; subnet can't be changed after configuration. Retirement: \"Microsoft Playwright Testing will be retired on March 8, 2026\"; replacement is Playwright Workspaces in Azure App Testing (GA).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/how-to-access-private-websites"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-testing/playwright-cloud-browsers/capabilities/private-website-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/how-to-test-local-applications"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-testing/playwright-cloud-browsers/capabilities/browser-proxies"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/how-to-manage-authentication"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/overview-what-is-microsoft-playwright-workspaces"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/playwright-testing/overview-what-is-microsoft-playwright-testing",
-      "note": "redirect"
-    },
-    {
-      "url": "https://learn.microsoft.com/rest/api/playwright/"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - the service (now Playwright Workspaces under Azure App Testing) docs state no TLS versions, ciphers or PQC for any endpoint.",

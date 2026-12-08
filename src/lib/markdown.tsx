@@ -1,24 +1,18 @@
 // Purpose-built inline Markdown renderer for the verbatim data text (Design.md §12).
-// Supports exactly: `code`, **bold**, *italic*, [text](http(s)://…) links and [LABEL] shared
-// references. Everything else is literal text (including <region>-style placeholders).
+// Supports exactly: `code`, **bold**, *italic* and [text](http(s)://…) links. Everything else is
+// literal text (including <region>-style placeholders and [LABEL]-style brackets).
 // Produces React nodes; never interprets HTML.
-import { Fragment, createContext, useContext, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { ExternalLink as ExternalIcon } from 'lucide-react';
-
-export type SharedRefs = Record<string, { title: string; url: string }>;
-
-export const MarkdownContext = createContext<{ refs: SharedRefs }>({ refs: {} });
 
 export type Token =
   | { type: 'text'; text: string }
   | { type: 'code'; text: string }
   | { type: 'bold'; children: Token[] }
   | { type: 'italic'; children: Token[] }
-  | { type: 'link'; href: string; children: Token[] }
-  | { type: 'ref'; label: string; title: string; href: string };
+  | { type: 'link'; href: string; children: Token[] };
 
 const LINK_RE = /^\[([^\]\n]+)\]\(([^)\s]*)\)/;
-const REF_RE = /^\[([A-Z][A-Z0-9]*)\](?!\()/;
 const isWordChar = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c);
 
 export function safeHref(url: string): string | null {
@@ -44,7 +38,7 @@ function findItalicEnd(s: string, start: number): number {
   return -1;
 }
 
-export function tokenize(input: string, refs: SharedRefs): Token[] {
+export function tokenize(input: string): Token[] {
   const out: Token[] = [];
   let buf = '';
   const flush = () => {
@@ -68,7 +62,7 @@ export function tokenize(input: string, refs: SharedRefs): Token[] {
       const end = input.indexOf('**', i + 2);
       if (end > i + 2) {
         flush();
-        out.push({ type: 'bold', children: tokenize(input.slice(i + 2, end), refs) });
+        out.push({ type: 'bold', children: tokenize(input.slice(i + 2, end)) });
         i = end + 2;
         continue;
       }
@@ -77,7 +71,7 @@ export function tokenize(input: string, refs: SharedRefs): Token[] {
       const end = findItalicEnd(input, i);
       if (end > 0) {
         flush();
-        out.push({ type: 'italic', children: tokenize(input.slice(i + 1, end), refs) });
+        out.push({ type: 'italic', children: tokenize(input.slice(i + 1, end)) });
         i = end + 1;
         continue;
       }
@@ -87,19 +81,11 @@ export function tokenize(input: string, refs: SharedRefs): Token[] {
       if (link) {
         flush();
         const href = safeHref(link[2]!);
-        const children = tokenize(link[1]!, refs);
+        const children = tokenize(link[1]!);
         // Unsafe schemes (javascript:, data:, …) keep only their visible text.
         if (href) out.push({ type: 'link', href, children });
         else out.push(...children);
         i += link[0].length;
-        continue;
-      }
-      const ref = REF_RE.exec(rest);
-      const shared = ref ? refs[ref[1]!] : undefined;
-      if (ref && shared && safeHref(shared.url)) {
-        flush();
-        out.push({ type: 'ref', label: ref[1]!, title: shared.title, href: safeHref(shared.url)! });
-        i += ref[0].length;
         continue;
       }
     }
@@ -161,19 +147,12 @@ function renderTokens(tokens: Token[], terms: string[] | undefined, key: string)
             {renderTokens(t.children, terms, k)}
           </ExternalAnchor>
         );
-      case 'ref':
-        return (
-          <ExternalAnchor key={k} href={t.href}>
-            <abbr title={t.title}>[{t.label}]</abbr>
-            <span className="sr-only"> {t.title}</span>
-          </ExternalAnchor>
-        );
     }
   });
 }
 
-export function renderInline(text: string, refs: SharedRefs, terms?: string[]): ReactNode[] {
-  return renderTokens(tokenize(text, refs), terms, 'm');
+export function renderInline(text: string, terms?: string[]): ReactNode[] {
+  return renderTokens(tokenize(text), terms, 'm');
 }
 
 /** Renders one inline-Markdown data field. */
@@ -183,6 +162,5 @@ export function Md({ text, terms, as: Tag = 'span', className }: {
   as?: 'span' | 'p' | 'div';
   className?: string;
 }) {
-  const { refs } = useContext(MarkdownContext);
-  return <Tag className={`md ${className ?? ''}`}>{renderInline(text, refs, terms)}</Tag>;
+  return <Tag className={`md ${className ?? ''}`}>{renderInline(text, terms)}</Tag>;
 }

@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "sdks",
   "name": "SDKs",
   "categories": [
     "developer-tools"
   ],
-  "description": "Get the SDKs and command-line tools you need.",
+  "description": "Catalog entry for the Azure SDK client libraries for languages such as .NET, Java, Python, JavaScript and Go, and command-line tools such as Azure CLI and Azure PowerShell.",
   "url": "https://azure.microsoft.com/en-us/downloads/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a hosted service – client libraries and command-line tools (downloads page) that run on your machine/app and call each Azure service's own endpoints (ARM `management.azure.com` and data-plane endpoints). No endpoint of its own."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable (the SDK uses whichever endpoints/DNS the target service exposes, e.g. private endpoints via DNS)."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Proxy support: e.g. Azure SDK for Python honors `HTTP_PROXY`/`HTTPS_PROXY` environment variables or a per-client `proxies` argument; Azure CLI has documented proxy guidance. Network requirements depend on the services called."
-    }
-  },
-  "caveats": "Downloads page not analyzed for network details.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/azure-sdk-configure-proxy"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/cli/azure/use-azure-cli-successfully"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented for SDK network paths (SDKs use each target service's endpoints); non-transport PQ support exists in the libraries/runtime (ML-DSA/ML-KEM/SLH-DSA APIs in .NET 10, ML-DSA key algorithms in the Key Vault Keys client).",

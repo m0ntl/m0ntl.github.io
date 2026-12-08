@@ -1,57 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-site-recovery",
   "name": "Azure Site Recovery",
   "categories": [
     "management-and-governance",
     "migration"
   ],
-  "description": "Keep your business running with built-in disaster recovery service.",
+  "description": "Disaster recovery service that replicates Azure virtual machines, on-premises VMware and Hyper-V virtual machines and physical servers to a secondary location and orchestrates failover and failback.",
   "url": "https://azure.microsoft.com/en-us/products/site-recovery/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Replication/control traffic goes to public Site Recovery endpoints over HTTPS 443 (Recovery Services vault). Azure-to-Azure URL allow-list when using URL-based firewall/proxy: `*.blob.core.windows.net` (cache storage), `login.microsoftonline.com`, `*.hypervrecoverymanager.windowsazure.com`, `*.servicebus.windows.net` (monitoring/diagnostics), `*.vault.azure.net` (ADE VMs via portal), `*.automation.ext.azure.com` (mobility agent auto-upgrade). Without private endpoints the vault accepts connections from any network; creating a private endpoint locks the vault to networks with private endpoints."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes (Azure-to-Azure replication). Supported in all Azure Commercial and Government regions. Resource `Microsoft.RecoveryServices/vaults`, group ID `AzureSiteRecovery` (shared vault type with Azure Backup). Private DNS zone `privatelink.siterecovery.windowsazure.com` (US Gov: `privatelink.siterecovery.windowsazure.us`), plus blob zone for cache storage if used. Needs a vault managed identity with storage permissions, at least 9 IPs in source and recovery subnets (5 private links for the microservices + 2 at replication enablement + 1 extra if cache storage uses private endpoints); only dynamic IPs; cache/log storage private endpoints optional but only GPv2 and needed for traffic to stay private."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented as injection. Site Recovery uses mobility agent/extension in VMs; network mapping, NSG and failover networking are configured separately."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented for Site Recovery in the service endpoints overview."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags (outbound 443): `Storage.<source region>`, `AzureActiveDirectory`, `EventHub.<region>` (monitoring), `AzureSiteRecovery`, `AzureKeyVault` (ADE via portal), `GuestAndHybridManagement` (agent auto-upgrade). On-premises (VMware/Hyper-V/physical) to Azure supports site-to-site VPN/ExpressRoute for failover connectivity (subnets must not overlap)."
-    }
-  },
-  "caveats": "Private endpoints can only be created on new vaults with no items; create in the documented sequence or recreate vault. Microsoft Entra ID doesn't support private endpoints—allow outbound separately. Automation account cloud jobs can't use PE-secured resources, so auto-upgrade of the agent via automation account can't use private endpoints. Without a storage private endpoint, replication traffic transits Site Recovery public endpoints. Private-endpoint documentation covers Azure-to-Azure; on-premises Not documented here.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-replication-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-about-networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/site-recovery/concepts-on-premises-to-azure-networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Docs state Site Recovery uses TLS 1.2 (highest version supported by both sides is negotiated) and that replication data is encrypted in transit (HTTPS); TLS 1.3 and PQ key exchange not mentioned.",

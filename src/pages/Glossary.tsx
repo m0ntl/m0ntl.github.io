@@ -141,11 +141,6 @@ export default function GlossaryPage() {
       { group: 'Algorithm availability', items: map('availability', v.algorithmAvailability, 'Availability recorded on an algorithm item.') },
       { group: 'Algorithm enablement', items: map('enablement', v.algorithmEnablement, 'Enablement recorded on an algorithm item.') },
       { group: 'Providers', items: map('provider', v.providerKinds, 'Who provides the documented capability for an endpoint.') },
-      {
-        group: 'Connectivity facets',
-        items: v.connectivityKinds.map((e) => ({ id: `facet-${e.id}`, term: e.label, body: 'A connectivity facet of a service: where it is reachable. Context only, not readiness evidence.' })),
-      },
-      { group: 'Connectivity availability', items: map('facet-availability', v.facetAvailability) },
       { group: 'Source roles', items: map('source', v.sourceRoles) },
     ];
   }, [meta]);

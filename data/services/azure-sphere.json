@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-sphere",
   "name": "Azure Sphere",
   "categories": [
     "internet-of-things"
   ],
-  "description": "Create, connect, and maintain secured intelligent IoT devices from the edge to the cloud.",
+  "description": "IoT platform made of certified microcontroller chips, the Azure Sphere operating system and the cloud-based Azure Sphere Security Service, which authenticates devices and delivers operating system and application updates.",
   "url": "https://azure.microsoft.com/en-us/products/azure-sphere/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Devices talk to Azure Sphere Security Services (AS3) over the public Internet. Required (device-side, outbound): MQTT 8883 and 443 (WebSocket) to `global.azure-devices-provisioning.net` (DPS/IoT Hub); HTTP 80 to `www.msftconnecttest.com`, `prod.update.sphere.azure.net`; HTTPS 443 to `prod.core.sphere.azure.net`, `prod.device.core.sphere.azure.net`, `prod.deviceauth.sphere.azure.net`, `prod.dinsights.core.sphere.azure.net`, `prod.releases.sphere.azure.net`, `anse.azurewatson.microsoft.com`, `sphereblob{eus,weus}.azurewatson.microsoft.com`, `prod{ms,pt}img[-secondary].blob.core.windows.net`, `sphere.sb.dl.delivery.mp.microsoft.com`; UDP 53 (DNS); UDP 123 NTP `prod.time.sphere.azure.net`/`time.sphere.azure.net` (optional). Device firewall blocks all inbound/outbound by default; apps declare hosts in `AllowedConnections`. Service UART uses 192.168.35.n for serial-line IP."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable (device)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureSphere` (Both, not regional, Azure Firewall yes) to restrict VNet/NSG access to AS3 [X4]. Proxy servers supported (\"Connect Azure Sphere through a proxy server\"). IoT Hub apps need 8883 and 443."
-    }
-  },
-  "caveats": "**Azure Sphere (Legacy)** API (PAPI) and `azsphere` CLI retire Sept 27, 2027 – migrate to Azure Sphere (Integrated).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure-sphere/network/ports-protocols-domains"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure-sphere/network/restrict-vnet-service-tag"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure-sphere/product-overview/migrate-legacy-integrated"
-    },
-    {
-      "ref": "X4"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Not documented – device↔Azure Sphere Security Service traffic is TLS-protected (TLS version and algorithms not stated); no PQC statement.",

@@ -17,6 +17,7 @@ const NAV = [
   { to: '/methodology', label: 'Methodology' },
   { to: '/glossary', label: 'Glossary' },
   { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
@@ -228,6 +229,9 @@ export function Footer() {
           </ExternalAnchor>
           <Link to="/methodology" className="link text-sm">
             Methodology
+          </Link>
+          <Link to="/contact" className="link text-sm">
+            Contact
           </Link>
         </div>
       </div>

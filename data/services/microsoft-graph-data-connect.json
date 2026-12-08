@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-graph-data-connect",
   "name": "Microsoft Graph Data Connect",
   "categories": [
     "analytics"
   ],
-  "description": "A secure, high-throughput connector designed to copy select Microsoft 365 productivity datasets into your Azure tenant.",
+  "description": "Service that copies selected Microsoft 365 datasets in bulk into Azure storage in the customer's tenant through Azure Data Factory, Synapse or Fabric pipelines, subject to administrator approval.",
   "url": "https://azure.microsoft.com/en-us/products/graph-data-connect/",
   "lifecycle": "preview",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not an Azure resource with its own endpoint – it is a Microsoft 365 → Azure bulk-extraction service driven by Azure Data Factory, Azure Synapse or Microsoft Fabric pipelines (Microsoft 365 linked service, service-principal auth) that copy datasets into customer Azure Storage (ADLS Gen2/Blob; Azure SQL DB for mapping data flows) or Microsoft Fabric OneLake. Data Connect must be enabled by a tenant admin and apps approved/consented in the Data Connect portal. Network exposure is that of the pipeline engine and the destination storage."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Data Connect itself."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented beyond: **Azure VNET IR is \"Not supported\" for copy activity, \"Supported\" for mapping data flows** (datasets/regions/sinks article). The quickstart shows the Azure Data Factory \"Virtual network configuration (preview): Disabled\"."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "If the destination storage account is closed to public access, you must allow-list the Azure Integration Runtime IP ranges for the Azure region that maps to the tenant's Office region (IR must run in an Azure region mapped to the Office region; data isn't extracted across regions; use a region-specific IR). Quickstart storage networking: \"Enable public access from all networks\" or selected VNets/IPs (extra IP allow-list steps). Service principal needs Storage Blob Data Contributor on the sink."
-    }
-  },
-  "caveats": "Pipelines take ≥ ~45 min overhead; multi-geo tenants need per-region pipelines; supported Microsoft 365 regions are limited to those in the datasets/regions table (Asia-Pacific, Australia, Europe, North America, Brazil, UK, Canada, Japan, India, Korea, Switzerland, Germany, Norway, France, UAE).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/graph/data-connect-concept-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/graph/data-connect-datasets"
-    },
-    {
-      "url": "https://learn.microsoft.com/graph/data-connect-quickstart"
-    },
-    {
-      "url": "https://learn.microsoft.com/graph/data-connect-troubleshooting"
-    },
-    {
-      "url": "https://learn.microsoft.com/graph/data-connect-faq"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - no Data Connect page states transport crypto; it relies on ADF/Synapse/Fabric pipelines and destination Azure Storage.",

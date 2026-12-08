@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-kubernetes-fleet-manager",
   "name": "Azure Kubernetes Fleet Manager",
   "categories": [
     "containers"
   ],
-  "description": "Seamlessly manage Kubernetes clusters at scale.",
+  "description": "Service for managing multiple Kubernetes clusters, such as AKS clusters, as a fleet, coordinating Kubernetes version and node image upgrades and propagating workloads from an optional Microsoft-managed hub cluster to member clusters.",
   "url": "https://azure.microsoft.com/en-us/products/kubernetes-fleet-manager/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Fleet Manager with a hub cluster: hub cluster API server is public by default (`fqdn` on `*.hcp.<region>.azmk8s.io`); hubless fleets have no hub cluster/API server. Hub type (public/private) can't be changed after configuration; settings are immutable after create/upgrade. Hub can't be downgraded to hubless."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Private hub cluster mode exists; the preferred virtual network integration method is AKS API server VNet integration. Fleet Manager as a Private Link target: Not documented (not in availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Private hub uses AKS API Server VNet integration (delegated API server subnet + cluster subnet, user-assigned managed identity). NSG must allow API-server subnet → cluster subnet TCP 10250. Access to a private hub's Kubernetes API via Azure Bastion native-client tunnel (Bastion Standard/Premium with native client enabled) or from within the network."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Member clusters: AKS (across regions/subscriptions) and Arc-enabled Kubernetes (any cloud/on-premises). Cross-cluster networking (Cilium ClusterMesh via ACNS): up to 255 clusters, clusters must share or peer VNets; GA/preview status mixed (DNS load balancing via Traffic Manager and L4 multi-cluster LB are preview; Traffic Manager gives public DNS names for exported services)."
-    }
-  },
-  "caveats": "Hub cluster is Microsoft-managed (single-node AKS cluster named `hub`; deny rules block changes). User workloads can't run on the hub.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/quickstart-create-fleet-and-members"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/access-fleet-hub-cluster-kubernetes-api"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/upgrade-hub-cluster-type"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/concepts-cross-cluster-networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/concepts-multi-cluster-networking-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/kubernetes-fleet/overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Fleet Manager docs have no TLS/PQC statements; the hub cluster is an AKS cluster and inherits no documented PQC; no PQ findings.",

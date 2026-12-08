@@ -1,50 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-information-protection",
   "name": "Azure Information Protection",
   "categories": [
     "security"
   ],
-  "description": "Better protect your sensitive information—anytime, anywhere.",
+  "description": "Information protection technology, now part of Microsoft Purview Information Protection, that classifies and labels documents and emails and restricts access to and use of them through the Azure Rights Management service.",
   "url": "https://www.microsoft.com/en-us/security/business/information-protection/microsoft-purview-information-protection",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "SaaS/cloud service (Azure Rights Management encryption service + labeling). Reached over public HTTPS (port 443). Required URLs: `*.protection.outlook.com` (Purview Information Protection client downloads labels/policies), `aadrm.com` (must not be TLS-terminated/inspected – certificate pinning to Microsoft CAs), `config.edge.skype.com` (Microsoft 365 ECS), audit logging `*.events.data.microsoft.com`, `*.aria.microsoft.com` (Android only), plus Microsoft 365 Common and Office Online URLs/IPs. No customer-controllable \"public access disabled\" setting is documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags for NSGs/Azure endpoints: `AzureInformationProtection`, `AzureActiveDirectory`, `AzureFrontDoor.Frontend` (all ports), plus IPs 13.107.9.198, 13.107.6.198, 2620:1ec:4::198, 2620:1ec:a92::198, 13.107.6.181, 13.107.9.181 on port 443 (outbound). Service tag `AzureInformationProtection` is Outbound-only, no regional scope, depends on AzureActiveDirectory, AzureFrontDoor.Frontend, AzureFrontDoor.FirstParty. Web proxies requiring auth need integrated Windows auth. On-premises servers (Exchange, SharePoint, FCI file servers) use the Rights Management connector. Azure Key Vault firewall \"trusted services\" list includes Azure Information Protection (tenant key access)."
-    }
-  },
-  "caveats": "The AIP add-in is retired (labels built into Microsoft 365 apps); Purview Information Protection client (without add-in) is GA. Don't terminate TLS to aadrm.com.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/purview/rights-management-requirements"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/information-protection/what-is-information-protection"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints"
-    }
-  ],
+  "caveats": "Don't terminate TLS to aadrm.com.",
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Public HTTPS endpoints (aadrm.com, *.protection.outlook.com) use TLS with client certificate pinning; Microsoft 365 documents TLS 1.2 (TLS 1.3 \"being rolled out\"); Rights Management crypto is classical (AES-128/256, RSA-2048, SHA-256).",

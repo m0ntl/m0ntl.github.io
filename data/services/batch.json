@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "batch",
   "name": "Batch",
   "categories": [
     "compute"
   ],
-  "description": "Cloud-scale job scheduling and compute management.",
+  "description": "Job scheduling and compute management service that creates pools of virtual machines and runs large-scale parallel and high-performance computing tasks on them.",
   "url": "https://azure.microsoft.com/en-us/products/batch/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, by default. Two public endpoints: account endpoint (Batch REST data plane) and node management endpoint (used by pool nodes; simplified communication mode only). `publicNetworkAccess` options: All networks, Selected networks (IP network rules, CIDR, max 200 rules per endpoint, a few minutes to apply), Disabled (private endpoints required; overrides IP rules). IP rules don't apply to private endpoints. HTTPS/443."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA, all public/Gov/China regions for `batchAccount`; sub-resource `nodeManagement` only in selected regions (simplified compute node communication). Group IDs: `batchAccount` (data plane REST API) and `nodeManagement` (node management service). Private DNS zone: `privatelink.batch.azure.com` (older zone `privatelink.<region>.batch.azure.com` still supported; migration guidance). Private endpoint can be in a different subscription (needs Microsoft.Batch RP registered)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Pools can be created in a customer subnet (Azure Resource Manager VNet, same subscription and region as the Batch account; Batch API must use Entra auth; no dedicated subnet required; one pool = one subnet; avoid 172.17.0.0/16). Batch creates NSG/public IP/load balancer per 100 nodes (not for no-public-IP simplified pools). Pools without public IP addresses (VM configuration) require simplified communication and a `nodeManagement` private endpoint (preferred) or your own outbound internet access. NSG rules: classic mode inbound TCP 29876-29877 from `BatchNodeManagement.<region>` and outbound 443 to `Storage.<region>`; simplified mode no inbound, outbound 443 to `BatchNodeManagement.<region>`. UDR for forced tunneling: next hop Internet for `BatchNodeManagement.<region>` (classic)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented as a supported Microsoft.* service endpoint target for Batch (not in service-endpoint list)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `BatchNodeManagement` (+ regional `BatchNodeManagement.<region>`; both directions; Azure Firewall supported). List Outbound Network Dependencies Endpoints API reports outbound requirements. On-premises access via private endpoint over VPN/ExpressRoute private peering; optional inbound SSH/RDP 22/3389 to nodes."
-    }
-  },
-  "caveats": "Classic compute node communication mode retires 31 March 2026 (replaced by simplified). If public access is Disabled and no `nodeManagement` PE, simplified-mode nodes go unusable. With a private endpoint enabled, Batch task authentication token is not supported (use pool managed identities). Resource move isn't supported with private endpoints. DNS records aren't auto-removed on PE deletion. Simplified mode not available in West India / China North 1 / China East 1.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/batch/private-connectivity"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/batch/public-network-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/batch/batch-virtual-network"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/batch/simplified-compute-node-communication"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/batch/simplified-node-communication-pool-no-public-ip"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Batch docs mention HTTPS/443 and OS-controlled TLS on Windows nodes, no PQC; no PQ findings.",

@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "devops-tool-integrations",
   "name": "DevOps tool integrations",
   "categories": [
     "devops"
   ],
-  "description": "Use your favorite DevOps tools with Azure.",
+  "description": "Catalog entry covering the use of Azure DevOps and third-party DevOps tools, such as Jenkins, Terraform, Ansible and GitHub, to build, test and deploy to Azure.",
   "url": "https://azure.microsoft.com/en-us/products/devops/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a single Azure resource; the catalog item (Azure DevOps with third-party tool integrations) maps to Azure DevOps Services endpoints described elsewhere in this file (HTTPS 443 `dev.azure.com`). Dedicated network docs for \"DevOps tool integrations\": Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Integrations that Azure DevOps initiates toward your tools (service hooks, connections to on-prem repos such as GitHub Enterprise Server/Bitbucket Server, Splunk audit streaming, SQL Azure VMs for Data Import) are \"inbound\" to your network and come from the published Azure DevOps regional IP list or the `AzureDevOps` service tag on 443."
-    }
-  },
-  "caveats": "Treat as an umbrella offering; see Azure DevOps entries.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - umbrella catalog item mapped to Azure DevOps endpoints; no TLS 1.3 or PQC statement.",

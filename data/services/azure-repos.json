@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-repos",
   "name": "Azure Repos",
   "categories": [
     "devops"
   ],
-  "description": "Get unlimited, cloud-hosted private Git repos for your project.",
+  "description": "Source control service in Azure DevOps that hosts private Git repositories and Team Foundation Version Control (TFVC), with pull requests, branch policies and code review.",
   "url": "https://azure.microsoft.com/en-us/products/devops/repos/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Part of Azure DevOps Services (SaaS): HTTPS 443 to `dev.azure.com`/`*.dev.azure.com`, `{org}.visualstudio.com`. Git over SSH: port 22 to `ssh.dev.azure.com` and `vs-ssh.visualstudio.com` plus port 22 to `AzureDevOps` tag IPs. No private-only mode documented; IP allowlisting is at your own firewall/proxy."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable; Not documented. Pipelines self-hosted agents/Scale Set agents/Managed DevOps Pools (form of self-hosted agents) are the documented way to run build/deploy inside your network."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Inbound from Azure DevOps (Azure Pipelines connecting to on-prem source repos, service hooks) via regional IPs / `AzureDevOps` service tag. Outbound IP ranges and ExpressRoute /32 list as for Azure Artifacts. Entra Conditional Access (MFA, IP, device compliance) applies."
-    }
-  },
-  "caveats": "Service tag doesn't cover Microsoft-hosted agents. macOS hosted agents are in GitHub's macOS cloud (use the GitHub meta API for IPs).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/accounts/change-application-access-policies"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/pipelines/agents/linux-agent"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Not documented for HTTPS; SSH authentication is documented as RSA keys only (classical); no PQ SSH key exchange or TLS 1.3/PQC statement.",

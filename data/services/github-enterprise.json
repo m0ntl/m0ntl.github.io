@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "github-enterprise",
   "name": "Github Enterprise",
   "categories": [
     "devops"
   ],
-  "description": "Unlock innovation at scale with GitHub Enterprise and Microsoft Azure.",
+  "description": "Enterprise plan of GitHub for hosting Git repositories, code review and GitHub Actions automation, offered as GitHub Enterprise Cloud (SaaS) or GitHub Enterprise Server (self-hosted).",
   "url": "https://azure.microsoft.com/en-us/products/github",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented in the permitted sources (learn.microsoft.com / azure.microsoft.com / MicrosoftDocs). GitHub's networking documentation lives on docs.github.com (outside the allowed source list) and was not used."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources (not in Azure Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Azure DevOps docs list GitHub Enterprise (Server/Cloud with data residency) as targets Azure Boards/Pipelines connect to; those connections originate from Azure DevOps IPs/`AzureDevOps` service tag on 443."
-    }
-  },
-  "caveats": "SaaS product outside the Azure resource model.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented in the permitted Microsoft-managed docs (GitHub's own networking/TLS documentation is outside the allowed sources and was not used).",

@@ -1,41 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "data-catalog",
   "name": "Data Catalog",
   "categories": [
     "analytics"
   ],
-  "description": "Get more value from your enterprise data assets.",
+  "description": "Retired (May 15, 2024) metadata catalog service in which users registered, annotated and searched enterprise data sources; Microsoft Purview replaces it.",
   "url": "https://azure.microsoft.com/en-us/products/data-catalog/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "**Retired** – \"Azure Data Catalog was retired on May 15, 2024\"; use Microsoft Purview. No current networking exposure documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "See Microsoft Purview for the replacement."
-    }
-  },
-  "caveats": "Service retired.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/previous-versions/azure/data-catalog/overview"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "N/A - Azure Data Catalog was retired on May 15, 2024; replaced by Microsoft Purview.",

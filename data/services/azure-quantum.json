@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-quantum",
   "name": "Azure Quantum",
   "categories": [
     "compute"
   ],
-  "description": "Jump in and explore a diverse selection of today's quantum hardware, software, and solutions.",
+  "description": "Cloud service that provides workspaces for submitting quantum programs to quantum hardware and simulators from third-party providers, with development tools such as the Quantum Development Kit and Q#.",
   "url": "https://azure.microsoft.com/en-us/products/quantum/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Workspace is reached over public Azure endpoints via Microsoft Entra auth or workspace access keys / connection string (primary + secondary key). Disabling public network access / IP firewall rules for the workspace: Not documented. Ports/protocols: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (Azure Quantum is not in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented (Azure Quantum is not in the service-endpoint list)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Each workspace has an associated Azure Storage account (managed or customer-provided) accessed with the workspace's system-assigned identity; the create-workspace doc states the selected storage account \"must be enabled for public internet access\". Storage account is part of the workspace security boundary. Azure Quantum has no service tag in the service-tags overview."
-    }
-  },
-  "caveats": "Anyone with workspace data access can access all jobs and all data in the associated storage account (no per-job ACLs). Deleting a workspace with managed storage deletes the storage account.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/quantum/how-to-create-workspace"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/quantum/security-workspace-storage-boundaries"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/quantum/how-to-connect-workspace"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. No Azure Quantum doc describes TLS versions, cipher suites or PQC for the workspace endpoint; no PQ findings.",

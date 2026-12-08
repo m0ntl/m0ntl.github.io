@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "ai-anomaly-detector",
   "name": "AI Anomaly Detector",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Easily add anomaly detection capabilities to your apps.",
+  "description": "Retired; an Azure AI service with an API that detects anomalies in time-series data, flagging unusual points or changes in single or multiple metrics.",
   "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-anomaly-detector/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes while it exists (`Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN])."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Via shared Foundry Tools PE (sub-resource `account`) ([PL], [DNS]); no Anomaly Detector-specific page."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Included in `CognitiveServicesManagement` tag per [CSVN]."
-    }
-  },
-  "caveats": "RETIRED: new resources can't be created since 2023-09-20; service retires 2026-10-01 (per overview page). Given the current date (Dec 2026) that date has passed – check status before relying on it.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/previous-versions/azure/ai-services/anomaly-detector/overview"
-    },
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "SE"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "N/A – service is retired per its overview, so no PQC assessment applies.",

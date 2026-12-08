@@ -1,64 +1,24 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-spot-virtual-machines",
   "name": "Azure Spot Virtual Machines",
   "categories": [
     "compute"
   ],
-  "description": "Provision unused compute capacity at deep discounts to run interruptible workloads.",
+  "description": "Virtual machines that run on unused Azure compute capacity at reduced prices and can be evicted when Azure needs the capacity back or the price exceeds a set maximum; intended for interruptible workloads.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-machines/spot/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Spot VMs are ordinary Azure VMs priced on spare capacity; networking is identical to Virtual Machines (public IP optional, NSG-filtered; default outbound access behavior per VM docs). The Spot doc itself has no networking section."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "N/A for the VM itself (VMs are not Private Link targets). Only the associated managed disks support Private Link for import/export (Microsoft.Compute/diskAccesses; GA)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "VMs (incl. Spot) are deployed into a customer VNet subnet; no dedicated subnet required (VNet-integration table: Virtual machines \"Dedicated subnet: No\")."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "VM subnets can use Microsoft.* service endpoints outbound to reach supported services; Spot VMs themselves are not a service-endpoint target."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Azure platform IP 168.63.129.16 (agent ports 80/tcp and 32526/tcp, DNS 53) and IMDS 169.254.169.254 (reachable only from inside the VM) apply as for all VMs. Azure Spot Plus is in Public Preview."
-    }
-  },
-  "caveats": "No SLA; VMs can be evicted. Networking-specific Spot restrictions: Not documented.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/what-is-ip-address-168-63-129-16"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/instance-metadata-service"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
-    "summary": "Platform: not documented. Only a guest-OS-level finding applies: Windows guests (Windows Server 2025 / Windows 11 builds) have opt-in hybrid ML-KEM TLS groups in Schannel; Spot itself documents no PQC.",
+    "summary": "Platform: not documented. Only a guest-OS-level finding applies: Windows guests (Windows Server 2025 / Windows 11 builds) have opt-in hybrid ML-KEM TLS groups in Schannel; Spot itself documents no PQC, and its platform channels (WireServer, IMDS) use plain HTTP.",
     "score": {
       "state": "scored",
       "value": 3,
       "basis": "derived",
-      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 3). 3 other endpoints are not documented or not scorable and not counted.",
+      "rationale": "Derived from 1 of 1 relevant endpoints with documented evidence (endpoint scores 3).",
       "coverage": {
         "scored": 1,
-        "relevant": 4
+        "relevant": 1
       }
     },
     "criticality": {
@@ -71,62 +31,6 @@
     }
   },
   "endpoints": [
-    {
-      "id": "inbound-management-rdp-3389-ssh-22-to-the-vm-public-ip-or-vnet",
-      "title": "Inbound management - RDP (3389) / SSH (22) to the VM (public IP or VNet private IP)",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "RDP/SSH are used as the management protocols; the Spot and VM docs give no protocol versions, key-exchange algorithms or PQ statements (TLS 1.3: not documented for this path)",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "notes": "Spot VMs are ordinary VMs priced on spare capacity; the Spot page has no networking/crypto section. Security baseline only says to use SSH (Linux) or RDP/TLS (Windows) and TLS 1.2 or later for web apps.",
-      "sources": [
-        {
-          "title": "Azure Spot Virtual Machines",
-          "url": "https://learn.microsoft.com/azure/virtual-machines/spot-vms",
-          "role": "checked"
-        },
-        {
-          "title": "Azure security baseline for Virtual Machines (Linux) > DP-3: Encrypt sensitive data in transit",
-          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/virtual-machines-linux-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
-          "role": "checked"
-        }
-      ]
-    },
-    {
-      "id": "azure-bastion-path-to-the-vm-rdp-ssh-tunnelled-over-tls-443",
-      "title": "Azure Bastion path to the VM (RDP/SSH tunnelled over TLS 443)",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "RDP/SSH over TLS on port 443; Bastion automatically uses TLS to encrypt data in transit (TLS version / TLS 1.3 / groups: not documented)",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "notes": "Bastion docs state TLS only; no PQ statement.",
-      "sources": [
-        {
-          "title": "What is Azure Bastion? > Key benefits",
-          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
-          "role": "cited"
-        },
-        {
-          "title": "Secure your Azure Bastion deployment > Data protection",
-          "url": "https://learn.microsoft.com/azure/bastion/secure-bastion#data-protection",
-          "role": "cited"
-        }
-      ]
-    },
     {
       "id": "guest-os-terminated-tls-endpoints-inside-windows-vms-e-g-https",
       "title": "Guest-OS-terminated TLS endpoints inside Windows VMs (e.g. HTTPS apps using Schannel)",
@@ -206,34 +110,6 @@
         {
           "title": "Azure Instance Metadata Service",
           "url": "https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service#azure-instance-metadata-service",
-          "role": "cited"
-        }
-      ]
-    },
-    {
-      "id": "hybrid-access-from-on-premises-over-vpn-expressroute-to-the-vm",
-      "title": "Hybrid access from on-premises over VPN / ExpressRoute to the VM private IP; managed-disk Private Link import/export",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "ExpressRoute Direct MACsec (GCM-AES-128/256, XPN variants) and optional IPsec are documented for the link; disk import/export over Private Link has no crypto description",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "notes": "Cipher list shows only symmetric AES-GCM for MACsec; no PQ/PPK option is mentioned in the ExpressRoute encryption docs.",
-      "sources": [
-        {
-          "title": "About encryption for Azure ExpressRoute > Which cipher suites are supported for encryption?",
-          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
-          "role": "cited"
-        },
-        {
-          "title": "Enable private links for disk import/export",
-          "url": "https://learn.microsoft.com/azure/virtual-machines/disks-enable-private-links-for-import-export-portal",
           "role": "cited"
         }
       ]

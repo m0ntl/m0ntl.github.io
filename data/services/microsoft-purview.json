@@ -1,63 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-purview",
   "name": "Microsoft Purview",
   "categories": [
     "analytics",
     "management-and-governance"
   ],
-  "description": "Govern, protect, and manage your data estate.",
+  "description": "Family of data governance, security and compliance solutions, including data cataloging, data classification, data loss prevention, information protection, eDiscovery and audit.",
   "url": "https://www.microsoft.com/en-us/security/business/risk-management/microsoft-purview-data-governance",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – classic governance accounts: `{account}.purview.azure.com` (catalog/Atlas API) and classic portal `web.purview.azure.com`; new portal `purview.microsoft.com` (Data Map API endpoints `{tenant id}-api.purview-service.microsoft.com`, `api.purview-service.microsoft.com`). Public access to the account can be disabled once private endpoints are in place. (Microsoft 365 compliance/security features of Purview are SaaS via the Purview portal; their network exposure is Not documented in the pages used.)"
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, GA in listed regions (see availability table; known limitations apply). Resource `Microsoft.Purview/accounts`; **account** (`privatelink.purview.azure.com`), **portal** (`privatelink.purviewstudio.azure.com`) for the classic portal, and **platform** (`privatelink.purview-service.microsoft.com`) for the new Purview portal; **ingestion** private endpoints (blob, queue, Event Hubs resources linked to the account) for scanning data sources privately. Platform PE: Azure Data Factory, Azure Machine Learning and Azure Synapse connections aren't supported. Redeploy ingestion PE if Event Hubs namespace is configured/enabled afterward."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "**Managed virtual network** with **managed private endpoints** and a Managed VNet Integration Runtime to scan sources privately without self-hosted IR VMs (new MVNet version since Nov 2023; old managed VNets don't support new managed PEs). Alternative: self-hosted integration runtime in your VNet/peered VNet, on-prem sources via ExpressRoute/VPN with DNS forwarding."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Enable access to Microsoft Entra ID if NSGs deny public internet; to upgrade a private-endpoint account to the new portal experience, the firewall must allow `api.purview-service.microsoft.com`, `{account}.purview.azure.com` and `{tenant id}-api.purview-service.microsoft.com`."
-    }
-  },
-  "caveats": "**Retirement**: Microsoft Purview data governance capabilities (Unified Catalog, classic governance/formerly Azure Purview) are being retired – new data governance accounts can no longer be created; existing capabilities in maintenance mode through November 12, 2027 (data security & compliance capabilities not affected); governance consolidating in Microsoft Fabric.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/purview/catalog-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/purview/data-governance-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/purview/catalog-private-link-troubleshoot"
-    },
-    {
-      "url": "https://learn.microsoft.com/purview/catalog-private-link-faqs"
-    },
-    {
-      "url": "https://learn.microsoft.com/purview/catalog-managed-vnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/purview/new-governance-experience"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - Purview networking/security pages checked contain no TLS-version or PQC statements.",

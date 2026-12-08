@@ -1,62 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-dns",
   "name": "Azure DNS",
   "categories": [
     "networking"
   ],
-  "description": "Host your Domain Name System (DNS) domain in Azure.",
+  "description": "DNS hosting service that answers queries for public DNS zones from Azure name servers and resolves names in private DNS zones linked to virtual networks.",
   "url": "https://azure.microsoft.com/en-us/products/dns/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Azure Public DNS zones are served from Azure's global anycast network of name servers (zones are delegated to Azure name servers; answers come from the closest server); queries are public by nature (no IP firewall/public-access toggle documented). Supports DNSSEC; no zone transfers (AXFR/IXFR). Management via ARM (portal/REST/CLI/PowerShell). Private DNS zones are not publicly resolvable."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Not listed in Private Link availability for Azure DNS itself. Azure DNS Private zones are used to host `privatelink.*` records for other services' private endpoints (see private-endpoint-dns doc)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Private DNS zones: link a VNet via virtual network link (optional auto-registration of VM records); available in all public Azure regions; resolved through Azure-provided DNS (168.63.129.16). Azure DNS Private Resolver: deployed into a VNet; inbound endpoint and outbound endpoint each need their own dedicated subnet delegated only to `Microsoft.Network/dnsResolvers` (the VNet-integration cross-service table marks DNS Private Resolver dedicated subnet as \"No\", but the resolver doc itself says each endpoint's subnet can only be delegated to dnsResolvers and not used for other services). DNS forwarding rulesets link to VNets. DNS resolver policy (security policy) filters/logs DNS queries at VNet level."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Private Resolver inbound endpoint gives on-prem a private IP (static or dynamic) to forward queries to; on-prem↔Azure DNS resolution requires ExpressRoute or VPN. Outbound endpoint forwards to on-prem/other DNS servers via rulesets (up to 1,000 rules/ruleset). Alias records (e.g. to Traffic Manager, public IPs) supported. Fallback-to-Internet option on Private DNS zone VNet links exists for public resolution of resources without private endpoints."
-    }
-  },
-  "caveats": "Private DNS: reverse DNS for linked-VNet private IPs returns `internal.cloudapp.net` suffix; conditional forwarding only via Private Resolver. Can't buy domains in Azure DNS. Without fallback, a privatelink zone returns NXDOMAIN for public resources lacking a private endpoint.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/dns/public-dns-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/dns/private-dns-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/dns/dns-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/dns/dns-security-policy"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/what-is-ip-address-168-63-129-16"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Public DNS DNSSEC signing documented with classical ECDSA P-256 only; no encrypted DNS transport or PQC documented for Azure DNS endpoints.",

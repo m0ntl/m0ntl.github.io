@@ -33,10 +33,6 @@ export const PARAM_FOR_GROUP: Record<FilterGroupId, string> = {
   availability: 'av',
   lifecycle: 'life',
   evidence: 'ev',
-  publicEndpoint: 'pub',
-  privateEndpoint: 'pe',
-  vnetIntegration: 'vnet',
-  serviceEndpoints: 'se',
 };
 
 /** Non-dashboard parameters that may legitimately appear in a service URL. */

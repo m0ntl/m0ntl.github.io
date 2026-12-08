@@ -110,7 +110,7 @@ export const SearchBox = forwardRef<
         </label>
         <span id="search-all-hint">
           {searchAll
-            ? 'Also searches connectivity, caveats, protocols, notes, qualifiers and rationales.'
+            ? 'Also searches caveats, protocols, notes, qualifiers and rationales.'
             : 'Off: names, descriptions, PQC summaries, endpoint titles and algorithm names.'}
         </span>
       </div>

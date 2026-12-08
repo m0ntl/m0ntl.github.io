@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-deployment-environments",
   "name": "Azure Deployment Environments",
   "categories": [
     "developer-tools",
     "devops"
   ],
-  "description": "Quickly spin up app infrastructure environments with project-based templates.",
+  "description": "Service that lets developers create Azure infrastructure environments on demand from templates defined in catalogs, with project-level governance; retirement is announced.",
   "url": "https://azure.microsoft.com/en-us/products/deployment-environments/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (no networking article for ADE in the docs; it is a dev center/project management service accessed via Azure portal/CLI/ARM)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented. Environments are deployed by the service into your target deployment subscriptions using a managed identity attached to the dev center/project (Contributor + User Access Administrator on the deployment subscriptions); resources inside environments are subject to whatever networking your templates define."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Managed identity (system- or user-assigned) is used to deploy on behalf of developers and to access catalogs (e.g., Key Vault secret for private repos). Network paths for catalog access: Not documented."
-    }
-  },
-  "caveats": "Azure Deployment Environments retires on February 22, 2027 (Dev Box retires separately on Sept 18, 2028; Managed DevOps Pools unaffected).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/deployment-environments/overview-what-is-azure-deployment-environments"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/deployment-environments/concept-environments-key-concepts"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/deployment-environments/how-to-configure-managed-identity"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - the ADE docs contain no TLS, encryption-in-transit or PQC statements for any endpoint.",

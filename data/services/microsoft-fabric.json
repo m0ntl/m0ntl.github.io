@@ -1,74 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-fabric",
   "name": "Microsoft Fabric",
   "categories": [
     "analytics"
   ],
-  "description": "Reshape how everyone accesses, manages, and acts on data and insights by connecting every data source and analytics service together—on a single, AI-powered platform.",
+  "description": "Software-as-a-service analytics platform that combines data integration, data engineering, data warehousing, data science, real-time analytics and Power BI over a shared OneLake storage layer.",
   "url": "https://www.microsoft.com/en-us/microsoft-fabric",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes (SaaS) – `*.fabric.microsoft.com` portal/APIs (and OneLake endpoints); Fabric needs only TCP 443 from clients per the Fabric URL allowlist. Default is public access; admins can add tenant-level Private Link + **Block Public Internet Access**, or per-workspace \"Restrict public access\" / workspace **IP firewall rules** (inbound only; workspace-level inbound rules must first be enabled by tenant admin)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – (1) **Tenant-level** (`Microsoft.PowerBI/privateLinkServicesForPowerBI`, group `tenant`; zones `privatelink.analysis.windows.net`, `privatelink.pbidedicated.windows.net`, `privatelink.prod.powerquery.microsoft.com`) and (2) **Workspace-level** (`Microsoft.Fabric/privateLinkServicesForFabric`, group `workspace`, zone `privatelink.fabric.microsoft.com`; connect with per-workspace FQDN built from workspace ID). Limitations (tenant-level): trial capacity unsupported; new capacity may need ≤24 h DNS propagation; OneLake regional endpoints don't work over private link; cross-tenant shortcuts/data sharing unsupported; Spark starter pools disabled (managed VNet created); on-premises data gateway unsupported (use VNet data gateway); Publish to Web, PDF/PPT export, email subscriptions (with block public), Copilot (not supported for Private Link/closed networks), Warehouse visual query unsupported; cross-region private-link SQL unsupported."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "**Managed virtual networks** per workspace (created when private link is on and the first Spark job/lakehouse op runs, or when managed private endpoints are added); not supported in Switzerland West and West Central US. **Managed private endpoints** (outbound; Fabric capacities incl. trial; all regions with Fabric Data Engineering). **Workspace outbound access protection** (block all outbound; allow list via managed private endpoints and data connection rules). **Virtual network data gateway** injected into a delegated subnet (Dataflow Gen2, pipelines, Copy Job, Mirroring, semantic models, paginated reports). On-premises data gateway for on-prem sources (outbound-only ports 80/443/1433/5671/5672/9350–9354)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Not used – \"The Fabric service implements private endpoints and not service endpoints.\" **Trusted workspace access** (resource instance rules, workspace identity) reaches firewall-enabled ADLS Gen2/Blob; GA but F SKUs only (not trial)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags `PowerBI` (Power BI and Fabric; both, regional), `DataFactory`, `DataFactoryManagement`, `EventHub`, `KustoAnalytics` (Real-Time Analytics; both, non-regional), `Sql` (Warehouse). Microsoft Entra Conditional Access for inbound restriction. Private endpoints don't secure outbound traffic to external sources – use firewall/VNet on data sources."
-    }
-  },
-  "caveats": "Enabling tenant private endpoints affects many items; modern usage metrics partially captured over private link; Fabric Capacity Metrics app doesn't support Private Link.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-inbound-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-private-links-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-workspace-level-private-links-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-workspace-level-firewall-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-managed-vnets-fabric-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-managed-private-endpoints-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-trusted-workspace-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/security-service-tags"
-    },
-    {
-      "url": "https://learn.microsoft.com/fabric/security/fabric-allow-list-urls"
-    },
-    {
-      "url": "https://learn.microsoft.com/data-integration/vnet/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - inbound TLS 1.2 minimum with TLS 1.3 negotiated when possible is documented; PQC is not.",

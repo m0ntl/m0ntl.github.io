@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-database-migration-service",
   "name": "Azure Database Migration Service",
   "categories": [
     "databases",
     "migration"
   ],
-  "description": "Simplify your data migration to Azure.",
+  "description": "Service that migrates databases from on-premises or other clouds to Azure data platforms, such as Azure SQL, using online or offline migrations.",
   "url": "https://azure.microsoft.com/en-us/products/database-migration/",
-  "descriptionByCategory": {
-    "migration": "Accelerate your data migration to Azure."
-  },
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Fully managed migration service used via Azure portal, PowerShell, Azure CLI (management plane via Azure Resource Manager). A dedicated customer-facing data-plane endpoint/FQDN is not documented. Current DMS supports SQL migrations to Azure SQL Database, SQL Managed Instance, and SQL Server on Azure VMs (SQL Database offline only; SQL Managed Instance and SQL Server on Azure VMs online/offline)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented as a Private Link target. DMS overview states the service can \"connect to your source and target using private endpoints\" (i.e., it connects outbound to private-endpoint-enabled sources/targets)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented for the current DMS in the pages consulted."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "When backups are on an SMB network share, a self-hosted integration runtime (SHIR) machine is required; needs outbound access to `{datafactory}.{region}.datafactory.azure.net` (or `*.frontend.clouddatahub.net` for older factories; `.azure.us`/`.azure.cn` in Gov/China), Azure Storage for backup upload, and outbound port 445 to the network file share. Storage account for uploaded backups must be in same region as the DMS instance. Optional free tracking resource (SQL Server – Azure Arc) requires Microsoft.AzureArcData provider registration."
-    }
-  },
-  "caveats": "Networking requirements for source/target (ExpressRoute/VPN, firewall ports) are not detailed in the pages consulted. Scenario status (preview/GA) varies per scenario.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/dms/dms-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/dms/dms-overview#compare-versions"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/dms/migration-dms-powershell-cli"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/dms/resource-scenario-status"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Nothing about TLS versions or PQC is documented for any DMS path.",

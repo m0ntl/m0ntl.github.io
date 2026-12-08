@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-devops",
   "name": "Azure DevOps",
   "categories": [
@@ -8,60 +8,8 @@
     "devops",
     "hybrid-multicloud"
   ],
-  "description": "Services for teams to share code, track work, and ship software.",
+  "description": "Software development platform that provides Git repositories, work item tracking, CI/CD pipelines, package feeds and test management, offered as the Azure DevOps Services cloud service or the on-premises Azure DevOps Server.",
   "url": "https://azure.microsoft.com/en-us/products/devops/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Azure DevOps Services is a SaaS reached over the internet: `dev.azure.com` and `*.dev.azure.com` (plus legacy `{organization}.visualstudio.com`, `app.vssps.*`, `*.vsblob.visualstudio.com`, `*.vstmr.visualstudio.com`, etc.), HTTPS port 443; SSH for Git on port 22 to specific SSH hosts only. No IP-based \"disable public access\" for the service is documented in the pages consulted; org access controlled via Microsoft Entra Conditional Access (supports IP restrictions, MFA, device compliance, also for non-interactive flows with a setting). Azure DevOps Server (on-premises) is the self-hosted variant."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (Azure DevOps is not in the Private Link availability table). Azure Container Registry docs state private endpoints aren't supported with agents managed by Azure DevOps (Microsoft-hosted agents); use self-hosted agents with network line of sight."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "The service itself isn't injected. Agents: self-hosted agents, Virtual Machine Scale Set agents (in your VNet), or Managed DevOps Pools (agents injected into your VNet via a subnet delegated to `Microsoft.DevOpsInfrastructure/pools`, exclusive to the pool; or a Microsoft-managed isolated VNet)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureDevOps` (inbound only – for Azure DevOps connecting to your services such as on-premises GitHub Enterprise/Bitbucket Server, SQL VMs for data import, Splunk audit streaming; port 443); service tags are not supported for outbound allow-listing (use the documented IP ranges/URLs). Tag doesn't apply to Microsoft-hosted agents (allow whole geography, or use Managed DevOps Pools / scale set agents); `DevOpsInfrastructure` tag for Managed DevOps Pools control plane. ExpressRoute for Azure DevOps requires allowing documented IPs on 443 both ways. Self-hosted agents initiate outbound HTTPS long-poll to the service (no inbound ports needed). Hosted macOS agents run in GitHub's macOS cloud. Kubernetes service connection doesn't work with private/hidden clusters (use ARM service connection and an agent with direct network access, e.g. Managed DevOps Pool)."
-    }
-  },
-  "caveats": "See Container Registry caveat: Azure DevOps Services can't access ACR once public access is disabled.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/change-application-access-policies"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/agents"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/scale-set-agents"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/managed-devops-pools/configure-networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "No PQC documented. HTTPS is documented only generically (TLS 1.2+ for Visual Studio/NuGet connections); SSH is documented as RSA keys with RSA-SHA2 signatures, and a troubleshooting example shows only classical DH key exchange offered (classical).",

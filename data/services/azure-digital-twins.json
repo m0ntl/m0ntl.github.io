@@ -1,60 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-digital-twins",
   "name": "Azure Digital Twins",
   "categories": [
     "internet-of-things",
     "mixed-reality"
   ],
-  "description": "Use IoT spatial intelligence to create models of physical environments.",
+  "description": "Platform service for building digital models of physical environments as graphs of twins defined in the Digital Twins Definition Language (DTDL), updated from IoT and business data and queried or routed to other services.",
   "url": "https://azure.microsoft.com/en-us/products/digital-twins/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes (`<name>.api.<region>.digitaltwins.azure.net`, HTTPS 443); public network access flag can be set to Disabled (then public REST calls return 403) or \"All networks\" (portal, `az dt create --public-network-access`, ARM `publicNetworkAccess`). IP firewall: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes for the data-plane REST API; target sub-resource `API`, resource type `Microsoft.DigitalTwins/digitalTwinsInstances`, DNS zone `privatelink.digitaltwins.azure.net`. Status conflict in docs: [X1] marks it **Preview** (its link points to the APIM article), while the Digital Twins articles don't label it preview; \"available in all regions where Azure Digital Twins is available\". Max 10 private endpoints per instance; cross-tenant scenarios unsupported; PE must be in same region as the VNet; TCP 443 must be allowed to the PE. Not applicable to egress via event routes."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "None."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureDigitalTwins` (Inbound, not regional, Azure Firewall yes) – use to restrict access of event-route endpoints (Event Hubs/Service Bus/Event Grid); trusted-Microsoft-service bypass for egress to Event Hubs/Service Bus (requires system-assigned managed identity + \"Allow trusted Microsoft services to bypass this firewall\"). Listed as trusted service in Service Bus firewall."
-    }
-  },
-  "caveats": "Azure Digital Twins Explorer can't reach instances with public access disabled (can be self-hosted privately). Event routing uses public endpoints of destinations.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/digital-twins/how-to-enable-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/digital-twins/concepts-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/digital-twins/how-to-monitor"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-ip-filtering"
-    },
-    {
-      "ref": "X1"
-    },
-    {
-      "ref": "X4"
-    },
-    {
-      "ref": "X5"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – docs only state data in transit is encrypted by default; no TLS version, cipher or PQC statement.",

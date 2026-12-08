@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "data-science-virtual-machines",
   "name": "Data Science Virtual Machines",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Rich pre-configured environment for AI development.",
+  "description": "Preconfigured Windows and Ubuntu virtual machine images with data science and machine learning tools, frameworks and libraries installed, deployed and managed by the customer as ordinary Azure virtual machines.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-machines/data-science-virtual-machines/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a PaaS endpoint. DSVM is \"a customized VM image\" / \"an unmanaged VM\" (Windows Server 2019/2022, Ubuntu 20.04; DSVM for PyTorch Ubuntu 20.04). Public IP, open ports (e.g., SSH/RDP) are standard Azure VM/NSG settings chosen at deployment; the DSVM docs reviewed don't prescribe specific ports/FQDNs – Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented (not in [PL])."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Deployed as a normal Azure VM into a customer VNet/subnet; [VNI] lists Virtual machines as deployable into a VNet with no dedicated-subnet requirement. Document Intelligence's secure-access tutorial uses a DSVM in the VNet to test connections."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable (consumer of service endpoints from its subnet, like any VM)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Governed by NSG/Azure Firewall/UDR/Bastion/VPN/ExpressRoute as for any VM. `dsvm-secure-access-keys` doc covers credential handling, not network paths."
-    }
-  },
-  "caveats": "Unmanaged VM; Azure Machine Learning compute instances are the managed alternative per the overview.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/machine-learning/data-science-virtual-machine/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/machine-learning/data-science-virtual-machine/provision-vm"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/authentication/managed-identities-secured-access"
-    },
-    {
-      "ref": "VNI"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented; unmanaged VM image, the DSVM docs describe no PQC or transport-crypto settings.",

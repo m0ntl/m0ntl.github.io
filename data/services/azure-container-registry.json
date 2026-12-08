@@ -1,62 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-container-registry",
   "name": "Azure Container Registry",
   "categories": [
     "containers"
   ],
-  "description": "Build, store, secure, and replicate container images and artifacts.",
+  "description": "Managed private registry for storing and distributing container images, Helm charts and other OCI artifacts, with geo-replication and image build tasks.",
   "url": "https://azure.microsoft.com/en-us/products/container-registry/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – login server `<registry>.azurecr.io` (REST/auth/management), HTTPS port 443. Accepts connections from any network by default. Public network access can be set to All networks / Selected networks / Disabled (disabling overrides all firewall rules). IP access rules (up to 200, non-adjustable, Premium only) apply only to the public endpoint. Layer downloads are 307-redirected to `*.blob.core.windows.net` unless dedicated data endpoints (Premium) `<registry>.<region>.data.azurecr.io` are enabled; optional regional endpoints `<registry>.<region>.geo.azurecr.io` (Premium geo-replicas); optional IPv4+IPv6 dual-stack (requires dedicated data endpoints)."
-    },
-    "privateEndpoint": {
-      "availability": "conditional",
-      "text": "Yes, Premium SKU only (max 200 private endpoints). Sub-resource `registry`. Private DNS zone `privatelink.azurecr.io` (portal default). Dedicated data endpoint created automatically per region when private link is enabled. GA in all public regions and Government regions (per availability table). Not supported with Azure DevOps Microsoft-hosted agents (need self-hosted agent with line of sight). Cross-subscription requires registering Microsoft.ContainerRegistry provider."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable (registry is not injected into a VNet); access via private endpoint or service endpoint."
-    },
-    "serviceEndpoints": {
-      "availability": "conditional",
-      "text": "Yes – `Microsoft.ContainerRegistry` (preview per ACR doc; GA per VNet service-endpoint overview page list), Premium only, max 100 VNet rules; configured via CLI only (not the portal); only AKS clusters or Azure VMs can be hosts (not ACI etc.); not supported in Azure US Government or 21Vianet; cannot combine private link and service endpoint on the same VNet; \"allow trusted services\" doesn't apply to service-endpoint-configured registries."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "\"Allow trusted services\" setting (enabled by default) lets select trusted Azure services bypass network rules (via managed identity + RBAC); applies only to registries restricted by private endpoint or IP rules; doesn't apply to App Service. Microsoft Defender for Cloud needs the bypass when public access is disabled. Service tag `AzureContainerRegistry` (and `AzureContainerRegistry.<region>`) for NSG/Azure Firewall. Firewall rules per FQDN (login server + data endpoints). Private Link also reachable on-premises via ExpressRoute private peering or VPN gateway. MCR (mcr.microsoft.com) is separate."
-    }
-  },
-  "caveats": "Azure DevOps Services instances can't access the registry once public access is disabled. With approved private endpoint and public access disabled, listing repositories/tags from outside the VNet (portal/CLI) fails. Firewall/IP/Private Link/service endpoint features require Premium.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-access-selected-networks"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-vnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/allow-access-trusted-services"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-firewall-access-rules"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-dedicated-data-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Data-plane in-transit encryption is documented as supported and on by default, but TLS versions/groups and any PQC are not documented for any ACR endpoint.",

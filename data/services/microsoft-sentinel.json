@@ -1,57 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-sentinel",
   "name": "Microsoft Sentinel",
   "categories": [
     "hybrid-multicloud",
     "security"
   ],
-  "description": "Cloud-native SIEM and intelligent security analytics.",
+  "description": "Cloud-native security information and event management (SIEM) and security orchestration (SOAR) service that collects security data in Log Analytics workspaces, detects threats and automates response.",
   "url": "https://azure.microsoft.com/en-us/products/microsoft-sentinel/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "SaaS SIEM built on a Log Analytics workspace; workspace uses Azure Monitor endpoints (see Azure Monitor entry). Portal: Defender portal; support in the Azure portal ends after March 31, 2027 (Sentinel only in Microsoft Defender portal). Data connectors/collection endpoints depend on connector (Not documented as a single list)."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Via the underlying Log Analytics workspace using Azure Monitor Private Link Scope (see Azure Monitor entry; group ID `azuremonitor`). Sentinel-specific Private Link article: Not found in sources reviewed."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable. Standard-plan Logic Apps playbooks can be given inbound access restrictions in their Networking settings."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureSentinel` (inbound) to allow Sentinel to call playbooks (Logic App access restriction rule type \"Service Tag\" = `AzureSentinel`); service tag `Scuba` (inbound) for data connectors for Microsoft security products. Hybrid/on-prem sources collect through Azure Monitor Agent/Arc."
-    }
-  },
-  "caveats": "Network security perimeters aren't supported for Log Analytics workspaces enabled for Sentinel; if enabled on the workspace, analytic rules are automatically disabled. Defender portal onboarding for new customers since July 2025.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/sentinel/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/sentinel/prerequisites"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/sentinel/automation/define-playbook-access-restrictions"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-monitor/fundamentals/network-security-perimeter"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented for Sentinel-specific endpoints; the underlying Log Analytics endpoints document TLS 1.2 or higher only. No PQC documented.",

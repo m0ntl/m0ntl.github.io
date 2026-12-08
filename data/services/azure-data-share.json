@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-data-share",
   "name": "Azure Data Share",
   "categories": [
     "analytics",
     "storage"
   ],
-  "description": "A simple and safe service for sharing big data with external organizations.",
+  "description": "Service for sharing data from Azure data stores with other organizations through snapshot-based or in-place sharing; retirement is announced.",
   "url": "https://azure.microsoft.com/en-us/products/data-share/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – managed control plane (portal/ARM); data movement occurs via snapshots copied by the service using its managed identity between provider/consumer data stores. No customer-facing public-access toggle or IP firewall for Data Share itself is documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Uses managed identity to access data stores (no credential exchange). To share from/to firewalled storage accounts enable **Allow trusted Microsoft services** on the storage account; for SQL/Synapse enable \"Allow Azure services and resources to access this server/workspace\". Firewall blocks are a documented troubleshooting cause."
-    }
-  },
-  "caveats": "**Azure Data Share retires on November 12, 2029** – transition to Microsoft Fabric or source-specific sharing.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/data-share/security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-share/concepts-roles-permissions"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-share/data-share-troubleshoot"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-share/retirement"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - docs state data is encrypted in transit using TLS 1.2; TLS 1.3 and PQC are not mentioned.",

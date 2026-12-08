@@ -1,57 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-front-door",
   "name": "Azure Front Door",
   "categories": [
     "networking",
     "security"
   ],
-  "description": "Modern cloud CDN that delivers optimized experiences to your users anywhere.",
+  "description": "Global content delivery network and layer 7 load balancer that receives HTTP(S) requests at Microsoft edge locations and routes them to origins, with caching, routing rules and an optional web application firewall.",
   "url": "https://azure.microsoft.com/en-us/products/frontdoor/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – global anycast edge (public `*.azurefd.net` endpoints/custom domains); supports HTTP, HTTPS, HTTP/2, end-to-end IPv6; gRPC (Standard/Premium) in public preview. Origins must by default have a public IP or publicly resolvable DNS name (can be outside Azure). Front Door Premium can add client-side Entra JWT validation (authentication policy, public preview). No toggle to disable the public front end documented (it is the ingress)."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Premium tier only – Front Door creates a private endpoint to the origin from a Front Door-managed regional VNet; must be approved at the origin. Supported origins: App Service (Web App/Function App), Blob Storage, Storage static website, internal load balancers (via Private Link service, incl. AKS/ARO), API Management, Application Gateway, Azure Container Apps. Not supported: App Service slots, Static Web Apps. Only in listed regions with availability-zone support (e.g. Brazil South, Canada Central, Central/East/East 2/South Central/West 2/West 3 US, France Central, Germany West Central, North/West Europe, Norway East, UK South, Sweden Central, South Africa North, UAE North, Australia East, Central India, Japan East, Korea Central, East/Southeast Asia, China East 3/North 3, and US Gov/Nat/Sec regions); other origin regions use nearest region (extra latency). No mTLS to origins."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "None for the Front Door itself (global service); Private Link origins use a Front Door-managed virtual network."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags: `AzureFrontDoor.Frontend` (client-facing), `AzureFrontDoor.Backend` (IPs Front Door uses to reach origins), `AzureFrontDoor.FirstParty`, `AzureFrontDoor.MicrosoftSecurity`. Origin lockdown options: Private Link (Premium), IP filtering with `AzureFrontDoor.Backend` + allow 168.63.129.16/169.254.169.254, and verify `X-Azure-FDID` header; managed identities to authenticate to origins (Standard/Premium, preview). WAF integration (Premium full; Standard custom rules only)."
-    }
-  },
-  "caveats": "Azure Front Door (classic) retires March 31, 2027 (no new profiles/domains/managed certs) – migrate to Standard/Premium. IP filtering alone is insufficient (shared ranges) – also check `X-Azure-FDID`. Available in Azure Commercial and Azure Government (US).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/frontdoor/private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/frontdoor/origin-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/frontdoor/front-door-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/frontdoor/classic-retirement-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "PQ hybrid documented on the client -> Front Door TLS 1.3 connection for Standard/Premium (ML-KEM hybrids, on by default via the \"Standard\" key exchange policy); Front Door -> origin, Private Link origins and Front Door classic not documented.",

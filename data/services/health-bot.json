@@ -1,51 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "health-bot",
   "name": "Health Bot",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "A managed service purpose-built for development of virtual healthcare assistants.",
+  "description": "Cloud service, now named healthcare agent service, for building and deploying conversational healthcare assistants that use built-in medical content, triage protocols and language models.",
   "url": "https://azure.microsoft.com/en-us/products/bot-services/health-bot/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (overview describes a management portal + management API and integration into websites/chat channels, but no network/endpoint/IP/firewall detail)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in [PL])."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented. No Health Bot service tag in [TAGS] (the `AzureHealthcareAPIs` tag is for Azure Health Data Services, a different service). Docs state the service is HIPAA-ready and data is encrypted in transit and at rest."
-    }
-  },
-  "caveats": "The service is presented as \"healthcare agent service\" in the current overview; no networking documentation found in its TOC (no network/private/firewall pages).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/health-bot/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/health-bot/toc.json",
-      "note": "TOC reviewed"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; docs only state incoming/outgoing connections are HTTPS-only.",

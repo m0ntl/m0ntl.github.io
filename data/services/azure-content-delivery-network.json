@@ -1,57 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-content-delivery-network",
   "name": "Azure Content Delivery Network",
   "categories": [
     "networking",
     "web"
   ],
-  "description": "Fast, reliable content delivery network with global reach.",
+  "description": "Content delivery network that caches web content at edge locations and serves it to users from the nearest point of presence; the classic offerings are being retired in favour of Azure Front Door.",
   "url": "https://azure.microsoft.com/en-us/products/cdn/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – public edge/POP endpoints serve content to internet clients (endpoint hostnames/custom domains); origin can be Azure Web App, Cloud Service, Storage account or \"any publicly accessible web server\" (origin type incl. Custom origin). No documented public-network-access toggle or IP firewall on the CDN endpoint itself in pages consulted."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Azure CDN (classic). Private Link integration to origins is a feature of Azure Front Door Premium (the retirement FAQ points to AFD Standard/Premium for Private Link integration)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable (global edge service; not in the VNet-injection list)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable (not in the service-endpoint list)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "DDoS: CDN has built-in DDoS protection by design at no extra cost (cdn-ddos page). Origin lock-down guidance specific to CDN: Not documented in pages consulted. WAF on CDN (CDN Standard from Microsoft classic) is preview and no longer accepting new customers."
-    }
-  },
-  "caveats": "Retirement-heavy: Azure CDN from Edgio retired Jan 15, 2025; Azure CDN from Microsoft (classic): no new profiles/domains and no managed certificates since Aug 15, 2025 (use BYOC); Azure CDN Standard from Microsoft (classic) retires Sept 30, 2027 – migrate to Azure Front Door Standard/Premium.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/cdn-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/classic-cdn-retirement-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/cdn-custom-ssl"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/cdn-ddos"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/migrate-tier"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/web-application-firewall/cdn/cdn-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented for Azure CDN (classic); the PQ key exchange policy documentation applies only to Azure Front Door Standard/Premium.",

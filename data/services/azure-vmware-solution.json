@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-vmware-solution",
   "name": "Azure VMware Solution",
   "categories": [
     "compute"
   ],
-  "description": "Run your VMware workloads natively on Azure.",
+  "description": "Service that runs VMware private clouds (vCenter Server, vSAN, NSX and HCX) on dedicated bare-metal Azure hosts operated by Microsoft, for running VMware workloads on Azure.",
   "url": "https://azure.microsoft.com/en-us/products/azure-vmware/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "No public endpoint by default. vCenter Server and NSX Manager get private IPs and are reached via ExpressRoute from your Azure VNet / on-premises. Optional internet connectivity patterns: (1) internet service hosted in Azure (Azure Firewall/NVA in Virtual WAN hub, default route from on-premises over Global Reach); (2) Azure VMware Solution Managed SNAT (outbound only, two rotating public IPs, up to 128k outbound connections, no inbound DNAT, no control over SNAT rules); (3) Azure Public IPv4 address to NSX Edge (SNAT/DNAT, soft limit 64 public IPs, can be raised)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Private cloud connects to your Azure VNet through an automatically provisioned ExpressRoute connection (authorization key + peering ID; BGP routing). Requires a minimum /22 CIDR block that must not overlap with Azure VNets or on-premises; management, vMotion and replication networks are carved from it. ExpressRoute virtual network gateway limits determine the number of linked private clouds. Not a VNet \"injection\" (runs on Azure bare-metal ESXi hosts)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "ExpressRoute Global Reach to on-premises; VPN/ExpressRoute + HCX (ports incl. 443, UDP 4500 for IPsec IKE, listed in the network checklist); on-premises AD/LDAP ports (636, 3269) optional; vCenter listens on 443 (80 redirects to 443). Azure NetApp Files datastore performance depends on proximity of the ExpressRoute gateway VNet. 4-byte public ASN used for BGP."
-    }
-  },
-  "caveats": "If a default route is advertised to AVS, the DNS forwarder must reach DNS servers that resolve public names. Max 96 hosts supported per management network block (125 technically).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-vmware/tutorial-network-checklist"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-vmware/architecture-design-public-internet-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-vmware/architecture-private-clouds"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Docs mention IPsec IKEv1/IKEv2 (VPN, HCX) and ExpressRoute but no PQC; no PQ findings.",

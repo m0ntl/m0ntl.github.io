@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "automation",
   "name": "Automation",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Simplify cloud management with process automation.",
+  "description": "Cloud automation service that runs PowerShell and Python runbooks on Azure or on hybrid workers, and provides configuration management and change tracking for servers.",
   "url": "https://azure.microsoft.com/en-us/products/automation/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Automation account has public service FQDNs: webhooks `https://<automationAccountId>.webhooks.<region>.azure-automation.net/webhooks?token=...`, agent service (State Configuration) `https://<automationAccountId>.agentsvc.<region>.azure-automation.net`, and the Hybrid Runbook Worker job runtime (JRDS) `<id>.jrds.<region>.azure-automation.net`. Public network access can be disabled (`publicNetworkAccess = false`, portal: Account Settings > Network Isolation); then public connections are denied with HTTP 401 and only private endpoints work. Port 443 outbound is the only port required for Hybrid Runbook Worker / State Configuration. IP firewall rules: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "conditional",
-      "text": "Yes, GA, Azure Commercial and Azure US Government clouds only. Resource `Microsoft.Automation/automationAccounts`; target sub-resources `Webhook` and `DSCAndHybridWorker` (the latter covers agentsvc + JRDS for user and system hybrid workers). Private DNS zone: `privatelink.azure-automation.net` (A records per endpoint). Changes can take up to 35 minutes to take effect."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented for cloud (sandbox) runbook jobs. Runbooks can run on a Hybrid Runbook Worker (Azure or non-Azure, incl. Azure Arc-enabled servers) that sits in a VNet/on-premises; docs recommend this for reaching private resources without outbound internet."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented (no Microsoft.Automation service endpoint listed in the service endpoints overview)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `GuestAndHybridManagement` (Azure Automation and Guest Configuration, outbound) plus `AzureMonitor` for NSG/Azure Firewall rules for Update Management / Change Tracking. FQDNs for update/change tracking: `*.ods.opinsights.azure.com`, `*.oms.opinsights.azure.com`, `*.blob.core.windows.net`, `*.azure-automation.net` (443). On-prem machines can use private link over ExpressRoute private peering, VPN, or peered VNets. Managed identities replaced Run As accounts."
-    }
-  },
-  "caveats": "With Private Link, cloud jobs can't access Azure resources that are secured by private endpoints (Key Vault, SQL, Storage) – use Hybrid Runbook Worker; private link supports only Hybrid Worker jobs, not cloud jobs. Log Analytics Gateway doesn't support Private Link. Azure alerts (metric/log/activity log) can't trigger an Automation webhook when public access is disabled. A separate private endpoint for the linked Log Analytics workspace is required for Update Management/Change Tracking/State Configuration. Agent-based User Hybrid Runbook Worker retired 31 Aug 2024; Update Management retired 31 Aug 2024 (use Azure Update Manager); Run As accounts retired 30 Sep 2023; DSC for Linux retired 30 Sep 2023. Older Automation DNS record list is retired but still functional.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/automation/how-to/private-link-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/automation/automation-network-configuration"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/automation/automation-security-guidelines"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/automation/whats-new"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Docs state TLS 1.2+ is required (TLS 1.0/1.1 blocked since 1 Mar 2025) and only mention TLS 1.3 as a newer protocol agents should remain free to negotiate; no hybrid/PQ key exchange documented on any endpoint.",

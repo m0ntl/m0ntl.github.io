@@ -12,6 +12,7 @@ const pages = [
   { name: 'service details', hash: '#/services/azure-front-door', ready: 'Readiness by endpoint' },
   { name: 'methodology', hash: '#/methodology', ready: 'Worked examples' },
   { name: 'glossary', hash: '#/glossary', ready: 'Concepts' },
+  { name: 'contact', hash: '#/contact', ready: 'Report a bug or a mistake' },
 ];
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -76,7 +77,7 @@ test.describe('error states', () => {
     await page.route('**/data/meta.json', async (route) => {
       const res = await route.fetch();
       const json = await res.json();
-      await route.fulfill({ response: res, json: { ...json, schemaVersion: '2.0.0' } });
+      await route.fulfill({ response: res, json: { ...json, schemaVersion: '3.0.0' } });
     });
     await page.goto('/#/');
     await expect(page.getByText('Service data could not be loaded')).toBeVisible();

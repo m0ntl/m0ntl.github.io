@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-functions",
   "name": "Azure Functions",
   "categories": [
@@ -8,45 +8,8 @@
     "containers",
     "internet-of-things"
   ],
-  "description": "Execute event-driven serverless code functions with an end-to-end development experience.",
+  "description": "Serverless compute service that runs event-driven code functions in response to triggers such as HTTP requests, timers, queue messages and events, with scaling and hosting managed by the platform.",
   "url": "https://azure.microsoft.com/en-us/products/functions/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes by default (`<app>.azurewebsites.net`, HTTPS). Inbound access restrictions (priority-ordered allow/deny list of IPv4/IPv6 and VNet subnets via Microsoft.Web service endpoints; implicit deny-all once rules exist) work on all hosting options. Public network access can be disabled when private endpoints are used. With restrictions, deployments must come from inside the VNet or allowed IPs."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported on Flex Consumption, Elastic Premium (Functions Premium) and Dedicated (App Service Basic/Standard/PremiumV2/V3/V4/IsolatedV2); NOT supported on the Consumption plan or for the legacy Functions-on-Container-Apps app. GA, all public regions. Group ID `sites` (slot: `sites-<slot-name>`), up to 100 PEs per slot; private DNS zone `privatelink.azurewebsites.net`."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Outbound VNet integration (regional) on Flex Consumption (delegated subnet `Microsoft.App/environments`; min /27, recommended /27 single app or /26 multiple apps; subnet can't be used for PEs/service endpoints or other delegations; register Microsoft.App RP), Elastic Premium and Dedicated (delegation `Microsoft.Web/serverFarms`, /28 min; recommended /24 Elastic Premium Windows, /26 Elastic Premium Linux, /26 or larger Dedicated). Consumption plan: no outbound VNet integration. ASE (Isolated) apps can't use the VNet-integration feature (already in a VNet). Integration doesn't provide private inbound. Route tables affect RFC1918 traffic by default; \"Route All\" sends all outbound traffic through the VNet; BGP routes (ExpressRoute) also apply. NAT gateway for static outbound IP. Hybrid Connections available as another outbound option."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Inbound: Microsoft.Web service endpoint to restrict app to subnets (not for ASE apps). Outbound: VNet-integrated apps can reach services secured with service endpoints by enabling the endpoint on the integration subnet."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Host/content/deployment storage can be restricted to a VNet (requires PEs/service endpoints); VNet triggers for Service Bus, Event Hubs etc.; ExpressRoute/peered resources reachable via integration. Functions-on-Azure-Container-Apps hosting follows Container Apps networking."
-    }
-  },
-  "caveats": "Plan-specific subnet delegation differs between Flex and Premium/Dedicated.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "PQ hybrid documented on the inbound HTTPS front-end endpoints of App Service-hosted function apps (X25519MLKEM768, TLS 1.3, public Azure, platform-managed); private endpoint and front-end-to-worker hops not documented; Functions on Container Apps explicitly not supported.",

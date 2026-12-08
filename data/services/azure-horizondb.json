@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-horizondb",
   "name": "Azure HorizonDB",
   "categories": [
     "databases"
   ],
-  "description": "Build and scale mission-critical applications on a new PostgreSQL cloud database service engineered for performance.",
+  "description": "Managed PostgreSQL-compatible database service with scale-out compute, automatically scaling storage and multi-zone replication, accessed through a read-write cluster endpoint and read-only endpoints.",
   "url": "https://azure.microsoft.com/en-us/products/horizondb",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – default connectivity mode is \"Public access (allowed IP addresses) and private endpoints\". Each cluster has a read-write endpoint FQDN and each pool a read-only endpoint FQDN (shown on the portal Overview page). Firewall rules define allowed IP ranges; by default no IP addresses are allowed. Public access can be disabled by setting `properties.network.publicAccess` to `Disabled`. Port: TCP 5432 (outgoing from client networks)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – one private endpoint per endpoint (group ID = cluster name for read-write endpoint; pool name, e.g. `defaultpool`, for read-only endpoint); private DNS zone `privatelink.horizondb.azure.com` (separate zone per unreachable VNet to avoid A-record collisions). Cluster must have an active pool before a connection can be approved. Endpoint and cluster can be in different regions/subscriptions/tenants (endpoint must be in the same region/subscription as its VNet). Peered VNets and on-premises via VPN/ExpressRoute private peering. Creating a private endpoint doesn't disable public access."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "Not supported (virtual network injection/integration listed as not available; access via firewall rules and Private Link only)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented beyond the above."
-    }
-  },
-  "caveats": "Preview/GA status not stated in the pages consulted.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/horizondb/overview/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/horizondb/network/how-to-network"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/horizondb/network/concepts-network-public"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/horizondb/network/concepts-network-private-link"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "TLS 1.2 and 1.3 supported (TLS 1.3 recommended via `ssl_min_protocol_version`); no PQC documented.",

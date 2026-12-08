@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-multicloud-interconnect",
   "name": "Azure Multicloud Interconnect",
   "categories": [
     "networking"
   ],
-  "description": "Connect your Azure environment with other cloud service providers.",
+  "description": "Managed service that provides private, dedicated network connections between Azure virtual networks and other cloud providers, such as AWS and Google Cloud, built on ExpressRoute.",
   "url": "https://azure.microsoft.com/en-us/products/multicloud-interconnect",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-supported",
-      "text": "None – provides private cloud-to-cloud connectivity between Azure and a supported cloud provider that doesn't traverse the public internet. Management via ARM resource + activation key exchange with the provider."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented / not listed in Private Link availability."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not injected; Azure VNets connect through an ExpressRoute virtual network gateway (required – traffic entering Azure over the interconnect uses it; not in the outbound path for traffic originating in Azure), one gateway can serve multiple VNets. Provider-side VPCs/VNets connect via the provider's connection. You manage address planning, route intent, firewalls, traffic inspection and access policies."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Built on ExpressRoute (circuit with \"Azure Multicloud Interconnect\" port type; Local and Premium SKUs for GA); MACsec enabled by default on physical links (workload-level encryption remains customer's responsibility); Azure and provider manage VLANs, point-to-point addressing and BGP – customer doesn't configure BGP sessions. Not for on-prem/colo connectivity (use ExpressRoute). 4 redundant links across Microsoft enterprise edge routers."
-    }
-  },
-  "caveats": "AWS GA (1G-100G); Google Cloud public preview (1G). Limited regions (Australia East, East US, Germany West Central, West US – AWS in West US not supported at GA). Local vs Premium SKU reach.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/multicloud-interconnect/create-interconnect"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "MACsec is documented as default-on for the physical links, but no cipher suites or PQ algorithms are documented.",

@@ -1,45 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-security-copilot",
   "name": "Microsoft Security Copilot",
   "categories": [
     "ai-machine-learning",
     "security"
   ],
-  "description": "Protect at the speed and scale of AI with a generative AI-powered assistant.",
+  "description": "Generative AI assistant for security teams that answers natural-language prompts using data from Microsoft and third-party security products through plugins.",
   "url": "https://www.microsoft.com/en-us/security/business/ai-machine-learning/microsoft-security-copilot",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – multitenant, cloud-native SaaS \"designed to operate securely over public endpoints\"; TLS 1.2+; Microsoft Entra authentication. Specific FQDNs/ports: Not documented on pages reviewed."
-    },
-    "privateEndpoint": {
-      "availability": "not-supported",
-      "text": "Not supported and \"not required\" (official article \"Understand why Azure Private Link isn't needed for Security Copilot\")."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "No – \"can't be deployed into a customer's private network or virtual network\"."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented/not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service-to-service traffic (e.g., with Microsoft Sentinel or Defender) stays on Microsoft's internal network. For plugin integrations, outbound calls from Copilot can be restricted by allow-listing Security Copilot egress IP ranges (published per region, e.g. Australia East 4.237.91.160/29, East US 48.211.114.168/29 …; see egress IP page). No inbound exposure of customer systems required. Data stored in customer's home region, tenant-isolated."
-    }
-  },
-  "caveats": "Network-level isolation not offered; relies on application-layer controls. Not an Azure resource in the classic sense.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/copilot/security/security-copilot-azure-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/copilot/security/plugin-ip-address"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; docs state TLS 1.2+ on public endpoints.",

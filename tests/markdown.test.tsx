@@ -4,8 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { tokenize, renderInline, safeHref } from '../src/lib/markdown';
 import { realDataset } from './fixtures';
 
-const refs = { PL: { title: 'Azure Private Link availability', url: 'https://learn.microsoft.com/azure/private-link/availability' } };
-const html = (text: string) => renderToStaticMarkup(<>{renderInline(text, refs)}</>);
+const html = (text: string) => renderToStaticMarkup(<>{renderInline(text)}</>);
 
 describe('inline Markdown renderer', () => {
   it('renders code spans, bold, italic and https links', () => {
@@ -18,14 +17,12 @@ describe('inline Markdown renderer', () => {
     expect(link).toContain('(opens in a new tab)');
   });
 
-  it('resolves shared [LABEL] references and leaves unknown labels literal', () => {
-    const out = html('see [PL] and [ZZ]');
-    expect(out).toContain('href="https://learn.microsoft.com/azure/private-link/availability"');
-    expect(out).toContain('[ZZ]');
+  it('leaves [LABEL]-style brackets literal', () => {
+    expect(html('see [PL] and [ZZ]')).toBe('see [PL] and [ZZ]');
   });
 
   it('keeps <region>-style placeholders literal and never interprets HTML', () => {
-    const { container } = render(<p>{renderInline('host <region>.example <b>x</b> <script>alert(1)</script>', refs)}</p>);
+    const { container } = render(<p>{renderInline('host <region>.example <b>x</b> <script>alert(1)</script>')}</p>);
     expect(container.textContent).toBe('host <region>.example <b>x</b> <script>alert(1)</script>');
     expect(container.querySelector('b, script')).toBeNull();
   });
@@ -38,18 +35,17 @@ describe('inline Markdown renderer', () => {
   });
 
   it('does not treat wildcard asterisks as italics', () => {
-    const t = tokenize('default *.azurefd.net domains and Microsoft.* endpoints', refs);
+    const t = tokenize('default *.azurefd.net domains and Microsoft.* endpoints');
     expect(t.every((x) => x.type === 'text')).toBe(true);
   });
 
   it('renders every text field in the dataset without throwing', () => {
     const data = realDataset();
-    const realRefs = data.meta.sharedReferences;
     let n = 0;
     const visit = (v: unknown, key = ''): void => {
       if (typeof v === 'string') {
-        if (['url', 'id', '$schema', 'schemaVersion', 'serviceId', 'ref'].includes(key)) return;
-        renderToStaticMarkup(<>{renderInline(v, realRefs)}</>);
+        if (['url', 'id', '$schema', 'schemaVersion', 'serviceId'].includes(key)) return;
+        renderToStaticMarkup(<>{renderInline(v)}</>);
         n++;
       } else if (Array.isArray(v)) v.forEach((x) => visit(x, key));
       else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => visit(x, k));

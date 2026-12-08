@@ -7,7 +7,7 @@
 
 ## What it shows
 
-The site covers all 188 services of the Azure products catalog (21 categories, 451 assessed endpoints, dataset 2.0.0). Readiness is assessed per endpoint (a communication path or cryptographic operation) and summarized as a stored score from 5 (ready by default) to 0 (not possible), plus **Unknown** (not enough evidence to score, which is not "unsupported") and **Not applicable**. Most services (111 of 188) are Unknown because the examined documentation does not mention PQC. Every assessment links to the official Microsoft pages it is based on. The rules are in [METHODOLOGY.md](./METHODOLOGY.md) and on the site's Methodology page.
+The site covers all 188 services of the Azure products catalog (21 categories, 451 assessed endpoints, dataset 2.0.0). Readiness is assessed per endpoint (a communication path or cryptographic operation) and summarized as a stored score from 5 (ready by default) to 0 (not possible), plus **Unknown** (not enough evidence to score, which is not "unsupported") and **Not applicable**. Most services (109 of 188) are Unknown because the examined documentation does not mention PQC. Every assessment links to the official Microsoft pages it is based on. The rules are in [METHODOLOGY.md](./METHODOLOGY.md) and on the site's Methodology page.
 
 Features: search (names, abbreviations in names, endpoint titles and algorithm names, optionally all text), category, score and technical filters with disjunctive counts, heatmap in three densities grouped by category or score, table view, service details with endpoint cards, algorithm records and sources, shareable URLs for every view, CSV and JSON export, light/dark/system themes, keyboard navigation and screen-reader support.
 

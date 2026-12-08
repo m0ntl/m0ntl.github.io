@@ -37,8 +37,8 @@ describe('counting rules', () => {
     if (data.meta.dataset.datasetVersion !== '2.0.0') return;
     const s = summarize(data.services);
     expect(s.total).toBe(188);
-    expect(s.byScore).toMatchObject({ '5': 3, '4': 0, '3': 10, '2': 1,     '1': 40, '0': 1, unknown: 111, 'not-applicable': 22 });
-        expect(s.numeric).toBe(55);
+    expect(s.byScore).toMatchObject({ '5': 3, '4': 0, '3': 10, '2': 1,     '1': 42, '0': 1, unknown: 109, 'not-applicable': 22 });
+        expect(s.numeric).toBe(57);
     expect(s.relevant).toBe(166);
     expect(s.numericIncomplete).toBe(30);
     expect(s.endpoints).toBe(451);

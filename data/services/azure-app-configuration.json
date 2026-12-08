@@ -9,14 +9,15 @@
   "description": "Managed service that stores application settings and feature flags centrally as key-value pairs, which applications read at run time instead of keeping configuration in code or files.",
   "url": "https://azure.microsoft.com/en-us/products/app-configuration/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Docs state all network communication uses TLS 1.2 or TLS 1.3; no PQC/hybrid key exchange documented.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). Docs state all network communication uses TLS 1.2 or TLS 1.3; no PQC/hybrid key exchange documented.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 1 of 1 relevant endpoints with documented evidence (endpoint scores 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 1,
         "relevant": 1
       }
     },
@@ -34,17 +35,18 @@
       "id": "public-endpoint-store-azconfig-io-private-link-private-endpoint",
       "title": "Public endpoint (<store>.azconfig.io), Private Link private endpoint (configurationStores, privatelink.azconfig.io) and Network Security Perimeter-governed access",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "HTTPS; \"App Configuration always encrypts all data in transit and at rest. All network communication is over TLS 1.2 or TLS 1.3.\" Requests authenticate with Entra ID or HMAC and must be sent over TLS. Cipher suites / supported groups: not documented. Private Link doesn't change the underlying service's encryption behaviour.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "TLS 1.3 supported; PQC not documented. Same crypto statement applies to public and private-endpoint paths. Pages checked: network security, private endpoint, NSP, secure-azure-app-configuration, FAQ; MicrosoftDocs/azure-docs azure-app-configuration folder searched for PQC terms with no hits.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. TLS 1.3 supported; PQC not documented. Same crypto statement applies to public and private-endpoint paths. Pages checked: network security, private endpoint, NSP, secure-azure-app-configuration, FAQ; MicrosoftDocs/azure-docs azure-app-configuration folder searched for PQC terms with no hits.",
       "sources": [
         {
           "title": "Azure App Configuration FAQ > Does App Configuration encrypt my data?",

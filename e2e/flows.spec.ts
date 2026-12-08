@@ -134,12 +134,12 @@ test.describe('search and details', () => {
   test('Previous/Next traverse the filtered list and [ ] shortcuts work', async ({ page }) => {
     await ready(page, '#/?score=5,3&sort=name-asc');
     await page.locator('a.tile').first().click();
-    await expect(page.getByText(/Service 1 of 8/)).toBeVisible();
+    await expect(page.getByText(/Service 1 of 9/)).toBeVisible();
     await expect(page.getByRole('button', { name: /Previous/ })).toBeDisabled();
     await page.getByRole('button', { name: /Next/ }).click();
-    await expect(page.getByText(/Service 2 of 8/)).toBeVisible();
+    await expect(page.getByText(/Service 2 of 9/)).toBeVisible();
     await page.locator('body').press('[');
-    await expect(page.getByText(/Service 1 of 8/)).toBeVisible();
+    await expect(page.getByText(/Service 1 of 9/)).toBeVisible();
   });
 
   test('direct load and refresh of a service URL render a standalone assessment', async ({ page }) => {

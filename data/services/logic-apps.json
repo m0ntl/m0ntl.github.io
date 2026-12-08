@@ -10,14 +10,15 @@
   "description": "Workflow automation service that runs workflows triggered by events, schedules or requests, using connectors to integrate applications, data and services.",
   "url": "https://azure.microsoft.com/en-us/products/logic-apps/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented – TLS 1.2 minimum inbound (classical ECDHE cipher list) and TLS up to 1.3 outbound are documented; no PQC statement.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). TLS 1.2 minimum inbound (classical ECDHE cipher list) and TLS up to 1.3 outbound are documented; no PQC statement.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 3 of 3 relevant endpoints with documented evidence (endpoint scores 1, 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 3,
         "relevant": 3
       }
     },
@@ -35,17 +36,18 @@
       "id": "inbound-request-http-webhook-trigger-endpoints-consumption",
       "title": "Inbound – Request / HTTP Webhook trigger endpoints (Consumption multitenant; Standard public, ASE, and Private Link)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "\"Transport Layer Security (TLS) 1.2 at minimum\" enforced for inbound calls and webhook callbacks; recommended suites are ECDHE-ECDSA/ECDHE-RSA with AES-GCM/CBC (older suites listed as legacy \"don't use\"); inbound TLS 1.3 not stated; no supported-groups setting",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Logic Apps Standard runs on the Azure Functions/App Service runtime, and the App Service and Functions docs document `X25519MLKEM768` for their front ends, but the Logic Apps docs do not state that this applies to Logic Apps endpoints, so it is not counted here.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Logic Apps Standard runs on the Azure Functions/App Service runtime, and the App Service and Functions docs document `X25519MLKEM768` for their front ends, but the Logic Apps docs do not state that this applies to Logic Apps endpoints, so it is not counted here.",
       "sources": [
         {
           "title": "Secure access and data for workflows > Access for inbound calls to request-based triggers",
@@ -63,17 +65,18 @@
       "id": "outbound-http-trigger-action-and-other-calls-to-target-endpoints",
       "title": "Outbound – HTTP trigger/action and other calls to target endpoints",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "TLS 1.0, 1.1, 1.2 or 1.3 depending on the target endpoint; Logic Apps \"negotiates … using the highest possible version that's supported\" (uses 1.3 first if the target supports it)",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "TLS 1.3 outbound documented; no key-exchange group detail.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. TLS 1.3 outbound documented; no key-exchange group detail.",
       "sources": [
         {
           "title": "Secure access and data > Access for outbound calls to other services and systems",
@@ -86,17 +89,18 @@
       "id": "managed-connectors-vnet-integration-standard-on-premises-data",
       "title": "Managed connectors, VNet integration (Standard), on-premises data gateway (outbound-only), Hybrid deployment",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Not documented (data in transit \"encrypted … by using TLS\"; versions not stated)",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Run data is \"encrypted during transit by using TLS\" per the security article.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Run data is \"encrypted during transit by using TLS\" per the security article.",
       "sources": [
         {
           "title": "Secure access and data for workflows > Access to workflow run history",

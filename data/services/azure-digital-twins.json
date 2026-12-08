@@ -10,14 +10,15 @@
   "description": "Platform service for building digital models of physical environments as graphs of twins defined in the Digital Twins Definition Language (DTDL), updated from IoT and business data and queried or routed to other services.",
   "url": "https://azure.microsoft.com/en-us/products/digital-twins/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented – docs only state data in transit is encrypted by default; no TLS version, cipher or PQC statement.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). Docs only state data in transit is encrypted by default; no TLS version, cipher or PQC statement.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -35,17 +36,18 @@
       "id": "public-data-plane-rest-api-name-api-region-digitaltwins-azure",
       "title": "Public data-plane REST API (`<name>.api.<region>.digitaltwins.azure.net`, HTTPS 443) and Private Link (`API` sub-resource, `privatelink.digitaltwins.azure.net`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "HTTPS 443; \"encryption of data at rest and in-transit … using a Microsoft-managed encryption key\" (statement in the at-rest section); baseline: data-in-transit encryption supported and on by default; TLS versions/ciphers not listed",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Private endpoint is described as a network path only.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Private endpoint is described as a network path only.",
       "sources": [
         {
           "title": "Azure Digital Twins security > Encryption of data at rest",
@@ -68,17 +70,18 @@
       "id": "outbound-event-routes-to-event-hubs-service-bus-event-grid",
       "title": "Outbound – event routes to Event Hubs / Service Bus / Event Grid endpoints",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Not documented (destination services' TLS applies; trusted-service bypass with managed identity)",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Service tag `AzureDigitalTwins` used for destination firewalling only.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Service tag `AzureDigitalTwins` used for destination firewalling only.",
       "sources": [
         {
           "title": "Azure Digital Twins security > Using service tags for accessing event route endpoints",

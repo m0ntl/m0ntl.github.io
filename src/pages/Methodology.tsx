@@ -554,7 +554,9 @@ export default function MethodologyPage() {
             (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although
             the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with
             “Maintainer assessment:”, so these findings stay distinguishable from documented ones. Services reached only through
-            the control plane are Not applicable by this rule (see Unit of assessment).
+            the control plane are Not applicable by this rule (see Unit of assessment). One further assessment concerns a network
+            route: a private endpoint to an Azure Functions app is assessed to support PQC like the App Service front end it
+            reaches, recorded as a “Maintainer assessment:” note on that front-end endpoint.
           </li>
         </ul>
       </Sec>

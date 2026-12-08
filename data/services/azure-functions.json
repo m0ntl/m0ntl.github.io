@@ -12,15 +12,15 @@
   "url": "https://azure.microsoft.com/en-us/products/functions/",
   "pqc": {
     "status": "pq-hybrid-documented",
-    "summary": "PQ hybrid documented on the inbound HTTPS front-end endpoints of App Service-hosted function apps (X25519MLKEM768, TLS 1.3, public Azure, platform-managed); private endpoint and front-end-to-worker hops not documented; Functions on Container Apps explicitly not supported.",
+    "summary": "PQ hybrid documented on the inbound HTTPS front-end endpoints of App Service-hosted function apps (X25519MLKEM768, TLS 1.3, public Azure, platform-managed), also when reached through a private endpoint (maintainer assessment); front-end-to-worker and outbound hops not documented. Functions on Container Apps are assessed under Azure Container Apps.",
     "score": {
       "state": "scored",
-      "value": 2,
+      "value": 5,
       "basis": "derived",
-      "rationale": "Derived from 2 of 5 relevant endpoints with documented evidence (endpoint scores 5, 1). 3 other endpoints are not documented or not scorable and not counted. A mix of quantum-safe and classical-only paths is capped at 2 (partial).",
+      "rationale": "Derived from 1 of 3 relevant endpoints with documented evidence (endpoint scores 5). 2 other endpoints are not documented or not scorable and not counted.",
       "coverage": {
-        "scored": 2,
-        "relevant": 5
+        "scored": 1,
+        "relevant": 3
       }
     },
     "criticality": {
@@ -35,7 +35,7 @@
   "endpoints": [
     {
       "id": "public-https-endpoint-app-azurewebsites-net-custom-domains-scm",
-      "title": "Public HTTPS endpoint - <app>.azurewebsites.net, custom domains, SCM/Kudu (Flex Consumption, Consumption, Premium, Dedicated, App Service Environment; Windows and Linux)",
+      "title": "Inbound HTTPS endpoint - <app>.azurewebsites.net, custom domains, SCM/Kudu, reached publicly or through a private endpoint (Flex Consumption, Consumption, Premium, Dedicated, App Service Environment; Windows and Linux)",
       "readiness": {
         "status": "pq-hybrid-documented",
         "provider": {
@@ -61,7 +61,7 @@
           }
         ]
       },
-      "notes": "Public Azure; platform-managed (no app setting to enable or require; minimum TLS version and cipher-suite settings do not control it; minimum TLS 1.3 does not require PQ); no new/PQ certificate needed; applies to the client-to-front-end TLS connection only; each connection negotiates independently.",
+      "notes": "Maintainer assessment: a private endpoint supports PQC. It is a network route to the same App Service front end, so it is covered by this endpoint and is not assessed separately; the Microsoft documentation does not mention private endpoints explicitly. Public Azure; platform-managed (no app setting to enable or require; minimum TLS version and cipher-suite settings do not control it; minimum TLS 1.3 does not require PQ); no new/PQ certificate needed; applies to the client-to-front-end TLS connection only; each connection negotiates independently.",
       "sources": [
         {
           "title": "Azure Functions security concepts > Post-quantum TLS key exchange",
@@ -82,38 +82,10 @@
           "title": "App Service Environment v3 comparison > Post-quantum TLS 1.3 hybrid key exchange",
           "url": "https://learn.microsoft.com/azure/app-service/environment/ase-multi-tenant-comparison#post-quantum-tls-13-hybrid-key-exchange",
           "role": "cited"
-        }
-      ]
-    },
-    {
-      "id": "private-endpoint-sites-flex-consumption-premium-dedicated",
-      "title": "Private endpoint (sites; Flex Consumption, Premium, Dedicated)",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "TLS terminated by the App Service front end; the PQ docs describe the client-to-front-end connection but do not mention private endpoints specifically",
-      "algorithms": {
-        "text": "None documented for this path (the inbound hybrid statement does not name Private Link)"
-      },
-      "notes": "Do not assume parity with the public endpoint.",
-      "sources": [
+        },
         {
           "title": "Using private endpoints for Azure Web App",
           "url": "https://learn.microsoft.com/azure/app-service/overview-private-endpoint",
-          "role": "checked"
-        },
-        {
-          "title": "Azure Functions networking options",
-          "url": "https://learn.microsoft.com/azure/azure-functions/functions-networking-options",
-          "role": "checked"
-        },
-        {
-          "title": "What is TLS/SSL in Azure App Service? > Post-quantum hybrid key exchange",
-          "url": "https://learn.microsoft.com/azure/app-service/overview-tls#post-quantum-hybrid-key-exchange",
           "role": "checked"
         }
       ]
@@ -142,35 +114,6 @@
         {
           "title": "What is TLS/SSL in Azure App Service? > Post-quantum hybrid key exchange",
           "url": "https://learn.microsoft.com/azure/app-service/overview-tls#post-quantum-hybrid-key-exchange",
-          "role": "cited"
-        }
-      ]
-    },
-    {
-      "id": "functions-on-azure-container-apps-aca-ingress",
-      "title": "Functions on Azure Container Apps (ACA ingress)",
-      "readiness": {
-        "status": "classical-only-documented"
-      },
-      "score": {
-        "state": "scored",
-        "value": 1,
-        "basis": "derived"
-      },
-      "protocols": "Uses Azure Container Apps ingress rather than App Service front ends",
-      "algorithms": {
-        "text": "None - the hosting table lists post-quantum TLS key exchange as \"Not supported\" for Azure Container Apps"
-      },
-      "notes": "See Azure Container Apps.",
-      "sources": [
-        {
-          "title": "Azure Functions scale and hosting > Post-quantum TLS key exchange",
-          "url": "https://learn.microsoft.com/azure/azure-functions/functions-scale#post-quantum-tls-key-exchange",
-          "role": "cited"
-        },
-        {
-          "title": "Azure Functions security concepts > Post-quantum TLS key exchange",
-          "url": "https://learn.microsoft.com/azure/azure-functions/security-concepts#post-quantum-tls-key-exchange",
           "role": "cited"
         }
       ]

@@ -161,7 +161,7 @@ test('screenshots for review', async ({ page }) => {
     ['table-1440', 1440, 900, '#/?view=table', 'light'],
     ['table-375', 375, 900, '#/?view=table', 'dark'],
     ['details-key-vault-1440', 1440, 900, '#/services/azure-key-vault', 'light'],
-    ['details-windows-server-375', 375, 900, '#/services/windows-server', 'dark'],
+    ['details-key-vault-375', 375, 900, '#/services/azure-key-vault', 'dark'],
     ['zoom-200-640', 640, 450, '#/', 'light'],
     ['dashboard-search-1440', 1440, 900, '#/?q=front', 'light'],
     ['statistics-1440', 1440, 900, '#/statistics', 'light'],

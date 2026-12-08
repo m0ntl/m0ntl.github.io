@@ -1,6 +1,6 @@
 // Vite plugin that delivers data/ as static assets (Design.md §12):
 // - build: validates data/ with Ajv (fails the build on error), copies data/ (JSON only) into the
-//   output and writes data/services.json, the 203 records unchanged as one array;
+//   output and writes data/services.json, the 196 records unchanged as one array;
 // - dev/preview: serves the same concatenated data/services.json on the fly;
 // - index.html: preloads the main Inter font file and fills absolute Open Graph URLs.
 import { readFileSync, readdirSync, statSync } from 'node:fs';

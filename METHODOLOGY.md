@@ -114,8 +114,8 @@ A service's score is the **aggregate of its scored endpoints**. Unknown and Not 
 
 ### Coverage
 
-- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 30 of the 55 services with a numeric score have incomplete coverage.
-- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 55 ÷ (188 − 22) = 55 ÷ 166 ≈ 33 %.
+- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 30 of the 57 services with a numeric score have incomplete coverage.
+- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 57 ÷ (188 − 22) = 57 ÷ 166 ≈ 34 %.
 
 ### Curated exceptions
 
@@ -167,7 +167,7 @@ Two endpoints (the CDN edge endpoint and CDN-to-origin connections) are Not docu
 
 ### Why most services are Unknown
 
-Most endpoints (317 of 451) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
+Most endpoints (314 of 451) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
 
 Service scores at dataset 2.0.0 (188 services):
 
@@ -177,12 +177,12 @@ Service scores at dataset 2.0.0 (188 services):
 | 4 Minimal config | 0 |
 | 3 Significant config | 10 |
 | 2 Partial | 1 |
-| 1 Not ready | 40 |
+| 1 Not ready | 42 |
 | 0 Not possible | 1 |
-| Unknown | 111 |
+| Unknown | 109 |
 | Not applicable | 22 |
 
-Endpoint scores at dataset 2.0.0 (451 endpoints): 5 × 6, 3 × 11, 1 × 75, 0 × 1, Unknown × 317, Not applicable × 41. Scoring coverage is 55 ÷ 166 ≈ 33 %.
+Endpoint scores at dataset 2.0.0 (451 endpoints): 5 × 6, 3 × 11, 1 × 78, 0 × 1, Unknown × 314, Not applicable × 41. Scoring coverage is 57 ÷ 166 ≈ 34 %.
 
 ## Criticality
 
@@ -204,7 +204,7 @@ Exposure and impact are curated architectural judgements, not Microsoft claims a
 - **Cited versus checked.** Every endpoint has at least one source with a role. **Cited** marks a page the source cites for the finding. **Checked** marks a page that was reviewed and, per the source, contained no relevant PQC statement. A cited source supports the recorded finding, whatever it is (including "not documented"); it is not by itself proof of post-quantum support. At dataset 2.0.0, 291 endpoints have at least one cited source and 160 have only checked sources.
 - **Standards bodies** (for example NIST FIPS 203, 204 and 205, and IETF RFCs or drafts) may be used to define algorithms, but not as evidence that an Azure service supports them.
 - **No invented claims.** When evidence is missing, the data records Not documented and the score Unknown. Assessment text is kept verbatim. Service descriptions are neutral, factual statements of what each service does and make no PQC claims.
-- **Maintainer assessments.** For some services the maintainer has assessed that they do not support PQC (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with "Maintainer assessment:", so these findings stay distinguishable from documented ones. Services reached only through the control plane are Not applicable by this rule (see [Unit of assessment](#unit-of-assessment-the-endpoint)). At dataset 2.0.0 this applies to 29 services (20 Classical only, 9 Not applicable), listed in [data/MIGRATION-REPORT.md](./data/MIGRATION-REPORT.md). One further assessment concerns a network route rather than a service: the maintainer assessed that a private endpoint to an Azure Functions app supports PQC like the App Service front end it reaches, which is recorded as a "Maintainer assessment:" note on that front-end endpoint (a private endpoint is not an endpoint of its own). The maintainer also assessed that the customer controls a qualifying guest operating system in Azure Virtual Desktop, Microsoft Dev Box, Azure DevTest Labs and Azure Lab Services. Each of these services has a guest-OS endpoint (PQ hybrid documented, provided by the operating system, score 3), and the documented capability comes from the Windows documentation. Azure Kubernetes Service, Batch, Cloud Services and Data Science Virtual Machines have "Maintainer assessment:" notes explaining why they don't have one (see [Unit of assessment](#unit-of-assessment-the-endpoint)).
+- **Maintainer assessments.** For some services the maintainer has assessed that they do not support PQC (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with "Maintainer assessment:", so these findings stay distinguishable from documented ones. Services reached only through the control plane are Not applicable by this rule (see [Unit of assessment](#unit-of-assessment-the-endpoint)). At dataset 2.0.0 this applies to 31 services (22 Classical only, 9 Not applicable), listed in [data/MIGRATION-REPORT.md](./data/MIGRATION-REPORT.md). One further assessment concerns a network route rather than a service: the maintainer assessed that a private endpoint to an Azure Functions app supports PQC like the App Service front end it reaches, which is recorded as a "Maintainer assessment:" note on that front-end endpoint (a private endpoint is not an endpoint of its own). The maintainer also assessed that the customer controls a qualifying guest operating system in Azure Virtual Desktop, Microsoft Dev Box, Azure DevTest Labs and Azure Lab Services. Each of these services has a guest-OS endpoint (PQ hybrid documented, provided by the operating system, score 3), and the documented capability comes from the Windows documentation. Azure Kubernetes Service, Batch, Cloud Services and Data Science Virtual Machines have "Maintainer assessment:" notes explaining why they don't have one (see [Unit of assessment](#unit-of-assessment-the-endpoint)).
 
 ## Assessment limitations
 

@@ -12,14 +12,15 @@
   "description": "Managed service that stores application settings and feature flags centrally as key-value pairs, which applications read at run time instead of keeping configuration in code or files.",
   "url": "https://azure.microsoft.com/en-us/products/app-configuration/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. Docs state requests must use TLS and all network communication is over TLS 1.2 or TLS 1.3; no cipher suites/groups or PQC; no PQ findings.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). Not documented. Docs state requests must use TLS and all network communication is over TLS 1.2 or TLS 1.3; no cipher suites/groups or PQC; no PQ findings.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -37,17 +38,18 @@
       "id": "public-endpoint-https-rest-data-plane-store-azconfig-io-entra",
       "title": "Public endpoint - HTTPS REST data plane (<store>.azconfig.io; Entra ID bearer or HMAC-SHA256 auth)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Requests must be transmitted over TLS for both Entra ID and HMAC authentication; FAQ: all network communication is over TLS 1.2 or TLS 1.3; cipher suites / groups not documented; HMAC-SHA256 is an authentication scheme, not key exchange",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Scan of all azure-app-configuration docs for MLKEM, ML-KEM, ML-DSA, post-quantum, quantum-safe, Kyber, PQC: no matches.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Scan of all azure-app-configuration docs for MLKEM, ML-KEM, ML-DSA, post-quantum, quantum-safe, Kyber, PQC: no matches.",
       "sources": [
         {
           "title": "HMAC authentication - REST API reference",
@@ -75,16 +77,18 @@
       "id": "private-endpoint-configurationstores-privatelink-azconfig-io",
       "title": "Private endpoint (configurationStores; privatelink.azconfig.io)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Same HTTPS/TLS data plane via the normal connection string; no crypto detail",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Using private endpoints for Azure App Configuration",

@@ -469,7 +469,7 @@ Provide a toggle between the **heatmap view** and a **table view**. The table li
 
 ```text
 [← Back to results]               [Copy link]
-[‹ Previous] [Next ›]             [Report issue]
+[‹ Previous] [Next ›]             [Report a mistake]
 Azure Front Door                                    ← heading (name, verbatim)
 Networking · Security                               ← all categories; Service preview only if lifecycle
 [ ⛨ 5 · Ready by default ]  PQ hybrid documented
@@ -516,7 +516,7 @@ Design and test these flows end to end:
 3. **Explore by readiness:** On the Statistics page, select the "Requiring configuration" card or a segment of the distribution bar → the Services page opens with that score filter applied and shown as a chip → switch Group by to Readiness score if needed.
 4. **Verify the evidence:** In details, scan the endpoint strip → read the endpoint cards and algorithm tables → follow a cited source link (opens in a new tab).
 5. **Investigate configuration:** In details, read each endpoint's algorithm table (availability and whether it is on by default or opt-in) and its notes → follow that endpoint's cited documentation → use **Next** to move to the next service in the filtered list. The data holds no step-by-step configuration instructions or code blocks. Offer a copy control for algorithm names; do not promise a generated remediation plan or invent settings.
-6. **Share or report:** **Copy link** for a service or the filtered view URL → or **Download CSV** for the filtered set → or **Report issue** for a wrong assessment.
+6. **Share or report:** **Copy link** for a service or the filtered view URL → or **Download CSV** for the filtered set → or **Report a mistake** for a wrong assessment.
 7. **Learn a concept:** Select a dotted-underlined term (for example, "ML-KEM") → its Glossary entry opens and receives focus → return with the browser Back button to the same position, including an open assessment and its expanded endpoint.
 
 ### 5.12 Motion and animation
@@ -723,11 +723,12 @@ Use hash-based routing (for example, React Router's `HashRouter`) so that direct
 | `#/methodology` | Methodology | Scoring rules, status vocabulary, evidence policy, worked example |
 | `#/glossary` | Glossary | Plain-language definitions of key terms |
 | `#/about` | About | Project purpose, how to contribute, disclaimer, data version |
+| `#/contact` | Contact | About the maintainer (Adam), contact/idea email, how to report a bug or mistake |
 | `*` | Not found | Message, search box, and link back to the dashboard |
 
 There is no `#/excluded` route: the data has no excluded services (Section 6). Add it only if the data ever does. Label the dashboard link **Services** in navigation so visitors can return without knowing that the logo is a link. Show the current page with `aria-current="page"`.
 
-The header must contain the project name (linking to the dashboard) and navigation links to Services, Statistics, Methodology, Glossary, About, and the GitHub repository. On small screens, collapse navigation into an accessible menu.
+The header must contain the project name (linking to the dashboard) and navigation links to Services, Statistics, Methodology, Glossary, About, Contact, and the GitHub repository. On small screens, collapse navigation into an accessible menu.
 
 ### URL state
 
@@ -757,7 +758,7 @@ Clicking or pressing Enter on any service tile opens the service details at `#/s
 - Move keyboard focus into the details view when it opens. `Esc` and a visible close or back control return to the dashboard, restoring focus to the originating tile.
 - Provide **Previous** and **Next** controls that move through the currently filtered and sorted list.
 - Provide a **Copy link** button.
-- Provide a **Report an issue with this assessment** link that opens a new GitHub issue pre-filled with the service id, name, dataset version and the assessment template (Section 13).
+- Provide a **Report a mistake** link (in the details header and as a friendly "Spotted something wrong?" note at the end of the details, plus one per endpoint) that opens a new GitHub issue pre-filled with the service id, name, dataset version and the assessment template (Section 13). The note also links to the Contact page.
 
 Everything displayed comes from the service record and `meta.json`. Display, in this order (layout in Section 5.10):
 
@@ -1051,7 +1052,7 @@ Prefer a minimal dashboard layout with:
 4. Azure services heatmap or table
 5. Heatmap legend (collapsed, below the results)
 6. Interactive service details
-7. Statistics, Methodology, Glossary, and About pages
+7. Statistics, Methodology, Glossary, About, and Contact pages
 8. Disclaimer footer (including the scope note)
 
 Support deep linking to individual service assessments and filtered views (Section 8).
@@ -1274,7 +1275,7 @@ Follow this sequence:
 8. Implement the Statistics page, legend, heatmap, and table view.
 9. Implement service details and documentation links.
 10. Implement search, filtering, sorting, URL state, and export.
-11. Implement the Methodology, Glossary, About, and Not found pages.
+11. Implement the Methodology, Glossary, About, Contact, and Not found pages.
 12. Add methodology and project documentation, and GitHub issue templates.
 13. Add the deferred prioritization feature and the data gaps from Section 17 to TODO.md.
 14. Run the data checks, frontend validation, accessibility checks, and automated tests.
@@ -1347,11 +1348,11 @@ The website is implemented on the `feature/pqc-azure` branch. This section recor
 | Score 0 fill (§5.3, implementer's choice) | Dark gray with crimson border, or black | Light: `#18181B` with a 2 px crimson (`#B4232A`) border; dark: `#000000` with the same border. Checked by the same ΔE test. |
 | Tile accessible name (§15) | Name and score label; coverage in the accessible description | The name repeats the visible tile text in reading order, for example "Azure Front Door, 5, Ready by default. Score based on 1 of 4 relevant endpoints. Remaining endpoints unscored". WCAG 2.5.3 (Label in Name, axe `label-content-name-mismatch`) requires the name to contain the visible text, which includes the coverage. The description carries the search "Matched in" excerpt. |
 | Legend (§5.10, §11) | Score badges, scoped badges, status chips, explanation and "How scores work" link | A collapsed disclosure at the bottom of the Services page. Badges and chips are not individually focusable (definitions are in their `title`, the Glossary and the Methodology). The scope note stating that Unknown does not mean unsupported is in the footer disclaimer; the legend's link row offers "How scores work" and "Definitions". Interactive status chips with definition tooltips are used in service details. |
-| Header navigation (§5.7, §8) | Collapse navigation into a menu below 768 px | The inline navigation (six links including Statistics) needs about 1 000 px, so the header uses the menu drawer below 1024 px to avoid horizontal scrolling at 768 px. |
+| Header navigation (§5.7, §8) | Collapse navigation into a menu below 768 px | The inline navigation (seven links including Statistics and Contact) needs about 1 000 px, so the header uses the menu drawer below 1024 px to avoid horizontal scrolling at 768 px. |
 | Distribution bar (§5.6) | Clicking a segment opens the filtered Services page | Segments narrower than 44 px are non-interactive; the adjacent labelled count links open every score selection (as §5.6 allows). |
 | Link checking (§16) | Separate non-blocking workflow | Not added (owner's decision); tracked in `TODO.md`. |
 | Local e2e browser | Playwright browsers | The Playwright suite runs against the locally installed Microsoft Edge (`msedge` channel) by default; `PW_CHANNEL=chromium` uses Playwright's Chromium. |
 
-**Verified locally** (Node 26, Windows on Arm, Microsoft Edge): data checks, Ajv validation, lint, type checking, 102 unit tests, 41 Playwright tests (including axe WCAG 2.2 AA checks in light and dark themes, keyboard flows, responsive overflow at 320–1280 px, error states, and a 500-service performance check of about 20–40 ms per search update), and the production build. Bundle at dataset 2.0.0: initial JavaScript about 154 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB (Inter and JetBrains Mono, Latin), `data/services.json` about 0.70 MB raw and 139 KB gzipped.
+**Verified locally** (Node 26, Windows on Arm, Microsoft Edge): data checks, Ajv validation, lint, type checking, 103 unit tests, 43 Playwright tests (including axe WCAG 2.2 AA checks in light and dark themes, keyboard flows, responsive overflow at 320–1280 px, error states, and a 500-service performance check of about 20–40 ms per search update), and the production build. Bundle at dataset 2.0.0: initial JavaScript about 154 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB (Inter and JetBrains Mono, Latin), `data/services.json` about 0.70 MB raw and 139 KB gzipped.
 
 **Not verified:** manual screen reader testing, usability testing with representative users, a Lighthouse audit and the live deployment (see `TODO.md`).

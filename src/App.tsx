@@ -13,6 +13,7 @@ const MethodologyPage = lazy(() => import('./pages/Methodology'));
 const GlossaryPage = lazy(() => import('./pages/Glossary'));
 const AboutPage = lazy(() => import('./pages/About'));
 const StatisticsPage = lazy(() => import('./pages/Statistics'));
+const ContactPage = lazy(() => import('./pages/Contact'));
 
 const isDashboardPath = (p: string) => p === '/' || p.startsWith('/services/');
 
@@ -73,6 +74,7 @@ function Shell() {
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

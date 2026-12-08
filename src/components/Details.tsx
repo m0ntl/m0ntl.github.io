@@ -398,7 +398,7 @@ function EndpointCard({
         <EndpointSources e={e} />
         <p className="text-xs text-muted">
           <a className="link" href={reportIssueUrl(service, data.meta.dataset.datasetVersion, e.id)} target="_blank" rel="noopener noreferrer">
-            Report an issue with this endpoint<span className="sr-only"> (opens in a new tab)</span>
+            Report a mistake in this endpoint<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
       </div>
@@ -600,7 +600,7 @@ export function ServiceDetails({
             </>
           )}
           <a className="btn" href={reportIssueUrl(service, d.datasetVersion)} target="_blank" rel="noopener noreferrer">
-            <Flag size={18} {...ICON} /> Report issue<span className="sr-only"> with this assessment (opens in a new tab)</span>
+            <Flag size={18} {...ICON} /> Report a mistake<span className="sr-only"> in this assessment (opens in a new tab)</span>
           </a>
         </div>
         {outsideResults && (
@@ -753,6 +753,23 @@ export function ServiceDetails({
           <Md as="p" className="prose text-[0.9375rem]" text={service.caveats} terms={terms} />
         </section>
       )}
+
+      <aside aria-labelledby="sec-mistake" className="card flex gap-3 p-4 text-sm no-print">
+        <Flag size={20} {...ICON} className="mt-0.5 flex-none text-accent" />
+        <div>
+          <p id="sec-mistake" className="font-semibold">
+            Spotted something wrong?
+          </p>
+          <p className="mt-1">
+            PQC-Azure is community driven, so mistakes can slip in. If something about {service.name} looks off or out of date,
+            please tell us so we can improve it.{' '}
+            <a className="link" href={reportIssueUrl(service, d.datasetVersion)} target="_blank" rel="noopener noreferrer">
+              Report a mistake in this assessment<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            . You can also <Link to="/contact" className="link">get in touch</Link>.
+          </p>
+        </div>
+      </aside>
 
       <p className="text-sm text-muted">
         Dataset: catalog retrieved <time dateTime={d.catalogRetrievedOn}>{formatDate(d.catalogRetrievedOn)}</time> · dataset{' '}

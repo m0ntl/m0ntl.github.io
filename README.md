@@ -81,7 +81,7 @@ The data is changed, never the UI. In short:
 2. Regenerate stored values: `python tools/compute_scores.py`, and for criticality edit `tools/criticality_factors.json` and run `python tools/compute_criticality.py`. Never hand-edit a score.
 3. Run the data checks and the frontend tests above.
 
-Details are in [CONTRIBUTING.md](./CONTRIBUTING.md), Design.md §13 and [data/README.md](./data/README.md). To report an error, use **Report issue** on any assessment or the [issue forms](./.github/ISSUE_TEMPLATE/).
+Details are in [CONTRIBUTING.md](./CONTRIBUTING.md), Design.md §13 and [data/README.md](./data/README.md). To report an error, use **Report a mistake** on any assessment or the [issue forms](./.github/ISSUE_TEMPLATE/). Ideas, collaboration and migration updates are welcome on the site's Contact page.
 
 ## License
 

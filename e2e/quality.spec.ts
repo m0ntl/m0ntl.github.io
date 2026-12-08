@@ -12,6 +12,7 @@ const pages = [
   { name: 'service details', hash: '#/services/azure-front-door', ready: 'Readiness by endpoint' },
   { name: 'methodology', hash: '#/methodology', ready: 'Worked examples' },
   { name: 'glossary', hash: '#/glossary', ready: 'Concepts' },
+  { name: 'contact', hash: '#/contact', ready: 'Report a bug or a mistake' },
 ];
 
 for (const scheme of ['light', 'dark'] as const) {

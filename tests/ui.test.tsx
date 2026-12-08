@@ -211,6 +211,13 @@ describe('content pages', () => {
     expect(screen.getAllByText(/trademarks of the Microsoft group of companies/).length).toBeGreaterThan(0);
   });
 
+  it('contact page shows the email and a report link on service details', async () => {
+    renderAt('#/contact');
+    await screen.findByRole('heading', { level: 1, name: 'Contact' });
+    expect(screen.getByRole('link', { name: 'adammontlake@microsoft.com' })).toHaveAttribute('href', 'mailto:adammontlake@microsoft.com');
+    expect(screen.getByRole('link', { name: /Contact me \/ submit a new idea/ })).toHaveAttribute('href', expect.stringMatching(/^mailto:adammontlake@microsoft\.com/));
+  });
+
   it('glossary defines required terms and every vocabulary value', async () => {
     renderAt('#/glossary');
     await screen.findByRole('heading', { level: 1, name: 'Glossary' });

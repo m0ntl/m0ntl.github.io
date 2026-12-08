@@ -57,7 +57,7 @@ A cited source supports the finding as recorded; it is not by itself proof of po
 
 ## Correct an inaccurate assessment
 
-Open a [Report an inaccurate assessment](https://github.com/m0ntl/m0ntl.github.io/issues/new?template=inaccurate-assessment.yml) issue. The **Report an issue with this assessment** link on each service page pre-fills the service id, name, dataset version and endpoint. Include official Microsoft documentation that supports the correction. The issue forms are in [.github/ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE/).
+Open a [Report an inaccurate assessment](https://github.com/m0ntl/m0ntl.github.io/issues/new?template=inaccurate-assessment.yml) issue. The **Report a mistake** link on each service page pre-fills the service id, name, dataset version and endpoint. Include official Microsoft documentation that supports the correction. The issue forms are in [.github/ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE/).
 
 ## Git workflow
 

@@ -173,11 +173,11 @@ Subtitle:
 
 **Azure Services Post-Quantum Cryptography Readiness**
 
-The homepage should prominently display the readiness heatmap, preceded by a short introduction (one or two sentences) that explains what the site shows, with links to the Methodology and Glossary pages. At a 1440 × 900 viewport, the first row of heatmap tiles must be visible without scrolling.
+The homepage (the Services page) is minimal: the page title, a search icon, the view controls and the readiness heatmap. It shows only what is needed to find and read a service; everything else lives on another page (Statistics, Methodology, Glossary, About) or in a collapsed disclosure. There is no introduction banner or pop-up. At a 1440 × 900 viewport, the first row of heatmap tiles must be visible without scrolling.
 
-The intro must be honest about the data: most services are **Unknown** (157 of 203 at dataset 1.2.0), usually because the examined documentation does not mention post-quantum cryptography. Unknown means **insufficient evidence to assign a score**, not "not supported": some services have PQ evidence but unspecified availability or enablement (Azure Key Vault), or evidence for a separate migration target (Content Delivery Network). A mostly gray heatmap is the correct, expected picture, not a defect.
+The site must be honest about the data: most services are **Unknown** (157 of 203 at dataset 1.2.0), usually because the examined documentation does not mention post-quantum cryptography. Unknown means **insufficient evidence to assign a score**, not "not supported": some services have PQ evidence but unspecified availability or enablement (Azure Key Vault), or evidence for a separate migration target (Content Delivery Network). A mostly gray heatmap is the correct, expected picture, not a defect. The Statistics page, the legend, the Methodology and the About page explain this.
 
-Use a persistent short explanation near the results: **"Scores describe documented paths, not a guarantee for the whole service. Unknown does not mean unsupported."** This explanation must remain when the introductory banner is dismissed. Incomplete endpoint coverage must be visible alongside numeric service scores, not hidden in a tooltip.
+The footer disclaimer on every page contains the persistent short explanation: **"Scores describe documented paths, not a guarantee for the whole service. Unknown does not mean unsupported."** Incomplete endpoint coverage must be visible alongside numeric service scores, not hidden in a tooltip.
 
 ### 5.1 Design principles
 
@@ -187,7 +187,7 @@ Use a persistent short explanation near the results: **"Scores describe document
 4. **Progressive disclosure.** Overview → category → service → endpoint → evidence. Each level adds detail. Plain language comes before technical detail.
 5. **Calm and data-dense.** A professional security dashboard, not a marketing page. Avoid "hacker" clichés: no matrix rain, neon glow, glitch effects, padlock clip art, or stock photos.
 6. **Original identity.** Do not imitate Microsoft or Azure branding (see 5.2).
-7. **One primary task.** Finding and understanding a service takes precedence over dashboard statistics or customization. The first screen must feel like a searchable service directory, not a wall of metrics and controls.
+7. **One primary task.** Finding and understanding a service takes precedence over dashboard statistics or customization. The first screen must feel like a searchable service directory, not a wall of metrics and controls. Statistics belong on the separate Statistics page, and secondary explanations (legend, scope note) sit at the bottom of the page or in the footer.
 
 ### 5.2 Brand and identity
 
@@ -308,13 +308,13 @@ Define all colors as CSS custom properties, mapped into the Tailwind theme. Comp
 
 **Data graphics.** Build these as small, accessible SVG or HTML components. Do not add a charting library. Each graphic must have a text equivalent (a visually hidden list or table, or an `aria-label` that states the values).
 
-1. **Readiness distribution bar:** A full-width 100 % stacked bar below the summary cards, with segments in score order (5 → 0, then Unknown, then Not applicable). Show counts inside segments where they fit. Hover or focus shows a tooltip with the label, count, and percentage. Clicking a segment applies that score filter.
+1. **Readiness distribution bar:** A full-width 100 % stacked bar on the Statistics page, below the summary cards, with segments in score order (5 → 0, then Unknown, then Not applicable). Show counts inside segments where they fit. Hover or focus shows a tooltip with the label, count, and percentage. Clicking a segment opens the Services page filtered by that score.
 2. **Category mini bars:** The same stacked bar at small size (6 px high) in each category header and in the category index.
-3. **Summary cards:** Score icon where applicable, large tabular number, and label. Use neutral surfaces and score-colored badges rather than fully colored cards. Do not repeat the distribution chart with a separate share bar on every card.
+3. **Summary cards (Statistics page):** Score icon where applicable, large tabular number, and label. Use neutral surfaces and score-colored badges rather than fully colored cards. Do not repeat the distribution chart with a separate share bar on every card.
 4. **Score badge:** A pill with icon, number, and short label in three sizes: small (tiles), medium (table, filters), and large (details header). In Overview only, the visible badge reduces to the number or state symbol; the accessible name and description retain the label and coverage.
 5. **Endpoint strip:** A row of small squares, one per assessed endpoint (1–6 per service, in data order), each filled with that endpoint's score (the score fill, hatched for Unknown, outlined for Not applicable). Each square has a tooltip with the endpoint title and its score. Show it in the details header and as a column in the table view on screens 1280 px and wider. It shows at a glance *which* paths are documented and which are not.
 6. **Algorithm table:** In each endpoint, a table of `algorithms.items[]` with the algorithm name (monospace), function icon and label, form (hybrid, pure, composite), standard when present, and availability and enablement pills (`available` / `planned` / `unspecified`; `default-on` / `opt-in` / `unspecified`). Neutral pills, not score colors. When the available component width is below 640 px, use stacked labelled records instead of squeezing all columns into a table; this includes the desktop details panel, not just mobile viewports. Keep each item's note immediately beneath that item and fully visible. Never hide function, availability or enablement in a tooltip or behind horizontal scrolling.
-7. **Coverage meter:** A progress bar in the accent color (not a score color) labelled **Scoring coverage**, showing services with a numeric score ÷ services for which a score is relevant (not Not applicable). Per service, label it **Endpoint scoring coverage** and show `pqc.score.coverage.scored` of `relevant` endpoints. Always show the numerator, denominator and definition; this is neither the percentage of quantum-safe services nor the percentage reviewed. For zero relevant endpoints show "No relevant endpoints to score", never a division by zero or a misleading 0 % bar.
+7. **Coverage meter:** A progress bar in the accent color (not a score color) labelled **Scoring coverage** (on the Statistics page, not the Services page), showing services with a numeric score ÷ services for which a score is relevant (not Not applicable). Per service, label it **Endpoint scoring coverage** and show `pqc.score.coverage.scored` of `relevant` endpoints. Always show the numerator, denominator and definition; this is neither the percentage of quantum-safe services nor the percentage reviewed. For zero relevant endpoints show "No relevant endpoints to score", never a division by zero or a misleading 0 % bar.
 8. **Score derivation diagram (Methodology page):** A flow diagram from endpoint readiness status and algorithm items, through the endpoint score rules, to the service score rule (lowest scored endpoint, with the quantum-safe-plus-classical-only exception).
 9. **Harvest-now-decrypt-later timeline (Methodology and Glossary pages):** Three stages: "Today: encrypted traffic is recorded" → "Q-Day: a quantum computer breaks classical key exchange" → "Recorded data is decrypted". Use neutral and accent colors, not score colors. Use it to explain why key exchange matters now.
 
@@ -334,48 +334,46 @@ Distribution segments that cannot provide a non-overlapping 44 x 44 px target ar
 
 ```text
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ Header (sticky, 56 px): logo + name │ Methodology Glossary About │ theme │ GitHub │
+│ Header (sticky, 56 px): logo + name │ Services Statistics Methodology       │
+│                         Glossary About GitHub │ shortcuts │ theme            │
 ├───────────────────────────────────────────────────────────────────────────┤
-│ Intro: one sentence + links to Methodology and Glossary (dismissible)      │
-│ Search services (label + input)                                            │
-│ All inventoried services (not filtered): four compact summary cards         │
-│ Scoring coverage + catalog date / dataset version / scoring version         │
-│ Readiness distribution bar (full width)                                    │
+│ Page title (h1)                                                            │
+│ Sticky toolbar: [search icon → expands to Search services] │ Heatmap/Table │
 ├──────────────────────┬────────────────────────────────────────────────────┤
-│ Sidebar (280 px,     │ Results toolbar: "Showing 42 of 203" │ Heatmap/Table │
-│ sticky, own scroll)  │   View options │ Export                              │
-│ • Category index     │ Active filter chips │ Clear search and filters       │
-│   (scroll-spy, counts│ Legend strip                                        │
+│ Sidebar (280 px,     │ Results header: Services ("Showing 42 of 203        │
+│ sticky, own scroll)  │   services" only while narrowed) │ View options │   │
+│ • Category index     │   Export                                            │
+│   (scroll-spy, counts│ Active filter chips │ Clear search and filters       │
 │   and mini bars)     │ Category sections with tile grids                   │
 │ • Filters (accordion │   (sticky category headers)                         │
 │   groups with counts)│                                                     │
 ├──────────────────────┴────────────────────────────────────────────────────┤
-│ Footer: disclaimer box │ trademark │ data version │ scoring version │ repo   │
+│ Legend (collapsed disclosure)                                              │
+├───────────────────────────────────────────────────────────────────────────┤
+│ Footer: disclaimer box (incl. scope note) │ trademark │ data version │ repo │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
 When the details side panel is open (see 5.10), it docks on the right and the tile grid reflows into the remaining width.
 
-**Control priority:** Keep search, Filters (when the sidebar is unavailable), the result count, and Heatmap/Table visible. Put density, grouping and sorting in one labelled **View options** popover on every screen size; its trigger summarizes non-default choices. Keep **Export N services** a separate secondary action, moving it into a labelled overflow menu only when space requires. Do not mix display preferences and downloads under an ambiguous combined label. Show only four summary cards by default (Services inventoried, Unknown readiness, Ready by default on scored paths, Requiring configuration); **Show all statistics** reveals the remaining metrics on every screen size. Keep the compact distribution bar and scoring coverage visible. Search precedes statistics in visual and DOM order on all screens and must be visible in the initial viewport at both 320 x 568 and 1440 x 900; the overview must not push the primary task below the fold.
+**Control priority:** Keep the search icon (or the open search field), Filters (when the sidebar is unavailable) and Heatmap/Table visible. Put density, grouping and sorting in one labelled **View options** popover on every screen size; its trigger summarizes non-default choices. Keep **Export N services** a separate secondary action, moving it into a labelled overflow menu only when space requires. Do not mix display preferences and downloads under an ambiguous combined label. The Services page shows no summary statistics, distribution bar or scoring coverage; they are on the **Statistics** page (`#/statistics`, Section 11). The search icon must be visible in the initial viewport at both 320 x 568 and 1440 x 900.
 
 **Visual hierarchy and restraint:**
 
 - Use the page background, one surface level and subtle dividers for most of the dashboard. Reserve raised surfaces for overlays and the details panel. Do not nest cards inside cards or add gradients and ornamental charts.
-- Search is the strongest control; the service names and readiness encodings are the strongest content. Keep metadata, category mini bars and secondary actions quieter, without reducing their required contrast.
-- The complete desktop introduction, search, summary and results controls must still leave room for the first category heading and first tile row at 1440 x 900. On short mobile screens, let statistics scroll normally; only the compact search/results controls become sticky. Do not pin summary cards or the full legend.
-- Use one search input, not separate desktop and mobile inputs. Its compact sticky presentation replaces its initial presentation as the page scrolls, preserving input value, focus and caret. At short viewport heights or high zoom, let the site header and category headers scroll away if needed to leave at least half the viewport for results; focused controls must remain reachable.
-- Show **Independent community project** near the project identity or introduction even when the intro is dismissed. The full disclaimer remains in the footer and About page.
+- Search is the primary control, collapsed to an icon so that it does not add clutter; the service names and readiness encodings are the strongest content. Keep metadata, category mini bars and secondary actions quieter, without reducing their required contrast.
+- The title and the toolbar must leave room for the first category heading and first tile row at 1440 x 900. Only the compact search/results toolbar is sticky. Do not pin the legend.
+- Use one search input, not separate desktop and mobile inputs. It lives in the sticky toolbar. At short viewport heights or high zoom, let the site header and category headers scroll away if needed to leave at least half the viewport for results; focused controls must remain reachable.
+- Show **Independent community project** near the project identity. The full disclaimer remains in the footer and About page.
 
-**Tablet (768–1279 px):** No sidebar. The sticky toolbar contains search, a **Filters** button that opens a drawer, and a **Jump to category** menu. Summary cards wrap onto two rows.
+**Tablet (768–1279 px):** No sidebar. The sticky toolbar contains the search icon, a **Filters** button that opens a drawer, a **Jump to category** menu and the view toggle.
 
 **Mobile (below 768 px):**
 
-- The header collapses navigation into a menu button.
-- Summary cards appear in a two-column grid, below search on small screens. Use the same four metrics and **Show all statistics** control as desktop.
-- The distribution bar stays full width.
-- A compact sticky toolbar holds the search field, a **Filters** button with an active-filter count, and the view toggle.
+- The header collapses navigation into a menu button (the implementation does this below 1024 px; see Section 21).
+- A compact sticky toolbar holds the search icon (expanding to the search field), a **Filters** button with an active-filter count, and the view toggle.
 - Categories are collapsed by default when browsing without a query or filters. Each collapsed category shows its icon, name, count, and mini bar, and expands on tap. Search and filtering temporarily expand matching groups so results are never hidden behind collapsed headings; clearing the query and filters restores the browsing collapse state.
-- The legend is a collapsible **Legend** disclosure. Tiles remain self-explanatory because they show the score label.
+- The legend is the same collapsible **Legend** disclosure at the bottom of the page as on larger screens. Tiles remain self-explanatory because they show the score label.
 
 ### 5.8 Heatmap: tiles, density, and navigating hundreds of services
 
@@ -386,11 +384,11 @@ Tiles are organized into the **21 categories in `data/categories.json`**, in the
 **A service appears in every category it is listed in.** The data has no primary category: the source catalog lists 66 of the 203 services in 2 to 4 categories (284 listings in total), and the schema states there is no primary one. Do not invent a primary category. Consequences:
 
 - The heatmap in Group by Category has 284 tiles for 203 unique services. Every tile of the same service shows the same score, and opening any of them opens the same details.
-- A category's count and mini bar count the services listed in it. Every other count on the site (summary cards, distribution bar, filter counts, "Showing N of 203", export) counts **unique services**, never tiles. Label counts accordingly, for example "Showing 42 of 203 services".
+- A category's count and mini bar count the services listed in it. Every other count on the site (Statistics page cards and distribution bar, filter counts, "Showing N of 203", export) counts **unique services**, never tiles. Label counts accordingly, for example "Showing 42 of 203 services".
 - When a service has several categories, its details name all of them. Where `descriptionByCategory` has wording for the category the user came from, show that wording in the details Description section alongside the base `description`, labelled by category. Keep tile tooltips limited to identification and score rather than repeating catalog prose.
 - Under Group by Readiness score each service appears once.
 - The selected state (details open) highlights every tile of that service.
-- Add visible helper text in Category grouping: "Services can appear in more than one category. Totals count each service once." Do not confuse these repeated listings with the separate, possibly duplicate catalog records retained in Section 6.
+- Explain in the legend: "Services can appear in more than one category; group counts list each category's services, all other counts count each service once." Do not confuse these repeated listings with the separate, possibly duplicate catalog records retained in Section 6.
 
 Each category section must show:
 
@@ -443,7 +441,7 @@ Overview density is an optional scanning aid, not the default way to find or ass
 5. **Filtering:** Hide non-matching tiles and empty categories, and show a note such as "3 categories hidden (no matching services)".
 6. **Back to top:** After the user scrolls more than two screen heights, show a 44 × 44 px **Back to top** button at the bottom right.
 7. **Keyboard grid navigation:** Use an ARIA grid with rows and cells matching the responsive visual rows and one service link per cell, with roving `tabindex`. Each expanded group has one tile in the Tab order. Arrow keys move between tiles (Up and Down follow the visual rows), Home and End move to the first and last tile in the group, and Enter opens details. Do not intercept modified keys or trap Tab. Group disclosure buttons remain normal Tab stops. Provide visible keyboard instructions on grid focus and a Table view alternative; verify with a screen reader as well as keyboard tests.
-8. **Search shortcuts:** `/` focuses search. When exactly one service matches, Enter in the search field opens it.
+8. **Search shortcuts:** `/` opens and focuses search. When exactly one service matches, Enter in the search field opens it.
 9. **Return position:** When the user returns from details, restore the scroll position and focus the exact tile that was opened, including its category when duplicated. If it is no longer visible, focus the results heading rather than a removed element.
 
 **Performance with hundreds of tiles:** Rendering several hundred tiles directly is acceptable (the dataset renders 284). Apply `content-visibility: auto` with `contain-intrinsic-size` to category sections, and memoize tile components. With a synthetic dataset of 500 services, a filter or search change must update the screen within 100 ms on a mid-range laptop, and scrolling must stay smooth.
@@ -502,21 +500,22 @@ Dataset: catalog retrieved 7 Dec 2026 · dataset 1.2.0 · scoring 1.0.0
 
 **Other components:**
 
-- **Intro banner:** One sentence plus links. Dismissible; remember dismissal in `localStorage`. The persistent score/Unknown explanation is not dismissible. Never use a modal tour or welcome pop-up.
+- **No intro banner:** The Services page has no introduction banner, welcome pop-up or modal tour. The Unknown/score-scope explanation is in the footer disclaimer, the legend and the Methodology.
+- **Search toggle:** Search is collapsed to a labelled icon button ("Open search", tooltip "Search services (/)") in the sticky toolbar. It expands into the **Search services** field with focus in it, plus the **Search all text** option. A query (typed or from the URL) keeps it expanded. The field's button and Escape first clear the query, then close search and return focus to the icon.
 - **Filters:** Accordion groups with checkboxes and per-option counts. Score options show the score badge, not just text.
-- **Legend strip:** All score badges (5 to 0, Unknown, Not applicable), plus the scoped status badges, with a "How scores work" link. Wrap on desktop rather than forcing horizontal page scrolling. On mobile use a disclosure, with the Unknown/score-scope explanation always visible outside it.
+- **Legend:** All score badges (5 to 0, Unknown, Not applicable), plus the scoped status badges, with "How scores work" and "Definitions" links and the repeated-category note. It is a collapsed **Legend** disclosure at the bottom of the Services page, below the results, on every screen size.
 - **Tooltips and popovers:** Use accessible headless primitives (for example, Radix UI). Aim for three short lines of tooltip content, but never clip the full service name or score label to enforce a line limit.
 - **Toasts:** Bottom center, announced through a polite live region. Informational confirmations may auto-dismiss after 4 seconds; errors and messages requiring action persist with a close control. If copying fails, show the selectable URL and a manual-copy instruction, not "Link copied".
 - **Empty state:** Line illustration, "No services match these filters", the active filters, and a **Clear all filters** button.
-- **Footer disclaimer:** Shown in a bordered box with an `info` icon, at 14 px in `--text` color. It must be readable, not tiny muted text.
+- **Footer disclaimer:** Shown in a bordered box with an `info` icon, at 14 px in `--text` color. It must be readable, not tiny muted text. It ends with the scope note "Scores describe documented paths, not a guarantee for the whole service. Unknown does not mean unsupported."
 
 ### 5.11 Key interaction flows
 
 Design and test these flows end to end:
 
-1. **First visit:** Land on the dashboard → read the one-sentence intro and see search → scan the summary and distribution bar → scan the heatmap (with the legend visible) → open a tile for its assessment. Hover is optional, never a prerequisite.
-2. **Find a specific service:** Press `/` or select the search field → type "front" → matching tiles remain, with the match highlighted → press Enter (single match) or select the tile → details open.
-3. **Explore by readiness:** Select the "Requiring configuration" summary card or a segment of the distribution bar → the filter is applied, shown as a chip, and the page scrolls to the results → switch Group by to Readiness score if needed.
+1. **First visit:** Land on the Services page → scan the heatmap → open the Legend at the bottom if needed → open a tile for its assessment. Hover is optional, never a prerequisite.
+2. **Find a specific service:** Press `/` or select the search icon → type "front" → matching tiles remain, with the match highlighted → press Enter (single match) or select the tile → details open.
+3. **Explore by readiness:** On the Statistics page, select the "Requiring configuration" card or a segment of the distribution bar → the Services page opens with that score filter applied and shown as a chip → switch Group by to Readiness score if needed.
 4. **Verify the evidence:** In details, scan the endpoint strip → read the endpoint cards and algorithm tables → follow a cited source link (opens in a new tab).
 5. **Investigate configuration:** In details, read each endpoint's algorithm table (availability and whether it is on by default or opt-in) and its notes → follow that endpoint's cited documentation → use **Next** to move to the next service in the filtered list. The data holds no step-by-step configuration instructions or code blocks. Offer a copy control for algorithm names; do not promise a generated remediation plan or invent settings.
 6. **Share or report:** **Copy link** for a service or the filtered view URL → or **Download CSV** for the filtered set → or **Report issue** for a wrong assessment.
@@ -714,8 +713,9 @@ Use hash-based routing (for example, React Router's `HashRouter`) so that direct
 
 | Route | Page | Purpose |
 |---|---|---|
-| `#/` | Dashboard | Introduction, summary statistics, filters, legend, heatmap/table |
+| `#/` | Dashboard (Services) | Search, filters, heatmap/table, legend (minimal; no statistics) |
 | `#/services/:id` | Service details | Full assessment for one service |
+| `#/statistics` | Statistics | Unfiltered summary counts, readiness distribution, scoring coverage, dataset versions |
 | `#/methodology` | Methodology | Scoring rules, status vocabulary, evidence policy, worked example |
 | `#/glossary` | Glossary | Plain-language definitions of key terms |
 | `#/about` | About | Project purpose, how to contribute, disclaimer, data version |
@@ -723,12 +723,12 @@ Use hash-based routing (for example, React Router's `HashRouter`) so that direct
 
 There is no `#/excluded` route: the data has no excluded services (Section 6). Add it only if the data ever does. Label the dashboard link **Services** in navigation so visitors can return without knowing that the logo is a link. Show the current page with `aria-current="page"`.
 
-The header must contain the project name (linking to the dashboard) and navigation links to Methodology, Glossary, About, and the GitHub repository. On small screens, collapse navigation into an accessible menu.
+The header must contain the project name (linking to the dashboard) and navigation links to Services, Statistics, Methodology, Glossary, About, and the GitHub repository. On small screens, collapse navigation into an accessible menu.
 
 ### URL state
 
 - Search text, filters, sort order, view mode (heatmap or table), density, and group-by must be reflected in the URL query string, so any filtered view can be bookmarked and shared. Omit parameters that have their default value, to keep URLs short.
-- Theme, intro dismissal, and collapsed categories are personal preferences: store them in `localStorage` or `sessionStorage` (Section 5), not in the URL.
+- Theme, keyboard-shortcut preference and collapsed categories are personal preferences: store them in `localStorage` or `sessionStorage` (Section 5), not in the URL. Whether search is expanded is not stored; a `q` parameter opens it.
 - Opening a service and returning to the dashboard must preserve filters and scroll position.
 - Service IDs are the data ids: stable, lowercase, kebab-case, and unchanged once published. An unknown id shows the Not found page. If the data ever renames a service, keep its id and change the name only; the schema has no alias field.
 - With hash routing, query parameters belong **inside the hash**, for example `#/services/azure-front-door?view=table&category=networking`. Reserve `endpoint=<endpoint-id>` for a target endpoint and `#/glossary?term=ml-kem` for glossary entries; do not append a second fragment.
@@ -819,10 +819,11 @@ Include **Azure Key Vault** (Unknown despite PQ signature/symmetric evidence, un
 - Search over `name`, `description`, every `descriptionByCategory` value, `pqc.summary`, the endpoint `title`s and algorithm item names (`endpoints[].algorithms.items[].name`, for example "ML-KEM"). A **Search all text** option also includes connectivity text, caveats, protocols, algorithm text/notes, endpoint notes, qualifiers and score rationales. Explain the scope beside that control.
 - There is no alias field: abbreviations and former names are findable only where they appear in the name, such as "AKS" or "formerly Azure AD".
 - Matching is case-insensitive, normalizes whitespace, and matches partial words. Every whitespace-separated query term must occur in the indexed text; no undocumented query syntax or invented aliases. Results update as the user types without moving focus or scrolling away from search. Announce the final result count after a short typing pause rather than every keystroke.
-- Label the input **Search services** (not placeholder-only); use the hint "Service, acronym or algorithm", with examples "AKS" and "ML-KEM". Provide an accessible clear-search button that leaves filters unchanged.
+- Label the input **Search services** (a visually hidden label; not placeholder-only); use the hint "Service, acronym or algorithm", with examples "AKS" and "ML-KEM", as the placeholder and accessible description. Provide an accessible clear-search button that leaves filters unchanged; with an empty field the same button closes search.
+- By default search is collapsed to an icon button in the sticky toolbar (Section 5.10); selecting it or pressing `/` expands the field and moves focus into it.
 - Results are unique services before category grouping adds repeated tiles. When a match is only in an endpoint or other non-name field, show a short **"Matched in: [field / endpoint title]"** excerpt outside the service link, not an unexplained result. Opening the service expands matching endpoints and highlights matching text without modifying the source prose.
 - Search and active filters combine. When a query has matches outside the active filters, the empty state says so and offers **Clear filters, keep search**; also offer **Clear search, keep filters** and **Clear search and filters** as appropriate. Never reset either silently. Matching groups expand temporarily, including on mobile.
-- Pressing `/` focuses the search box (unless the user is typing in another field).
+- Pressing `/` opens and focuses the search box (unless the user is typing in another field).
 
 ### Filters
 
@@ -846,12 +847,12 @@ Implement the following filters with these exact values. Every value comes from 
 - Values within one filter combine with **OR**; different filters combine with **AND**. When multiple algorithm filters are active, a **single algorithm item** must satisfy their combined conditions; do not combine "available" from one item with "opt-in" from a different one. Active endpoint status and provider conditions must match that same endpoint when algorithm filters are used, or a single endpoint when only endpoint filters are used. Service-level filters are independent. Label this group **Matching endpoint / algorithm** so the scope is visible.
 - Algorithm filters only match the 14 services that have structured post-quantum items today; helper text and empty states must explain this limitation. Keep every readiness-score option visible, including score 4 with count 0. For other technical filters, omit values absent from the entire dataset unless selected in the URL; keep contextually zero-count options visible.
 - Connectivity `availability` is an index of the opening words of the facet text, intended for filtering only; `unclassified` is deliberate. The details page always shows the authoritative text. `otherExposure` is descriptive and is not offered as a filter.
-- "Requiring configuration" (used by a summary card and the narrow-down task) is the score 4 or 3 filter; there is no separate derived "configuration requirement" filter.
+- "Requiring configuration" (used by a Statistics card and the narrow-down task) is the score 4 or 3 filter; there is no separate derived "configuration requirement" filter.
 - Show each filter option with the count of matching unique services after search and all other filter groups, ignoring the current selections in its own group (disjunctive facet counts). Apply the same-endpoint/item rule to these counts. Disable unselected options with count 0, but allow selected options to be removed. Counts are not additive because selections can overlap.
 - Show active filters as removable chips, with the filter name included (for example "Score: Unknown"), plus **Clear search and filters**. Clearing does not reset theme, view, grouping, density or sort. The Filters button counts selected values; search has its own clear control and is not included in that number.
-- Show the result count (for example, "Showing 42 of 203 services").
+- Show the result count (for example, "Showing 42 of 203 services") beside the Services heading only while search or filters narrow the results; the unfiltered "Showing 203 of 203 services" is not shown. Always announce the count in the polite live region.
 - When no services match, show an empty state that explains why and offers to clear filters.
-- On small screens, place filters in an accessible modal drawer with draft selections, a sticky **Show N services** apply button, **Cancel**, and **Clear filters**. Counts preview the draft; apply commits URL/results and returns focus to Filters, while Cancel, Escape or backdrop dismissal discards the draft. Desktop checkboxes apply immediately and leave focus on the changed option. Selecting a summary card or distribution entry applies its score selection and scrolls to the results heading.
+- On small screens, place filters in an accessible modal drawer with draft selections, a sticky **Show N services** apply button, **Cancel**, and **Clear filters**. Counts preview the draft; apply commits URL/results and returns focus to Filters, while Cancel, Escape or backdrop dismissal discards the draft. Desktop checkboxes apply immediately and leave focus on the changed option. Selecting a Statistics card or distribution entry opens the Services page with only that score selection.
 
 ### Sorting
 
@@ -865,11 +866,11 @@ Offer **Catalog order** only for Category heatmap grouping; Table and Readiness 
 
 ### Legend
 
-Provide a clear legend explaining all heatmap colors, icons, and labels, including the Unknown and Not applicable states, the PQC status chips, and the scoped Preview and Planned badges. The legend must link to the scoring rules on the Methodology page and explain that Unknown means insufficient evidence to score, usually not documented, never "not supported". Score 0 means no documented quantum-safe option for the assessed path under the recorded constraints, not that the service can never change.
+Provide a clear legend explaining all heatmap colors, icons, and labels, including the Unknown and Not applicable states, the PQC status chips, and the scoped Preview and Planned badges. The legend must link to the scoring rules on the Methodology page and explain that Unknown means insufficient evidence to score, usually not documented, never "not supported". Score 0 means no documented quantum-safe option for the assessed path under the recorded constraints, not that the service can never change. Place it at the bottom of the Services page as a collapsed disclosure (Section 5.10).
 
-### Summary dashboard
+### Statistics page
 
-Include a summary dashboard showing the following counts, using these exact definitions. All counts are unique services, computed from the stored scores:
+Include a separate **Statistics** page (`#/statistics`) showing the following counts, using these exact definitions. The Services page does not show them. All counts are unique services, computed from the stored scores:
 
 | Metric | Definition | Value at dataset 1.2.0 |
 |---|---|---|
@@ -884,10 +885,10 @@ Include a summary dashboard showing the following counts, using these exact defi
 | Scoring coverage | Services with a numeric score ÷ (services inventoried − Not applicable) | 34 ÷ 191 = 18 % |
 
 - The reference values are for dataset 1.2.0 and exist so tests can check the counting; tests must compute the expected values from the data, not hard-code them, and may assert them against the dataset version.
-- Readiness counts apply their corresponding score selection, replacing existing score selections while preserving search and non-score filters. Make selected state explicit. The inventory count offers an explicitly labelled **Show all services** reset; the scoring-coverage metric links to its definition rather than pretending to be a filter.
-- Summary counts always reflect the full dataset, not the current filters. Label the section **All inventoried services (not filtered)** and keep filtered counts beside the results. At dataset 1.2.0, visibly explain that 33 of the 34 numeric service scores have incomplete endpoint coverage; compute this from stored coverage rather than hard-coding it.
-- Show the catalog retrieved date, dataset version and scoring version near the summary (`meta.dataset`).
-- Optionally show a secondary line "489 endpoints reviewed; some cannot be scored" from the data. A numeric score is not proof of complete coverage or architecture-level safety.
+- Every readiness count is a link that opens the Services page with that score selection only (for example `#/?score=4,3`). The inventory count is labelled **Show all services** and opens the unfiltered Services page; the scoring-coverage metric links to its definition rather than pretending to be a filter. Show all eight counts; there is no **Show all statistics** toggle.
+- Summary counts always reflect the full dataset. Label the section **All inventoried services (not filtered)**; filtered counts appear on the Services page. At dataset 1.2.0, visibly explain that 33 of the 34 numeric service scores have incomplete endpoint coverage; compute this from stored coverage rather than hard-coding it.
+- Show the catalog retrieved date, dataset version and scoring version on the Statistics page (`meta.dataset`).
+- Show a secondary line "489 endpoints reviewed; many cannot be scored" from the data. A numeric score is not proof of complete coverage or architecture-level safety.
 
 ### Export
 
@@ -1049,17 +1050,16 @@ The website should be:
 
 Section 5 defines the visual design, layout, navigation of long lists, motion, and readability rules. This section defines the overall experience and the measurable requirements.
 
-Prefer a dashboard layout with:
+Prefer a minimal dashboard layout with:
 
 1. Header and project identity
-2. Short introduction
-3. Search services
-4. Compact readiness summary, followed by results and filtering controls
-5. Heatmap legend
-6. Azure services heatmap or table
-7. Interactive service details
-8. Methodology, Glossary, and About pages
-9. Disclaimer footer
+2. Page title and a search icon (expanding to Search services)
+3. Results and filtering controls
+4. Azure services heatmap or table
+5. Heatmap legend (collapsed, below the results)
+6. Interactive service details
+7. Statistics, Methodology, Glossary, and About pages
+8. Disclaimer footer (including the scope note)
 
 Support deep linking to individual service assessments and filtered views (Section 8).
 
@@ -1079,7 +1079,7 @@ These are presentation requirements, not changes to the scoring methodology or d
 | No structured configuration instructions or verification dates | Users could mistake an inventory for a remediation tool or a current audit | Link endpoint evidence, label catalog dates precisely and do not invent actions or freshness |
 | Endpoint titles reach 282 characters; an endpoint can contain 10 algorithm items, and algorithm names reach 49 characters | A desktop-width viewport can still contain a narrow, unreadable details table | Use component-width-based stacked algorithm records, full wrapping titles and item-adjacent notes; never shrink text or hide function/enablement |
 
-The default experience deliberately exposes only search, basic filtering, four summary metrics and the results view. Technical filters, extra statistics and display preferences remain available through progressive disclosure, not extra default toolbar rows. These refinements change presentation only; the stored scores, vocabulary labels, category memberships and methodology remain unchanged.
+The default experience deliberately exposes only the search icon, basic filtering and the results view; the Services page is minimal. Statistics are on a separate page; technical filters, the legend and display preferences remain available through progressive disclosure, not extra default toolbar rows. These refinements change presentation only; the stored scores, vocabulary labels, category memberships and methodology remain unchanged.
 
 ### Task-based usability acceptance
 
@@ -1096,7 +1096,7 @@ Validate a prototype/implementation with representative architecture, security a
 | Share and report | Copy a filtered assessment URL, load it in a fresh tab, identify the service and retained filters, and find the report-issue action without scanning connectivity prose |
 | Export the intended set | Before downloading, correctly identify the unique-service count and whether CSV or JSON contains endpoint evidence |
 | Read long content | Identify the full longest service name on a 320 px Comfortable tile without opening it; read Key Vault and Windows Server algorithm function, availability, enablement and notes in a 560 px desktop panel without horizontal scrolling |
-| Understand the first screen | At 320 x 568, find search without scrolling; at 1440 x 900, see search and the first tile row. Identify the site as independent and the summary as unfiltered without opening About or Methodology |
+| Understand the first screen | At 320 x 568, find the search icon without scrolling; at 1440 x 900, see it and the first tile row. Identify the site as independent without opening About or Methodology, and find the unfiltered statistics on the Statistics page |
 
 ### Accessibility requirements
 
@@ -1114,7 +1114,7 @@ Validate a prototype/implementation with representative architecture, security a
 - Sticky headers, toolbars and drawer footers must not obscure focused content. Use measured `scroll-padding` / `scroll-margin` and test category jumps, validation notices and endpoint links at zoom.
 - Provide **Keyboard shortcuts** help with a way to disable single-character shortcuts (`/`, `[` and `]`); never intercept them in inputs, editable content or an open modal control. Store this preference when storage is available.
 - Tooltips appear on focus as well as hover, can be dismissed with Escape, remain while hovered, and contain no essential action. All disclosures have labelled buttons and `aria-expanded`.
-- Provide a **Skip to services results** link after the primary controls in addition to Skip to main content. Status announcements must not move focus; errors use a persistent accessible region.
+- Status announcements must not move focus; errors use a persistent accessible region. (No separate **Skip to services results** link is needed: no statistics sit between the toolbar and the results.)
 - Verify at least one desktop screen reader and one mobile screen reader with touch exploration. Check responsive grid semantics, accessible names, duplicate listings, modal focus and meaningful reading order; axe is necessary but not sufficient.
 
 ### Performance and metadata
@@ -1140,7 +1140,7 @@ Before deployment:
 - Validate all data files against the JSON Schemas with Ajv in the build and unit tests, and check that the generated types compile against the data.
 - Verify that the UI displays the stored scores and never recomputes them: a test feeds records whose stored score differs from what the rules would give and asserts the stored value is shown.
 - Verify that Unknown, Not documented and Not applicable are never rendered as "unsupported" or as a red score.
-- Verify the counting rules: the dataset renders 284 tiles for 203 unique services in Group by Category, every other count is of unique services, and the summary cards equal the counts computed from the data.
+- Verify the counting rules: the dataset renders 284 tiles for 203 unique services in Group by Category, every other count is of unique services, and the Statistics page cards equal the counts computed from the data.
 - Check that documentation URLs are valid where possible. Run link checking as a separate, non-blocking (scheduled or manual) workflow, because external sites may rate-limit or block automated requests. Report broken links rather than silently removing them.
 - Verify filters and search work correctly.
 - Test combined algorithm filters against items on different algorithms/endpoints to prove they cannot produce a false combined capability. Test disjunctive option counts and that selected zero-count values remain removable.
@@ -1151,7 +1151,7 @@ Before deployment:
 - Test service details using the reference services in Section 10, including Previous/Next, Copy link, focus return, the `provider.serviceId` link, a `mixed` endpoint, and an endpoint with only `checked` sources.
 - Test responsive layouts at 320 px, 375 px, 768 px, 1024 px, 1280 px, and 1440 px widths, in both light and dark themes, and at 200 % zoom. Capture screenshots of the dashboard (all three densities), table view, and service details for review.
 - Verify that the first row of tiles is visible without scrolling at 1440 × 900.
-- Verify that search precedes statistics at every breakpoint, that sticky regions leave at least half a short viewport available for results, and that switching search into its sticky presentation retains focus and caret. Test full-length Comfortable names and stacked algorithm records using the actual longest labels and the endpoint with the most items, including inside the docked panel.
+- Verify that the Services page shows no summary statistics or scoring coverage, that the search icon is in the initial viewport at every breakpoint, that opening search (icon or `/`) moves focus into the field and Escape clears and then closes it, and that sticky regions leave at least half a short viewport available for results. Test full-length Comfortable names and stacked algorithm records using the actual longest labels and the endpoint with the most items, including inside the docked panel.
 - Add an automated test that computes the WCAG contrast ratio of every text and background token pair in Section 5.3 and Section 5.4, and fails if any falls below its required threshold.
 - If the score colors are changed, rerun the color-blindness simulation check described in Section 5.3.
 - Test keyboard-only use: grid arrow-key navigation, category jumps, opening and closing details, Previous and Next, filters drawer, and focus return.
@@ -1278,7 +1278,7 @@ Follow this sequence:
 5. Set up the data pipeline: build step that copies `data/` and writes the concatenated services asset, generated TypeScript types and Ajv validation (Section 12), the loader, and the shared counting and filtering module, with tests. The schema, scores and criticality already exist; do not redefine or reimplement them.
 6. Implement the design tokens (color, typography, spacing, motion), themes, and base components from Section 5, then the frontend shell, routing, and responsive layout.
 7. Build the inline Markdown renderer and the data-to-visual mappings (scores, statuses, facets, algorithm values, category icons).
-8. Implement the summary dashboard, legend, heatmap, and table view.
+8. Implement the Statistics page, legend, heatmap, and table view.
 9. Implement service details and documentation links.
 10. Implement search, filtering, sorting, URL state, and export.
 11. Implement the Methodology, Glossary, About, and Not found pages.
@@ -1353,11 +1353,12 @@ The website is implemented on the `feature/pqc-azure` branch. This section recor
 | Dark Unknown fill (§5.3) | `#334155` | `#2C3C52`. With `#334155`, score 5 (`#0F766E`) vs Unknown is ΔE 18.4 under deuteranopia (Machado 2009), below the ΔE ≥ 20 rule. `#2C3C52` differs from `#334155` by ΔE 2.7, keeps every pair at ΔE ≥ 21 and has 11.2:1 contrast with white. `tests/contrast.test.ts` checks both rules. |
 | Score 0 fill (§5.3, implementer's choice) | Dark gray with crimson border, or black | Light: `#18181B` with a 2 px crimson (`#B4232A`) border; dark: `#000000` with the same border. Checked by the same ΔE test. |
 | Tile accessible name (§15) | Name and score label; coverage in the accessible description | The name repeats the visible tile text in reading order, for example "Azure Front Door, 5, Ready by default. Score based on 1 of 4 relevant endpoints. Remaining endpoints unscored". WCAG 2.5.3 (Label in Name, axe `label-content-name-mismatch`) requires the name to contain the visible text, which includes the coverage. The description carries the search "Matched in" excerpt. |
-| Legend (§5.10, §11) | Score badges, scoped badges, status chips, explanation and "How scores work" link | Badges and chips are not individually focusable (definitions are in their `title`, the Glossary and the Methodology), which keeps the legend to two rows so that the first tile row stays visible at 1440 × 900. The persistent scope note states that Unknown does not mean unsupported; the link row offers "How scores work" and "Definitions". Interactive status chips with definition tooltips are used in service details. |
-| Distribution bar (§5.6) | Clicking a segment applies the filter | Segments narrower than 44 px are non-interactive; the adjacent labelled count buttons apply every score selection (as §5.6 allows). |
+| Legend (§5.10, §11) | Score badges, scoped badges, status chips, explanation and "How scores work" link | A collapsed disclosure at the bottom of the Services page. Badges and chips are not individually focusable (definitions are in their `title`, the Glossary and the Methodology). The scope note stating that Unknown does not mean unsupported is in the footer disclaimer; the legend's link row offers "How scores work" and "Definitions". Interactive status chips with definition tooltips are used in service details. |
+| Header navigation (§5.7, §8) | Collapse navigation into a menu below 768 px | The inline navigation (six links including Statistics) needs about 1 000 px, so the header uses the menu drawer below 1024 px to avoid horizontal scrolling at 768 px. |
+| Distribution bar (§5.6) | Clicking a segment opens the filtered Services page | Segments narrower than 44 px are non-interactive; the adjacent labelled count links open every score selection (as §5.6 allows). |
 | Link checking (§16) | Separate non-blocking workflow | Not added (owner's decision); tracked in `TODO.md`. |
 | Local e2e browser | Playwright browsers | The Playwright suite runs against the locally installed Microsoft Edge (`msedge` channel) by default; `PW_CHANNEL=chromium` uses Playwright's Chromium. |
 
-**Verified locally** (Node 26, Windows on Arm, Microsoft Edge): data checks, Ajv validation, lint, type checking, 98 unit tests, 37 Playwright tests (including axe WCAG 2.2 AA checks in light and dark themes, keyboard flows, responsive overflow at 320–1280 px, error states, and a 500-service performance check of about 20–35 ms per search update), and the production build. Bundle at dataset 1.2.0: initial JavaScript about 157 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB (Inter and JetBrains Mono, Latin), `data/services.json` about 1.19 MB raw and 261 KB gzipped.
+**Verified locally** (Node 26, Windows on Arm, Microsoft Edge): data checks, Ajv validation, lint, type checking, 101 unit tests, 41 Playwright tests (including axe WCAG 2.2 AA checks in light and dark themes, keyboard flows, responsive overflow at 320–1280 px, error states, and a 500-service performance check of about 20–40 ms per search update), and the production build. Bundle at dataset 1.2.0: initial JavaScript about 157 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB (Inter and JetBrains Mono, Latin), `data/services.json` about 1.19 MB raw and 261 KB gzipped.
 
 **Not verified:** manual screen reader testing, usability testing with representative users, a Lighthouse audit and the live deployment (see `TODO.md`).

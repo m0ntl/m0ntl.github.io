@@ -1,11 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+const resultsHeading = (page: Page) => page.getByRole('heading', { level: 2, name: 'Services', exact: true });
+
 const pages = [
-  { name: 'dashboard', hash: '#/', ready: /Showing 203 of 203/ },
+  { name: 'dashboard', hash: '#/', ready: 'Expand all' },
+  { name: 'statistics', hash: '#/statistics', ready: 'All inventoried services (not filtered)' },
   { name: 'service details', hash: '#/services/azure-front-door', ready: 'Readiness by endpoint' },
   { name: 'methodology', hash: '#/methodology', ready: 'Worked examples' },
   { name: 'glossary', hash: '#/glossary', ready: 'Concepts' },
@@ -48,7 +51,9 @@ test('no runtime requests leave the site origin', async ({ page }) => {
     if (!r.url().startsWith('http://localhost:4173/') && !r.url().startsWith('data:')) external.push(r.url());
   });
   await page.goto('/#/');
-  await expect(page.getByText(/Showing 203 of 203/)).toBeVisible();
+  await expect(resultsHeading(page)).toBeVisible();
+  await page.goto('/#/statistics');
+  await expect(page.getByRole('heading', { level: 1, name: 'Statistics' })).toBeVisible();
   await page.goto('/#/methodology');
   await expect(page.getByRole('heading', { level: 1, name: 'Methodology' })).toBeVisible();
   expect(external).toEqual([]);
@@ -64,7 +69,7 @@ test.describe('error states', () => {
     await expect(page.getByRole('link', { name: 'Methodology' }).first()).toBeVisible();
     fail = false;
     await page.getByRole('button', { name: /Retry/ }).click();
-    await expect(page.getByText(/Showing 203 of 203/)).toBeVisible();
+    await expect(resultsHeading(page)).toBeVisible();
   });
 
   test('unsupported schema is reported, not rendered', async ({ page }) => {
@@ -90,7 +95,7 @@ test.describe('error states', () => {
       Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('denied'); } });
     });
     await page.goto('/#/');
-    await expect(page.getByText(/Showing 203 of 203/)).toBeVisible();
+    await expect(resultsHeading(page)).toBeVisible();
     await expect(page.getByText(/Preferences cannot be saved/)).toBeVisible();
   });
 
@@ -121,7 +126,10 @@ test('performance: 500 synthetic services filter and search within 100 ms', asyn
   await page.route('**/data/services.json', (route) => route.fulfill({ json: services }));
   await page.route('**/data/categories.json', (route) => route.fulfill({ json: categories }));
   await page.goto('/#/');
-  await expect(page.getByText(/of 500 services/)).toBeVisible();
+  await page.getByRole('button', { name: 'Open search' }).click();
+  await page.getByLabel('Search services').fill('a');
+  await expect(page.getByText(/of 500 services/).first()).toBeVisible();
+  await page.getByLabel('Search services').fill('');
   const timings = await page.evaluate(async () => {
     const input = document.getElementById('service-search') as HTMLInputElement;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
@@ -155,6 +163,9 @@ test('screenshots for review', async ({ page }) => {
     ['details-key-vault-1440', 1440, 900, '#/services/azure-key-vault', 'light'],
     ['details-windows-server-375', 375, 900, '#/services/windows-server', 'dark'],
     ['zoom-200-640', 640, 450, '#/', 'light'],
+    ['dashboard-search-1440', 1440, 900, '#/?q=front', 'light'],
+    ['statistics-1440', 1440, 900, '#/statistics', 'light'],
+    ['statistics-375', 375, 900, '#/statistics', 'dark'],
   );
   for (const [name, w, h, hash, scheme] of shots) {
     await page.setViewportSize({ width: w, height: h });

@@ -29,8 +29,7 @@ import { categoryIcon, SCORE_ICONS } from '../visual/encodings';
 import { Heatmap } from '../components/Heatmap';
 import { ServiceTable } from '../components/ServiceTable';
 import { FilterPanel } from '../components/Filters';
-import { Summary } from '../components/Summary';
-import { Legend, ScopeNote } from '../components/Legend';
+import { Legend } from '../components/Legend';
 import { ServiceDetails, withoutEndpoint, type PrevNext } from '../components/Details';
 import { MiniBar } from '../components/primitives';
 import {
@@ -40,9 +39,9 @@ import {
   ExportMenu,
   FiltersButton,
   FiltersDrawer,
-  IntroBanner,
   JumpMenu,
   SearchBox,
+  SearchToggle,
   ViewOptions,
   ViewToggle,
 } from '../components/Controls';
@@ -185,19 +184,38 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
   const isTablet = useIsTablet();
   const shortcuts = useShortcutsEnabled();
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchToggleRef = useRef<HTMLButtonElement>(null);
   const filtersBtnRef = useRef<HTMLButtonElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const [panelEl, setPanelEl] = useState<HTMLElement | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [qInput, setQInput] = useState(vs.q);
+  const [searchOpen, setSearchOpen] = useState(() => !!vs.q);
+  const focusSearchOnOpen = useRef(false);
   const [storageNotice, setStorageNotice] = useState(storageUnavailable());
   useStickyHeight(stickyRef);
   useEffect(() => onStorageFailure(() => setStorageNotice(true)), []);
 
   useEffect(() => {
     setQInput((cur) => (cur === vs.q ? cur : vs.q));
+    // A query (typed, or from the URL) always keeps the search field visible.
+    if (vs.q) setSearchOpen(true);
   }, [vs.q]);
+
+  const openSearch = useCallback(() => {
+    if (searchRef.current) searchRef.current.focus();
+    else {
+      focusSearchOnOpen.current = true;
+      setSearchOpen(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (searchOpen && focusSearchOnOpen.current) {
+      focusSearchOnOpen.current = false;
+      searchRef.current?.focus();
+    }
+  }, [searchOpen]);
 
   const terms = useMemo(() => queryTerms(vs.q), [vs.q]);
   const rs = useMemo(() => computeResults(data, idx, vs.q, vs.searchAll, vs.filters), [data, idx, vs.q, vs.searchAll, vs.filters]);
@@ -226,9 +244,10 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
     setQInput(q);
     update({ q });
   };
-  const applyScores = (scores: ScoreKey[]) => {
-    update({ filters: { ...vs.filters, score: scores } }, { push: true });
-    requestAnimationFrame(() => document.getElementById('results-heading')?.scrollIntoView({ block: 'start' }));
+  const closeSearch = () => {
+    if (qInput) onSearch('');
+    setSearchOpen(false);
+    requestAnimationFrame(() => searchToggleRef.current?.focus());
   };
   const clearAll = () => {
     setQInput('');
@@ -349,18 +368,18 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [selected, presentation, close]);
 
-  // "/" focuses search.
+  // "/" opens and focuses search.
   useEffect(() => {
     if (!shortcuts) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e)) return;
       if (pageMode) return;
       e.preventDefault();
-      searchRef.current?.focus();
+      openSearch();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [shortcuts, pageMode]);
+  }, [shortcuts, pageMode, openSearch]);
 
   // ------------------------------------------------ prev / next
   const prevNext: PrevNext | null = useMemo(() => {
@@ -424,7 +443,14 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
     vs.view === 'heatmap' && vs.group === 'category'
       ? data.categories.filter((c) => !vs.filters.category.length || vs.filters.category.includes(c.id)).length - groups.length
       : 0;
-  const tileCount = groups.reduce((n, g) => n + g.services.length, 0);
+
+  const toolbarActions = (
+    <div className="flex flex-wrap items-center gap-2">
+      {!showSidebar && <FiltersButton ref={filtersBtnRef} filters={vs.filters} onClick={() => setDrawerOpen(true)} />}
+      {!showSidebar && vs.view === 'heatmap' && vs.group === 'category' && <JumpMenu groups={groups} onJump={jumpTo} />}
+      <ViewToggle view={vs.view} onChange={(view) => update({ view }, { push: true })} />
+    </div>
+  );
 
   const selectedEntry = selected ? idx.search.get(selected.id) : undefined;
   const details = selected ? (
@@ -455,7 +481,6 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
           <div className="grid gap-2 pt-3">
             <p className="eyebrow lg:hidden">Independent community project</p>
             <h1 className="text-xl font-semibold leading-7 sm:text-2xl xl:text-[1.875rem] xl:leading-9">Azure services post-quantum cryptography readiness</h1>
-            <IntroBanner />
             {invalid.length > 0 && (
               <div role="status" className="card flex flex-wrap items-center gap-2 p-3 text-sm">
                 <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -475,29 +500,25 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
             )}
           </div>
 
-          <div ref={stickyRef} className="sticky z-20 -mx-3 border-b border-line bg-bg px-3 pb-1 pt-2 sm:-mx-4 sm:px-4" style={{ top: 'var(--header-h)' }}>
-            <SearchBox
-              ref={searchRef}
-              value={qInput}
-              onChange={onSearch}
-              onEnter={onSearchEnter}
-              searchAll={vs.searchAll}
-              onSearchAll={(searchAll) => update({ searchAll }, { push: true })}
-              actions={
-                <div className="flex flex-wrap items-center gap-2">
-                  {!showSidebar && <FiltersButton ref={filtersBtnRef} filters={vs.filters} onClick={() => setDrawerOpen(true)} />}
-                  {!showSidebar && vs.view === 'heatmap' && vs.group === 'category' && <JumpMenu groups={groups} onJump={jumpTo} />}
-                  <ViewToggle view={vs.view} onChange={(view) => update({ view }, { push: true })} />
-                </div>
-              }
-            />
-          </div>
-
-          <div className="mt-3 grid gap-3">
-            <Summary selectedScores={vs.filters.score} onApplyScores={applyScores} onShowAll={clearAll} />
-            <a href="#results-heading" className="sr-only-focusable btn self-start" onClick={(e) => { e.preventDefault(); document.getElementById('results-heading')?.focus(); }}>
-              Skip to services results
-            </a>
+          <div ref={stickyRef} className="sticky z-20 -mx-3 mt-2 border-b border-line bg-bg px-3 py-1 sm:-mx-4 sm:px-4" style={{ top: 'var(--header-h)' }}>
+            {searchOpen ? (
+              <SearchBox
+                ref={searchRef}
+                value={qInput}
+                onChange={onSearch}
+                onEnter={onSearchEnter}
+                onClose={closeSearch}
+                searchAll={vs.searchAll}
+                onSearchAll={(searchAll) => update({ searchAll }, { push: true })}
+                actions={toolbarActions}
+              />
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <SearchToggle ref={searchToggleRef} onClick={openSearch} />
+                <div className="flex-1" />
+                {toolbarActions}
+              </div>
+            )}
           </div>
 
           <div className={`mt-3 ${showSidebar ? 'xl:grid xl:grid-cols-[280px_minmax(0,1fr)] xl:gap-6' : ''}`}>
@@ -565,10 +586,7 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
                     <h2 id="results-heading" tabIndex={-1} className="outline-none">
                       Services
                     </h2>
-                    <p className="text-sm text-muted tabular">
-                      {countText}
-                      {vs.view === 'heatmap' && rs.results.length > 0 && vs.group === 'category' && ` · ${formatNumber(tileCount)} tiles`}
-                    </p>
+                    {!browsing && <p className="text-sm text-muted tabular">{countText}</p>}
                     <p className="sr-only" role="status" aria-live="polite">
                       {announce}
                     </p>
@@ -594,17 +612,11 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
                   onRemove={(g, v) => setFilters({ ...vs.filters, [g]: vs.filters[g].filter((x) => x !== v) })}
                   onClearAll={clearAll}
                 />
-                <ScopeNote>
-                  {vs.view === 'heatmap' && rs.results.length > 0 && (
-                    <>
-                      {vs.group === 'category'
-                        ? 'Services can appear in more than one category; totals count each service once.'
-                        : 'Each service appears once, in its readiness score group.'}
-                      {hiddenCategories > 0 && ` ${hiddenCategories} ${hiddenCategories === 1 ? 'category' : 'categories'} hidden (no matching services).`}
-                    </>
-                  )}
-                </ScopeNote>
-                <Legend />
+                {hiddenCategories > 0 && rs.results.length > 0 && (
+                  <p className="text-sm text-muted">
+                    {hiddenCategories} {hiddenCategories === 1 ? 'category' : 'categories'} hidden (no matching services).
+                  </p>
+                )}
                 {vs.view === 'heatmap' && vs.density === 'overview' && rs.results.length > 0 && (
                   <p className="text-sm text-muted">
                     Overview shows only the score symbol. Select a tile to see its name, scope and coverage, or switch to{' '}
@@ -641,6 +653,10 @@ function Dashboard({ selectedId }: { selectedId?: string }) {
                 )}
               </div>
             </section>
+          </div>
+
+          <div className="mt-8">
+            <Legend />
           </div>
         </div>
 

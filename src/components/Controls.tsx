@@ -1,5 +1,4 @@
 import { forwardRef, useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import * as Popover from '@radix-ui/react-popover';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
@@ -18,50 +17,26 @@ import { useReadyData } from '../data/DataContext';
 import { FILTER_GROUPS, activeFilterCount, emptyFilters, type FilterGroupId, type Filters, type GroupBy, type SortKey, type ViewMode, type Group } from '../data/model';
 import type { Density, ViewState } from '../data/urlState';
 import { FilterPanel, GROUP_LABELS, optionLabel } from './Filters';
-import { getItem, setItem } from '../lib/storage';
 import { download, toCsv, toJson } from '../data/export';
 import type { Service } from '../data/types';
 import { useToast } from './Toasts';
 import { categoryIcon } from '../visual/encodings';
+import { Tip } from './primitives';
 
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
-// ---------------------------------------------------------------- intro
-
-export function IntroBanner() {
-  const { idx } = useReadyData();
-  const [dismissed, setDismissed] = useState(() => getItem('local', 'intro-dismissed') === '1');
-  if (dismissed) return null;
-  const s = idx.summary;
-  return (
-    <div className="flex items-start gap-3 rounded-[10px] border border-line bg-surface px-3 py-2 sm:px-4">
-      <p className="min-w-0 flex-1 text-sm sm:text-[0.9375rem]">
-        Based on official Microsoft documentation. Most services ({s.byScore.unknown} of {s.total}) are{' '}
-        <strong>Unknown</strong>: not enough evidence to score, which does not mean unsupported.{' '}
-        <Link to="/methodology" className="link">
-          Methodology
-        </Link>{' '}
-        ·{' '}
-        <Link to="/glossary" className="link">
-          Glossary
-        </Link>
-      </p>
-      <button
-        type="button"
-        className="btn btn-ghost btn-icon -my-2 -mr-2"
-        aria-label="Dismiss introduction"
-        onClick={() => {
-          setItem('local', 'intro-dismissed', '1');
-          setDismissed(true);
-        }}
-      >
-        <X {...ICON} />
-      </button>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- search
+
+/** Collapsed search: a single icon button that expands into the search field. */
+export const SearchToggle = forwardRef<HTMLButtonElement, { onClick: () => void }>(function SearchToggle({ onClick }, ref) {
+  return (
+    <Tip content="Search services (/)">
+      <button ref={ref} id="search-toggle" type="button" className="btn btn-icon" aria-label="Open search" onClick={onClick}>
+        <Search {...ICON} />
+      </button>
+    </Tip>
+  );
+});
 
 export const SearchBox = forwardRef<
   HTMLInputElement,
@@ -69,23 +44,23 @@ export const SearchBox = forwardRef<
     value: string;
     onChange: (v: string) => void;
     onEnter: () => void;
+    onClose: () => void;
     searchAll: boolean;
     onSearchAll: (v: boolean) => void;
     actions?: ReactNode;
   }
->(function SearchBox({ value, onChange, onEnter, searchAll, onSearchAll, actions }, ref) {
+>(function SearchBox({ value, onChange, onEnter, onClose, searchAll, onSearchAll, actions }, ref) {
+  const focusInput = () => (ref as React.RefObject<HTMLInputElement | null>)?.current?.focus();
   return (
     <div className="grid min-w-0 flex-1 gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <label htmlFor="service-search" className="text-sm font-semibold">
-          Search services
-        </label>
-        <span id="search-hint" className="text-xs text-muted">
-          Service, acronym or algorithm, for example “AKS” or “ML-KEM”.
-        </span>
-      </div>
       <div className="flex flex-wrap items-center gap-2">
       <div className="relative min-w-[min(100%,16rem)] flex-1">
+        <label htmlFor="service-search" className="sr-only">
+          Search services
+        </label>
+        <span id="search-hint" className="sr-only">
+          Service, acronym or algorithm, for example “AKS” or “ML-KEM”.
+        </span>
         <Search size={18} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input
           ref={ref}
@@ -95,29 +70,36 @@ export const SearchBox = forwardRef<
           value={value}
           autoComplete="off"
           spellCheck={false}
-          placeholder="e.g. AKS or ML-KEM"
+          placeholder="Service, acronym or algorithm, e.g. AKS or ML-KEM"
           aria-describedby="search-hint"
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
               onEnter();
+            } else if (e.key === 'Escape') {
+              // Handled here so that Escape does not also close an open assessment.
+              e.preventDefault();
+              if (value) onChange('');
+              else onClose();
             }
           }}
         />
-        {value && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon absolute right-0 top-0"
-            aria-label="Clear search"
-            onClick={() => {
+        <button
+          type="button"
+          className="btn btn-ghost btn-icon absolute right-0 top-0"
+          aria-label={value ? 'Clear search' : 'Close search'}
+          onClick={() => {
+            if (value) {
               onChange('');
-              (ref as React.RefObject<HTMLInputElement | null>)?.current?.focus();
-            }}
-          >
-            <X {...ICON} />
-          </button>
-        )}
+              focusInput();
+            } else {
+              onClose();
+            }
+          }}
+        >
+          <X {...ICON} />
+        </button>
       </div>
       {actions}
       </div>
@@ -573,7 +555,7 @@ export function BackToTop() {
       aria-label="Back to top"
       onClick={() => {
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-        document.getElementById('service-search')?.focus({ preventScroll: true });
+        (document.getElementById('service-search') ?? document.getElementById('search-toggle'))?.focus({ preventScroll: true });
       }}
     >
       <ArrowUp {...ICON} />

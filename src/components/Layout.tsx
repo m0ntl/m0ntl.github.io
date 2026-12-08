@@ -5,7 +5,7 @@ import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Check, GitBranch, Keyboard, Menu, Monitor, Moon, Sun, X, Info } from 'lucide-react';
 import { Logo } from './Logo';
 import { ExternalAnchor } from '../lib/markdown';
-import { setShortcutsEnabled, useIsTablet, useShortcutsEnabled, useTheme, type ThemePref } from '../lib/hooks';
+import { setShortcutsEnabled, useIsLarge, useShortcutsEnabled, useTheme, type ThemePref } from '../lib/hooks';
 import { useData } from '../data/DataContext';
 import { formatDate } from '../lib/format';
 
@@ -13,6 +13,7 @@ export const REPO_URL = 'https://github.com/m0ntl/m0ntl.github.io';
 
 const NAV = [
   { to: '/', label: 'Services', end: true },
+  { to: '/statistics', label: 'Statistics' },
   { to: '/methodology', label: 'Methodology' },
   { to: '/glossary', label: 'Glossary' },
   { to: '/about', label: 'About' },
@@ -75,7 +76,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
           </p>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt><kbd className="chip">/</kbd></dt>
-            <dd>Focus Search services</dd>
+            <dd>Open and focus Search services</dd>
             <dt><kbd className="chip">Enter</kbd></dt>
             <dd>In search: open the only matching service</dd>
             <dt><kbd className="chip">←</kbd> <kbd className="chip">→</kbd> <kbd className="chip">↑</kbd> <kbd className="chip">↓</kbd></dt>
@@ -103,7 +104,8 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
 }
 
 export function Header() {
-  const isTablet = useIsTablet();
+  // The inline navigation needs 1024 px; narrower screens use the menu drawer.
+  const inlineNav = useIsLarge();
   const [menuOpen, setMenuOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
   const location = useLocation();
@@ -133,7 +135,7 @@ export function Header() {
         </Link>
         <span className="hidden text-xs font-medium text-muted lg:inline">Independent community project</span>
         <div className="flex-1" />
-        {isTablet ? (
+        {inlineNav ? (
           <nav aria-label="Main" className="flex items-center gap-1">
             {navLinks(false)}
             <ExternalAnchor href={REPO_URL} className="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-medium text-fg hover:bg-accent-subtle">
@@ -145,7 +147,7 @@ export function Header() {
           <Keyboard {...ICON} />
         </button>
         <ThemeMenu />
-        {!isTablet && (
+        {!inlineNav && (
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger className="btn btn-ghost btn-icon" aria-label="Menu">
               <Menu {...ICON} />
@@ -182,6 +184,8 @@ export const DISCLAIMER_P2 =
   'Information is provided for educational and informational purposes only. Cryptographic capabilities and service readiness may change over time. Always verify current product capabilities using official Microsoft documentation before making security or architecture decisions.';
 export const TRADEMARK =
   'Microsoft, Azure, and related product names are trademarks of the Microsoft group of companies.';
+export const SCOPE_NOTE =
+  'Scores describe documented paths, not a guarantee for the whole service. Unknown does not mean unsupported.';
 
 export function Disclaimer() {
   return (
@@ -191,6 +195,9 @@ export function Disclaimer() {
         <p className="font-semibold">Disclaimer</p>
         <p className="mt-1">{DISCLAIMER_P1}</p>
         <p className="mt-2">{DISCLAIMER_P2}</p>
+        <p className="mt-2" data-testid="scope-note">
+          {SCOPE_NOTE}
+        </p>
       </div>
     </div>
   );

@@ -2,14 +2,23 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function ready(page: Page, hash = '#/') {
   await page.goto(`/${hash}`);
-  await expect(page.getByText(/Showing \d+ of \d+ services/)).toBeVisible();
+  await expect(resultsHeading(page)).toBeVisible();
+}
+
+const resultsHeading = (page: Page) => page.getByRole('heading', { level: 2, name: 'Services', exact: true });
+
+async function openSearch(page: Page) {
+  await page.getByRole('button', { name: 'Open search' }).click();
+  const input = page.getByLabel('Search services');
+  await expect(input).toBeFocused();
+  return input;
 }
 
 test.describe('first screen', () => {
-  test('1440 × 900: search and the whole first tile row are visible; search precedes statistics', async ({ page }) => {
+  test('1440 × 900: the search icon and the whole first tile row are visible; no statistics on the dashboard', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page);
-    await expect(page.getByLabel('Search services')).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Open search' })).toBeInViewport();
     const first = page.locator('a.tile').first();
     const box = (await first.boundingBox())!;
     const rowTop = box.y;
@@ -19,19 +28,16 @@ test.describe('first screen', () => {
       expect(b.y).toBeCloseTo(rowTop, 0);
       expect(b.y + b.height).toBeLessThanOrEqual(900);
     }
-    const order = await page.evaluate(() => {
-      const search = document.getElementById('service-search')!;
-      const summary = document.getElementById('summary-heading')!;
-      return search.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING;
-    });
-    expect(order).toBeTruthy();
+    await expect(page.locator('#summary-heading')).toHaveCount(0);
+    await expect(page.getByRole('meter', { name: 'Scoring coverage' })).toHaveCount(0);
     await expect(page.locator('text=Independent community project >> visible=true').first()).toBeVisible();
   });
 
   test('320 × 568: search is visible without scrolling and the page does not scroll horizontally', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await ready(page);
-    await expect(page.getByLabel('Search services')).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Open search' })).toBeInViewport();
+    await expect(await openSearch(page)).toBeInViewport();
     await expect(page.locator('text=Independent community project >> visible=true').first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -50,7 +56,7 @@ test.describe('first screen', () => {
 });
 
 test.describe('search and details', () => {
-  test('/ focuses search; a query keeps matching tiles and highlights the match; selecting opens the docked panel', async ({ page }) => {
+  test('/ opens and focuses search; a query keeps matching tiles and highlights the match; selecting opens the docked panel', async ({ page }) => {
     await ready(page);
     await page.keyboard.press('/');
     await expect(page.getByLabel('Search services')).toBeFocused();
@@ -67,7 +73,7 @@ test.describe('search and details', () => {
 
   test('Enter in search opens the only match', async ({ page }) => {
     await ready(page);
-    await page.getByLabel('Search services').fill('Azure Kubernetes Service (AKS)');
+    await (await openSearch(page)).fill('Azure Kubernetes Service (AKS)');
     await expect(page.getByText(/Showing 1 of 203 services/)).toBeVisible();
     await page.getByLabel('Search services').press('Enter');
     await expect(page.getByRole('heading', { name: 'Azure Kubernetes Service (AKS)', level: 2 })).toBeVisible();
@@ -76,8 +82,8 @@ test.describe('search and details', () => {
   test('search edits replace history; Back returns to the previous page', async ({ page }) => {
     await page.goto('/#/about');
     await page.getByRole('link', { name: 'Services', exact: true }).first().click();
-    await expect(page.getByText(/Showing 203 of 203/)).toBeVisible();
-    await page.getByLabel('Search services').pressSequentially('front');
+    await expect(resultsHeading(page)).toBeVisible();
+    await (await openSearch(page)).pressSequentially('front');
     await expect(page).toHaveURL(/q=front/);
     await page.goBack();
     await expect(page).toHaveURL(/#\/about$/);
@@ -140,7 +146,7 @@ test.describe('search and details', () => {
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: 'Virtual Machines' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to services' }).first().click();
-    await expect(page.getByText(/Showing 203 of 203/)).toBeVisible();
+    await expect(resultsHeading(page)).toBeVisible();
   });
 
   test('provider link outside the current results, then back to the originating assessment', async ({ page }) => {
@@ -160,6 +166,32 @@ test.describe('search and details', () => {
     const link = page.locator('article a[target="_blank"]', { hasText: 'TLS key exchange policy' }).first();
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(link).toHaveAttribute('href', /^https:\/\/learn\.microsoft\.com\//);
+  });
+});
+
+test.describe('search toggle and statistics', () => {
+  test('Escape clears, then closes search and returns focus to the icon', async ({ page }) => {
+    await ready(page);
+    const input = await openSearch(page);
+    await input.fill('front');
+    await expect(page.getByText(/Showing \d+ of 203 services/)).toBeVisible();
+    await input.press('Escape');
+    await expect(input).toHaveValue('');
+    await expect(page.getByText(/Showing \d+ of 203 services/)).toHaveCount(0);
+    await input.press('Escape');
+    await expect(page.getByLabel('Search services')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Open search' })).toBeFocused();
+  });
+
+  test('a statistic on the Statistics page opens the filtered services', async ({ page }) => {
+    await page.goto('/#/');
+    await page.getByRole('link', { name: 'Statistics', exact: true }).first().click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Statistics' })).toBeVisible();
+    await expect(page.getByRole('meter', { name: 'Scoring coverage' })).toBeVisible();
+    await page.getByRole('link', { name: /Requiring configuration/ }).click();
+    await expect(page).toHaveURL(/#\/\?score=(4,3|3,4)$/);
+    await expect(page.getByRole('button', { name: /Remove filter Score: 3/ })).toBeVisible();
+    await expect(page.getByText(/Showing 7 of 203 services/)).toBeVisible();
   });
 });
 
@@ -188,7 +220,7 @@ test.describe('mobile filters drawer', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await ready(page);
     await expect(page.locator('a.tile')).toHaveCount(0);
-    await page.getByLabel('Search services').fill('front door');
+    await (await openSearch(page)).fill('front door');
     await expect(page.locator('a.tile[data-service-id="azure-front-door"]').first()).toBeVisible();
     await page.getByLabel('Search services').fill('');
     await expect(page.locator('a.tile')).toHaveCount(0);

@@ -20,21 +20,46 @@ describe('dashboard', () => {
   it('renders 284 tiles for 203 unique services and shows unique-service counts', async () => {
     const data = realDataset();
     renderAt('#/');
-    await screen.findByText(/Showing 203 of 203 services/);
+    await screen.findByRole('heading', { level: 2, name: 'Services' });
     const tiles = document.querySelectorAll('a.tile');
     expect(tiles.length).toBe(data.categories.reduce((n, c) => n + c.serviceIds.length, 0));
     expect(new Set([...tiles].map((t) => t.getAttribute('data-service-id'))).size).toBe(data.services.length);
   });
 
-  it('shows the persistent scope note and the unfiltered summary label', async () => {
+  it('keeps the dashboard minimal: no intro, statistics or coverage; the scope note is in the footer disclaimer', async () => {
     renderAt('#/');
-    expect(await screen.findByTestId('scope-note')).toHaveTextContent('Unknown does not mean unsupported');
-    expect(screen.getByRole('heading', { name: 'All inventoried services (not filtered)' })).toBeInTheDocument();
+    await screen.findByRole('heading', { level: 2, name: 'Services' });
+    expect(screen.queryByText(/Based on official Microsoft documentation/)).toBeNull();
+    expect(screen.queryByRole('heading', { name: /All inventoried services/ })).toBeNull();
+    expect(screen.queryByRole('meter', { name: 'Scoring coverage' })).toBeNull();
+    expect(screen.queryByText(/Showing 203 of 203/)).toBeNull();
+    expect(within(screen.getByRole('contentinfo')).getByTestId('scope-note')).toHaveTextContent('Unknown does not mean unsupported');
+    const legend = screen.getByRole('button', { name: /Legend/ });
+    expect(legend).toHaveAttribute('aria-expanded', 'false');
+    expect(legend.compareDocumentPosition(document.querySelector('a.tile')!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it('search is collapsed to an icon until opened, and stays open for a URL query', async () => {
+    renderAt('#/');
+    await screen.findByRole('heading', { level: 2, name: 'Services' });
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open search' }));
+    const input = await screen.findByRole('searchbox', { name: 'Search services' });
+    await waitFor(() => expect(input).toHaveFocus());
+    fireEvent.click(screen.getByRole('button', { name: 'Close search' }));
+    await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Open search' })).toBeInTheDocument();
+  });
+
+  it('opens search for a query in the URL and shows the narrowed count', async () => {
+    renderAt('#/?q=front%20door');
+    expect(await screen.findByRole('searchbox', { name: 'Search services' })).toHaveValue('front door');
+    expect(screen.getByText(/Showing \d+ of 203 services/)).toBeInTheDocument();
   });
 
   it('shows coverage on numeric-score tiles and never renders Unknown as red or unsupported', async () => {
     renderAt('#/');
-    await screen.findByText(/Showing 203/);
+    await screen.findByRole('heading', { level: 2, name: 'Services' });
     const fd = document.querySelector('a.tile[data-service-id="azure-front-door"]')!;
     expect(fd).toHaveAttribute('data-score', '5');
     expect(fd.textContent).toMatch(/Score based on 1 of 4 relevant endpoints/);
@@ -54,7 +79,7 @@ describe('dashboard', () => {
     const fd = data.services.find((s) => s.id === 'azure-front-door')!;
     fd.pqc.score = { ...fd.pqc.score, state: 'scored', value: 2 };
     renderAt('#/', data);
-    await screen.findByText(/Showing 203/);
+    await screen.findByRole('heading', { level: 2, name: 'Services' });
     const tile = document.querySelector('a.tile[data-service-id="azure-front-door"]')!;
     expect(tile).toHaveAttribute('data-score', '2');
     expect(tile.getAttribute('aria-label')).toContain('Azure Front Door, 2, Partial');
@@ -154,6 +179,15 @@ describe('service details', () => {
 });
 
 describe('content pages', () => {
+  it('statistics page shows the unfiltered summary and scoring coverage, linking to filtered services', async () => {
+    renderAt('#/statistics');
+    expect(await screen.findByRole('heading', { name: 'All inventoried services (not filtered)' })).toBeInTheDocument();
+    const s = realDataset().services;
+    const unknown = s.filter((x) => x.pqc.score.state === 'unknown').length;
+    const link = screen.getByRole('link', { name: new RegExp(`^${unknown}\\s*Unknown readiness`) });
+    expect(link).toHaveAttribute('href', '#/?score=unknown');
+    expect(screen.getByRole('meter', { name: 'Scoring coverage' })).toBeInTheDocument();
+  });
   it('footer shows the disclaimer and trademark notice', async () => {
     renderAt('#/about');
     await screen.findByRole('heading', { level: 1, name: 'About PQC-Azure' });

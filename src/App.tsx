@@ -13,6 +13,7 @@ import type { Dataset } from './data/types';
 const MethodologyPage = lazy(() => import('./pages/Methodology'));
 const GlossaryPage = lazy(() => import('./pages/Glossary'));
 const AboutPage = lazy(() => import('./pages/About'));
+const StatisticsPage = lazy(() => import('./pages/Statistics'));
 
 const isDashboardPath = (p: string) => p === '/' || p.startsWith('/services/');
 
@@ -71,6 +72,7 @@ function Shell() {
           <Routes>
             <Route path="/" element={<DashboardRoute />} />
             <Route path="/services/:id" element={<DashboardRoute />} />
+            <Route path="/statistics" element={<StatisticsPage />} />
             <Route path="/methodology" element={<MethodologyPage />} />
             <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/about" element={<AboutPage />} />

@@ -8,11 +8,11 @@ Deferred work and known limitations of PQC-Azure. Numbers are for dataset 1.2.0 
 
 ## Unknown services and coverage gaps
 
-- [ ] Reduce Unknown scores with new official Microsoft evidence (never by guessing). **157 of 203 services are Unknown**; 34 have a numeric score and 12 are Not applicable, so scoring coverage is 34 ÷ 191 ≈ 18 %.
-- [ ] 416 of 489 endpoints are `not-documented`. Each is a candidate for re-checking the official documentation.
-- [ ] 33 of the 34 numeric service scores rest on incomplete endpoint coverage (for example Azure Front Door and Virtual Machines: 1 of 4 relevant endpoints scored).
-- [ ] Two endpoints have post-quantum evidence that cannot be scored because availability or enablement is not stated: Azure Key Vault "Data-plane key operations" (ML-DSA via a prerelease SDK; AES-256 enablement not stated) and Windows Server "Active Directory Certificate Services (AD CS)" (ML-DSA certificates). Re-check when Microsoft documents availability and enablement.
-- [ ] Every listed service is Unknown in these categories: Databases (15), Integration (7), Migration (6), Virtual desktop infrastructure (3), Media (1) and Mixed reality (1). Counts are category listings; a service can be listed in several categories.
+- [ ] Reduce Unknown scores with new official Microsoft evidence (never by guessing). **151 of 196 services are Unknown**; 32 have a numeric score and 13 are Not applicable, so scoring coverage is 32 ÷ 183 ≈ 17 %.
+- [ ] 399 of 469 endpoints are `not-documented`. Each is a candidate for re-checking the official documentation.
+- [ ] 31 of the 32 numeric service scores rest on incomplete endpoint coverage (for example Azure Front Door and Virtual Machines: 1 of 4 relevant endpoints scored).
+- [ ] One endpoint has post-quantum evidence that cannot be scored because availability or enablement is not stated: Azure Key Vault "Data-plane key operations" (ML-DSA via a prerelease SDK; AES-256 enablement not stated). Re-check when Microsoft documents availability and enablement.
+- [ ] Every listed service is Unknown in these categories: Databases (14), Integration (7), Migration (6), Virtual desktop infrastructure (3), Media (1) and Mixed reality (1). Counts are category listings; a service can be listed in several categories.
 
 ## Data-model gaps
 
@@ -22,7 +22,7 @@ These ideas from earlier drafts are not modelled in the data (Design.md §7, "Id
 - [ ] Aliases (abbreviations and former names exist only inside service names).
 - [ ] Structured configuration steps (GA, Preview, Announced, complexity). Today only algorithm `availability`/`enablement` and the endpoint `notes` describe configuration.
 - [ ] Regional notes (including sovereign clouds), version dependencies and announcements. This information is currently only inside verbatim text.
-- [ ] An excluded-services page and `data/excluded-services.json`, **only if** the data ever excludes a service. Today no service is excluded: all 203 cataloged services are in the heatmap, including the 12 Not applicable ones.
+- [ ] An excluded-services page and `data/excluded-services.json`, **only if** the data ever excludes a service. Today no service is excluded: all 196 cataloged services are in the heatmap, including the 13 Not applicable ones.
 
 ## Possible duplicate catalog entries
 

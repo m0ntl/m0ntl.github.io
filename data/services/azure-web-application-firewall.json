@@ -59,22 +59,18 @@
     "status": "pq-hybrid-documented",
     "summary": "WAF has no PQC statements of its own; hybrid ML-KEM (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) is documented only for the Azure Front Door Standard/Premium host that WAF policies attach to; Application Gateway for Containers documents classical curves only; Application Gateway WAF not documented.",
     "score": {
-      "state": "scored",
-      "value": 2,
-      "basis": "derived",
-      "rationale": "Derived from 2 of 4 relevant endpoints with documented evidence (endpoint scores 5, 1). 2 other endpoints are not documented or not scorable and not counted. A mix of quantum-safe and classical-only paths is capped at 2 (partial).",
+      "state": "not-applicable",
+      "basis": "curated",
+      "rationale": "WAF is a policy feature that runs inside Azure Front Door, Application Gateway and Application Gateway for Containers; it has no network endpoint or TLS channel of its own, so quantum readiness is determined entirely by the host service, which is scored as its own service.",
       "coverage": {
         "scored": 2,
         "relevant": 4
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 4,
-      "exposure": "internet-facing",
-      "impact": "high",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Internet-facing (3) with high impact (2): 3 + 2 - 1 = 4."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [

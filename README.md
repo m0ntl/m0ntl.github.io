@@ -7,7 +7,7 @@
 
 ## What it shows
 
-The site covers all 203 services of the Azure products catalog (21 categories, 489 assessed endpoints, dataset 1.2.0). Readiness is assessed per endpoint (a communication path or cryptographic operation) and summarized as a stored score from 5 (ready by default) to 0 (not possible), plus **Unknown** (not enough evidence to score, which is not "unsupported") and **Not applicable**. Most services (157 of 203) are Unknown because the examined documentation does not mention PQC. Every assessment links to the official Microsoft pages it is based on. The rules are in [METHODOLOGY.md](./METHODOLOGY.md) and on the site's Methodology page.
+The site covers all 196 services of the Azure products catalog (21 categories, 469 assessed endpoints, dataset 1.2.0). Readiness is assessed per endpoint (a communication path or cryptographic operation) and summarized as a stored score from 5 (ready by default) to 0 (not possible), plus **Unknown** (not enough evidence to score, which is not "unsupported") and **Not applicable**. Most services (151 of 196) are Unknown because the examined documentation does not mention PQC. Every assessment links to the official Microsoft pages it is based on. The rules are in [METHODOLOGY.md](./METHODOLOGY.md) and on the site's Methodology page.
 
 Features: search (names, abbreviations in names, endpoint titles and algorithm names, optionally all text), category, score and technical filters with disjunctive counts, heatmap in three densities grouped by category or score, table view, service details with endpoint cards, algorithm records and sources, shareable URLs for every view, CSV and JSON export, light/dark/system themes, keyboard navigation and screen-reader support.
 
@@ -69,7 +69,7 @@ One-time setup: set **Settings → Pages → Source** to **GitHub Actions**. Do 
 
 The data in [data/](./data/) is the source of truth; the website only displays it and never recomputes scores, statuses or criticality. At build time, [scripts/vite-plugin-pqc-data.ts](./scripts/vite-plugin-pqc-data.ts) validates every file with Ajv, copies the JSON files into `dist/data/` and writes `dist/data/services.json`, all service records unchanged in one array (a build artifact, not committed). The browser loads `meta.json`, `categories.json` and `services.json`, checks the schema major version, and builds its indexes once ([src/data/model.ts](./src/data/model.ts)). Labels and definitions come from `meta.json` vocabularies.
 
-Sizes at dataset 1.2.0: `services.json` is about 1.19 MB raw and **about 261 KB gzipped**; the initial JavaScript is about 157 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB.
+Sizes at dataset 1.2.0: `services.json` is about 1.15 MB raw and **about 252 KB gzipped**; the initial JavaScript is about 156 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB.
 
 See [data/README.md](./data/README.md) for the data model, vocabulary and validation.
 

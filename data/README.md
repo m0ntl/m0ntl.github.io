@@ -4,14 +4,13 @@
 data/
   meta.json                 dataset info, provenance text, shared references, vocabularies (labels)
   categories.json           21 catalog categories: id, name, order, ordered serviceIds
-  services/<id>.json        one self-contained record per service (203)
+  services/<id>.json        one self-contained record per service (196)
   schema/
     service.schema.json     service record
     categories.schema.json
     meta.schema.json
   MIGRATION-REPORT.md       completeness report, ambiguities, assumptions
 tools/
-  migrate_services_md.py    one-off, reproducible converter (reads services.md only)
   compute_scores.py         computes the 0-5 quantum-readiness scores and writes them into services/*.json
   score_overrides.json      curated score exceptions (with rationale) that the rules can't express
   compute_criticality.py    computes the 0-5 quantum-readiness criticality of every service (pqc.criticality)
@@ -24,7 +23,7 @@ This layout follows the repository's [Design.md](../Design.md) §12 (`data/servi
 
 ## 1. What the source contains
 
-`services.md` has three views of the same 203 services:
+`services.md` had three views of the same 203 services (three of them were removed after the migration, leaving 200, and four more later, leaving 196; see [MIGRATION-REPORT.md](./MIGRATION-REPORT.md)):
 
 1. **Catalog** – 21 categories, 284 listings (66 services appear in 2–4 categories, with an optional `*(Preview)*` marker and sometimes a category-specific description).
 2. **Summary table** – one overall PQC status per service.
@@ -118,7 +117,7 @@ Every service carries `pqc.criticality`: **how important it is that the service 
 | `basis` | `derived` (computed from the factors, or from a not-applicable readiness score) or `curated` (a `not-applicable` entry in `tools/criticality_factors.json`). |
 | `rationale` | Always present: the arithmetic plus the optional per-service `note` from the factors file. |
 
-Not applicable is derived automatically when the service's readiness score is not applicable (12 services: no cryptographic channel of its own, retired or pass-through such as DDoS Protection and Load Balancer; they must have no factors entry) and curated for `sdks` (a client library with no channel of its own). Current distribution of the 203 services (criticality version `meta.dataset.criticalityVersion`): 5 × 7, 4 × 32, 3 × 85, 2 × 51, 1 × 15, 0 × 0, not applicable × 13. Value 0 is reserved (internal with low impact). Bump `criticalityVersion` when the rules or factor definitions change.
+Not applicable is derived automatically when the service's readiness score is not applicable (13 services: no cryptographic channel of its own, retired or pass-through such as DDoS Protection, Load Balancer and Web Application Firewall; they must have no factors entry) and curated for `sdks` (a client library with no channel of its own). Current distribution of the 196 services (criticality version `meta.dataset.criticalityVersion`): 5 × 7, 4 × 29, 3 × 82, 2 × 49, 1 × 15, 0 × 0, not applicable × 14. Value 0 is reserved (internal with low impact). Bump `criticalityVersion` when the rules or factor definitions change.
 
 ## 4. Examples
 
@@ -164,7 +163,7 @@ PQ inherited from another service (`azure-web-application-firewall`): `"provider
 
 Mixed (`virtual-machine-scale-sets`): `"readiness": { "status": "mixed", "parts": [ { "scope": "platform channels", "status": "not-applicable" }, { "scope": "hybrid VPN/ExpressRoute", "status": "not-documented" } ] }`.
 
-Planned vs current (`windows-server`, AD CS): `ML-DSA` → `availability: "available"`, `standard: "FIPS 204"`; `ML-KEM`, `Composite ML-DSA`, `Composite ML-KEM` → `availability: "planned"`.
+Planned vs current: an item documented as available has `availability: "available"` (for example `MLDsa44`, `MLDsa65`, `MLDsa87` in `azure-key-vault`), and an item that Microsoft documents only as a future capability has `availability: "planned"`. No record currently has a `planned` item; the schema, vocabulary and UI support it.
 
 Sources distinguish pages that support a finding from pages the author only reviewed: `{ "title", "url", "role": "cited" | "checked" }`.
 
@@ -210,9 +209,9 @@ const withPrivateLink = services.filter(s => ['supported', 'conditional'].includ
 const statusCounts = Object.groupBy(services, s => s.pqc.status);
 ```
 
-- **Heatmap tile colour:** use `service.pqc.score` (`state` + `value`): 0-5 map to the colours in Design.md §5.3, `unknown` to the hatched gray, `not-applicable` to the neutral "not applicable" style. Show `coverage` visibly next to numeric scores, including on tiles: "Score based on 2 of 5 relevant endpoints", with remaining endpoints labelled unscored. Review is not the same as a numeric score; 33 of 34 numeric service scores have incomplete endpoint coverage at dataset 1.2.0. Never describe score 5 as whole-service certification. `service.pqc.status` remains the source's rollup; keep its values visually distinct and never merge `not-documented` with `classical-only-documented` or `not-applicable`. Never compute scores in the browser; they are already in the JSON.
+- **Heatmap tile colour:** use `service.pqc.score` (`state` + `value`): 0-5 map to the colours in Design.md §5.3, `unknown` to the hatched gray, `not-applicable` to the neutral "not applicable" style. Show `coverage` visibly next to numeric scores, including on tiles: "Score based on 2 of 5 relevant endpoints", with remaining endpoints labelled unscored. Review is not the same as a numeric score; 31 of 32 numeric service scores have incomplete endpoint coverage at dataset 1.2.0. Never describe score 5 as whole-service certification. `service.pqc.status` remains the source's rollup; keep its values visually distinct and never merge `not-documented` with `classical-only-documented` or `not-applicable`. Never compute scores in the browser; they are already in the JSON.
 - **Unknown is not always undocumented:** Azure Key Vault has PQ signature/symmetric evidence but cannot be scored because availability/enablement are insufficiently specified. Content Delivery Network has a curated Unknown service score despite a scored endpoint for a separate migration target. Show the stored rationale, summary and endpoint qualifications, not a blanket "no PQ documentation" explanation. Site-wide scoring coverage is numeric service scores divided by services with a relevant score, not the percentage reviewed or quantum-safe.
-- **Categories:** a service has no primary category; 66 of the 203 services are listed in 2-4 categories (284 listings). A category-based heatmap therefore shows a service in each of its categories, and every other count must be of unique services (Design.md §5.8). `categories.json` has no icon field; the frontend maps category ids to icons (Design.md §5.6).
+- **Categories:** a service has no primary category; 65 of the 196 services are listed in 2-4 categories (276 listings). A category-based heatmap therefore shows a service in each of its categories, and every other count must be of unique services (Design.md §5.8). `categories.json` has no icon field; the frontend maps category ids to icons (Design.md §5.6).
 - **Criticality:** `service.pqc.criticality` (`state` + `value` 0-5, plus `exposure`, `impact`, `rationale`) is a separate dimension from readiness. Do not use score colours for it (Design.md §5.1); show it as a distinct badge, sort or filter column once the deferred prioritization feature (Design.md §18) is built, and never compute it in the browser. The first website release does not display it.
 - **Detail view:** show `endpoints[]` as the PQC table; link `provider.serviceId` to the other service while preserving navigation context. Keep the score rationale, summary, endpoint qualifiers and limitations visible within their expanded section. Endpoint `sources` with `role === 'cited'` support the recorded finding, not necessarily PQ support; show `checked` separately ("reviewed, no PQC content found") and preserve `sourcesNote`. Service connectivity sources have no Cited/Checked role; resolve shared references and otherwise show their URL and any note without inventing a title or role.
 - **Long-content layout:** Comfortable tiles show full wrapping service names. Endpoint titles reach 282 characters, and one endpoint contains 10 structured algorithm items in dataset 1.2.0. In narrow components (including desktop details panels), stack labelled algorithm records instead of compressing a wide table; keep each item's function, availability, enablement and full note together. Secondary description/connectivity prose may collapse, but notes and scoring limitations must not be independently clamped (Design.md §5.10/§5.13).

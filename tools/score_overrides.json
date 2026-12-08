@@ -9,6 +9,10 @@
       "state": "not-applicable",
       "rationale": "Private Link does not change the encryption of the underlying service, so quantum readiness is determined entirely by the target service and a score for Private Link itself is not meaningful."
     },
+    "azure-web-application-firewall": {
+      "state": "not-applicable",
+      "rationale": "WAF is a policy feature that runs inside Azure Front Door, Application Gateway and Application Gateway for Containers; it has no network endpoint or TLS channel of its own, so quantum readiness is determined entirely by the host service, which is scored as its own service."
+    },
     "content-delivery-network": {
       "state": "unknown",
       "rationale": "The only documented post-quantum path belongs to the Azure Front Door Standard/Premium migration target, a separate product. No PQC is documented for Azure CDN (classic) endpoints, so the service itself cannot be scored."

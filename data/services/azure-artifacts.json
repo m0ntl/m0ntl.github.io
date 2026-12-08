@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-artifacts",
   "name": "Azure Artifacts",
   "categories": [
     "devops"
   ],
-  "description": "Create, host, and share packages with your team.",
+  "description": "Azure DevOps package management service that hosts feeds for NuGet, npm, Maven, Python, Cargo and Universal Packages and can proxy public package registries as upstream sources.",
   "url": "https://azure.microsoft.com/en-us/products/devops/artifacts/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Part of Azure DevOps Services (SaaS). Reached over HTTPS 443 at `dev.azure.com`/`*.dev.azure.com` and legacy `{org}.visualstudio.com` (`{org}.pkgs.visualstudio.com`). Firewall allowlist for Artifacts: `*.blob.core.windows.net`, `*.visualstudio.com`, `*.dedup.microsoft.com`, plus the `Storage.{region}` service-tag IPs for the org's geography; NuGet needs `*.azurewebsites.net`, `*.nuget.org`. Azure DevOps doesn't natively support IP allowlisting in its settings (do it at your firewall/proxy). No private-only mode documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (Azure DevOps is not in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable to the SaaS service; Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Outbound (client→Azure DevOps) IPv4: 150.171.22.0/24, 150.171.23.0/24, 150.171.73.0/24–150.171.76.0/24; IPv6 2620:1ec:50::/48, 2620:1ec:51::/48, 2603:1061:10::/48 (service tags not supported for outbound). Inbound (Azure DevOps→your network, e.g. service hooks) per-region IP list or `AzureDevOps` service tag. ExpressRoute: allow listed /32 addresses for inbound and outbound. Microsoft Entra Conditional Access (incl. IP restrictions) is enforced for sign-in."
-    }
-  },
-  "caveats": "`AzureDevOps` tag doesn't apply to Microsoft-hosted agents (allow whole geography, or use Managed DevOps Pools / VMSS agents).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/accounts/change-application-access-policies"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - Azure DevOps docs say only \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",

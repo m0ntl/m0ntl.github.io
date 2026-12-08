@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-virtual-wan",
   "name": "Azure Virtual WAN",
   "categories": [
     "networking"
   ],
-  "description": "Optimize and automate branch to branch connectivity through Azure.",
+  "description": "Networking service that provides Microsoft-managed virtual hubs connecting branches, remote users, virtual networks and on-premises sites through site-to-site VPN, point-to-site VPN, ExpressRoute and hub routing.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-wan/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "The virtual hub router has public IPs with opened ports used only by Azure's SDN/management platform (certificate-authenticated; documented as not a VNet security exposure). Hub VPN gateways (active-active, up to 1,000 connections/hub, 4 links/connection, 2 IPsec tunnels per link) have public IPs for S2S/P2S; ExpressRoute gateways provide private connectivity. Virtual WAN resource is regional ARM, hubs are global concept."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Virtual WAN itself isn't a PE target. Private endpoints in any spoke VNet connected to a hub are reachable by all VNets/branches in the same Virtual WAN (max 4,000 private endpoints per hub; high-scale PE not supported); stateful flows – scale-out/maintenance can reset flows (recommend TCP timeouts 15-30 s; pre-scale hub router; ExpressRoute sends TCP RST). Scale-unit changes may affect PE connectivity."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Virtual hub is a Microsoft-managed VNet (min /24 hub address space, /23+ recommended, /22 with Azure Firewall; can't be modified after creation; no IPv6 in hub/gateways). Spoke VNets connect via hub VNet connection (can't have their own virtual network gateway or Route Server). Azure Bastion can't be deployed in the hub (spoke + IP-based connection). Azure Firewall in hub = secured virtual hub (Firewall Manager); NVAs and SD-WAN partner integration in hub."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Branch connectivity via S2S VPN/SD-WAN partners, P2S (OpenVPN/IKEv2/Entra ID), ExpressRoute; hub-to-hub full mesh in Standard Virtual WAN (Basic hubs not meshed); NAT-T supported; default route only propagates if learned (firewall/forced tunnel). Virtual Network Manager can onboard spokes at scale."
-    }
-  },
-  "caveats": "Basic vs Standard Virtual WAN types; hub address space immutable; no IPv6 in hub; spoke can't have gateways.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-wan/howto-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network-manager/faq"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "No PQC documented; hub VPN gateways document only classical IKE/IPsec DH groups (custom policies: MODP 14/24, ECP256/384; default policies also use DH Group 2), and ExpressRoute MACsec/IPsec options are documented without PQ algorithms.",

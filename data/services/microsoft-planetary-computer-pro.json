@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-planetary-computer-pro",
   "name": "Microsoft Planetary Computer Pro",
   "categories": [
     "ai-machine-learning",
     "analytics"
   ],
-  "description": "Unify geospatial data with enterprise AI and analytics to enhance business decisions.",
+  "description": "Geospatial data service that ingests, catalogs and serves geospatial datasets through a GeoCatalog resource with STAC-based APIs and map tiling and visualization.",
   "url": "https://azure.microsoft.com/en-us/products/planetary-computer-pro",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. A GeoCatalog resource is reached at `https://{name}.{region}.geocatalog.spatio.azure.com` (US Gov: `...geocatalog.spatio.azure.us`) with Microsoft Entra auth (scope `https://geocatalog.spatio.azure.com/.default`); data-plane access to collection data uses SAS tokens issued by the catalog. In the Networking tab at creation, \"Only **Enable public access from all networks** option is supported in Preview.\" No IP firewall / disable-public-access option documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (docs state only public access from all networks is supported in preview)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Docs show fronting the GeoCatalog with an Azure API Management proxy (APIM gateway `*.azure-api.net` → GeoCatalog endpoint, using managed-identity auth) as a pattern for restricting what callers can reach. Ingestion reads from customer Azure Blob Storage using a user-assigned managed identity or SAS tokens (storage firewall/private-storage behavior not documented). No service tag for it appears in the Service Tags list."
-    }
-  },
-  "caveats": "Networking features are limited to public access in Preview (per deploy doc). Separate US Government endpoints.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/planetary-computer/deploy-geocatalog-resource"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/planetary-computer/us-government-cloud-support"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/planetary-computer/create-api-proxy-geocatalog"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/planetary-computer/set-up-ingestion-credentials-managed-identity"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - official docs describe only a public HTTPS GeoCatalog endpoint (Entra ID/SAS) and say nothing about TLS versions or PQC.",

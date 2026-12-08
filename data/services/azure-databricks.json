@@ -1,66 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-databricks",
   "name": "Azure Databricks",
   "categories": [
     "ai-machine-learning",
     "analytics"
   ],
-  "description": "Design AI with Apache Spark™-based analytics.",
+  "description": "Analytics platform based on Apache Spark, run on Azure, for data engineering, data science, machine learning and SQL analytics in collaborative workspaces.",
   "url": "https://azure.microsoft.com/en-us/products/databricks/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Workspace/account endpoints are on `azuredatabricks.net` (DNS zone value in [DNS]); default allows connections from any IP. Controls: workspace IP access lists (Premium plan; allow/block lists, REST-only config; account console max 1000 IP/CIDR values), context-based ingress controls (recommended primary method), and \"public network access\" can be disabled when front-end Private Link is used (fully private mode). IP access lists apply only to public-IP requests, not Private Link traffic."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported (`Microsoft.Databricks/workspaces`). Three modes: inbound/front-end (users→workspace; sub-resources `databricks_ui_api` and `browser_authentication`, plus `general_access` for account-level/custom URL), classic back-end (classic compute→control plane; `databricks_ui_api`), and outbound/serverless (private endpoint rules in a Network Connectivity Configuration, NCC). Private DNS zone `privatelink.azuredatabricks.net` (Gov: `privatelink.databricks.azure.us`). Prerequisites: Premium plan; front-end/back-end also need VNet injection + secure cluster connectivity (SCC). Limits: NCC attachable to 50 workspaces/region, 20 NCCs/region/account, 100 PEs/region. One `browser_authentication` endpoint per region and private DNS zone (deleting its host workspace breaks web login for others). Inbound Private Link for performance-intensive services (Zerobus Ingest, Lakebase Autoscaling) is Public Preview; \"billing workspace\" selection for NCC PEs is Public Preview."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Classic compute plane is VNet-injectable: two dedicated subnets (host/\"public\" and container/\"private\"), delegated to `Microsoft.Databricks/workspaces`, /26 or larger (VNet /16–/24), same region and subscription as the workspace, can't be shared across workspaces or host other Azure resources, CIDR can't be changed after deploy; NSG rules auto-managed through delegation (use unique NSG per workspace). Serverless compute plane runs in Databricks-managed network and connects via NCC. [VNI] marks Databricks \"dedicated subnet: No (recommended)\", while the Databricks article says subnets can't be shared or hold other resources."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "VNet injection lets you use service endpoints or private endpoints to Azure services. Serverless compute connects to Azure Storage using service endpoints when no PE is configured (identified by service tag `AzureDatabricksServerless[.region]`; storage must be onboarded to a network security perimeter – subnet-ID allow-listing of serverless no longer works, returns 403). Databricks workspace itself: no `Microsoft.*` service endpoint listed in [SE]."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureDatabricks` (Both, not regional). Secure cluster connectivity (outbound-only, no open inbound ports); UDRs/NVA inspection; VNet peering; on-prem via VPN/ExpressRoute; serverless egress control network policies; NAT gateway recommended for stable egress (after 2026-03-31 new VNets need explicit outbound method)."
-    }
-  },
-  "caveats": "Networking costs for serverless→customer resources and cross-region egress; some features Premium only; regional feature availability page exists (\"Networking feature availability by region\").",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/databricks/security/network/"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databricks/security/network/classic/vnet-inject"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databricks/security/network/concepts/privatelink-concepts"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databricks/security/network/front-end/ip-access-list"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databricks/security/network/serverless-network-security/"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databricks/security/network/serverless-network-security/serverless-private-link"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "VNI"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; TLS 1.3 is documented only for the optional intra-cluster worker-to-worker encryption; other endpoints lack protocol statements.",

@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-test-plans",
   "name": "Azure Test Plans",
   "categories": [
     "devops"
   ],
-  "description": "Test and ship confidently with an exploratory test toolkit.",
+  "description": "Test management service in Azure DevOps for planning, running and tracking manual, exploratory and user acceptance tests and linking them to work items.",
   "url": "https://azure.microsoft.com/en-us/products/devops/test-plans/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Part of Azure DevOps Services (SaaS): HTTPS 443 to `dev.azure.com`/`*.dev.azure.com`; allowed domain URLs include `https://*.vstmrblob.vsassets.io` (outbound access needed for large test attachments from the VSTest / Publish Test Results tasks) and `{org}.vstmr.visualstudio.com`; CDN `*.vsassets.io`. No private-only mode documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable; Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Same IP ranges, `AzureDevOps` inbound service tag, ExpressRoute /32 list and Entra Conditional Access as other Azure DevOps services."
-    }
-  },
-  "caveats": "No native IP allowlist inside Azure DevOps.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/release-notes/2019/pipelines/sprint-156-update"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - Azure DevOps docs say only \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",

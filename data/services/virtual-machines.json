@@ -1,79 +1,24 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "virtual-machines",
   "name": "Virtual Machines",
   "categories": [
     "compute"
   ],
-  "description": "Provision Windows and Linux VMs in seconds.",
+  "description": "Infrastructure-as-a-service compute that runs Windows and Linux virtual machines on Azure hosts, with the customer managing the guest operating system.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-machines",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "None unless a public IP is attached (Standard SKU; Basic SKU public IPs retired Sept 30, 2025). Inbound controlled by NSG (default rules) / Azure Firewall. open management ports (RDP 3389 / SSH 22) should be minimized; use Azure Bastion (RDP/SSH over TLS 443; SKUs Developer, Basic, Standard, Premium; Premium adds private-only deployment) or Defender for Cloud JIT (Defender for Servers Plan 2)."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "VMs aren't PE targets. Managed disks: Private Link for disk import/export (`Microsoft.Compute/diskAccesses`; GA; all public/Gov/China regions; 100 disks/snapshots concurrently limit)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "VMs are placed in a customer subnet (VNet-integration table: Virtual machines — Dedicated subnet: No). Azure Bare Metal Infrastructure also listed (No dedicated subnet)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "VM subnets can use Microsoft.* service endpoints (Storage, Sql, KeyVault, etc.) for outbound access; service endpoints don't give access from on-premises."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "168.63.129.16 (WireServer 80/tcp & 32526/tcp, DNS 53 — NSG-exempt except DNS via `AzurePlatformDNS` tag); IMDS 169.254.169.254 (VM-only). Default outbound access: new VNets (API after March 31, 2026) default to private subnets requiring explicit outbound (NAT Gateway, LB outbound, public IP, UDR/NVA); existing VNets unaffected. On-prem access via VPN/ExpressRoute/peering."
-    }
-  },
-  "caveats": "Default outbound IP is Microsoft-owned and can change without notice.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/what-is-ip-address-168-63-129-16"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/instance-metadata-service"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/just-in-time-access-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/bastion-nsg"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
-    "summary": "Platform: not documented. Guest-OS-only note: Windows guests (Windows Server 2025 / Windows 11 builds) have opt-in hybrid ML-KEM TLS groups in Schannel; VM docs document no PQC for platform endpoints.",
+    "summary": "Platform: no PQC documented; the VM platform channels (WireServer, IMDS) use plain HTTP to platform/link-local addresses. Guest-OS-only finding: Windows guests (Windows Server 2025 / Windows 11 builds) have opt-in hybrid ML-KEM TLS groups in Schannel, which apply to TLS terminated by Schannel in the guest.",
     "score": {
       "state": "scored",
       "value": 3,
       "basis": "derived",
-      "rationale": "Derived from 1 of 4 relevant endpoints with documented evidence (endpoint scores 3). 3 other endpoints are not documented or not scorable and not counted.",
+      "rationale": "Derived from 1 of 1 relevant endpoints with documented evidence (endpoint scores 3).",
       "coverage": {
         "scored": 1,
-        "relevant": 4
+        "relevant": 1
       }
     },
     "criticality": {
@@ -86,61 +31,6 @@
     }
   },
   "endpoints": [
-    {
-      "id": "inbound-management-rdp-3389-ssh-22-public-ip-private-ip-jit",
-      "title": "Inbound management - RDP (3389) / SSH (22) (public IP, private IP, JIT)",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "RDP/SSH; no versions/algorithms documented; baseline: use SSH (Linux) or RDP/TLS (Windows) and TLS 1.2 or later for web apps",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "notes": "Scan of azure-compute-docs (virtual-machines) for MLKEM, ML-KEM, ML-DSA, post-quantum, quantum-safe, Kyber, PQC: no matches (only \"Quantum\" in GPU/HPC size names).",
-      "sources": [
-        {
-          "title": "Azure security baseline for Virtual Machines (Windows) > DP-3",
-          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/virtual-machines-windows-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
-          "role": "checked"
-        },
-        {
-          "title": "Azure security baseline for Virtual Machines (Linux) > DP-3",
-          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/virtual-machines-linux-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
-          "role": "checked"
-        }
-      ]
-    },
-    {
-      "id": "azure-bastion-rdp-ssh-over-tls-443",
-      "title": "Azure Bastion (RDP/SSH over TLS 443)",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "TLS on 443; Bastion automatically encrypts data in transit with TLS (version/groups not documented)",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "sources": [
-        {
-          "title": "What is Azure Bastion? > Key benefits",
-          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
-          "role": "cited"
-        },
-        {
-          "title": "Secure your Azure Bastion deployment > Data protection",
-          "url": "https://learn.microsoft.com/azure/bastion/secure-bastion#data-protection",
-          "role": "cited"
-        }
-      ]
-    },
     {
       "id": "guest-os-terminated-tls-endpoints-on-windows-vms-schannel",
       "title": "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)",
@@ -182,7 +72,7 @@
           }
         ]
       },
-      "notes": "Guest OS feature, not an Azure VM platform feature; opt-in via Group Policy ECC curve order or TLS cmdlets; minimum builds 26100.8514 / 28000.2173 / 29550 (Windows Server 2025). Linux guests: not documented here.",
+      "notes": "Guest OS feature, not an Azure VM platform feature: it applies to TLS terminated by Schannel inside the guest, whatever the network path to the VM. Opt-in via Group Policy ECC curve order or TLS cmdlets; minimum builds 26100.8514 / 28000.2173 / 29550 (Windows Server 2025). Linux guests: not documented here.",
       "sources": [
         {
           "title": "TLS Supported Groups in Windows 11 versions 24H2, Windows Server 2025, and later",
@@ -220,33 +110,6 @@
         {
           "title": "Azure Instance Metadata Service",
           "url": "https://learn.microsoft.com/azure/virtual-machines/instance-metadata-service#azure-instance-metadata-service",
-          "role": "cited"
-        }
-      ]
-    },
-    {
-      "id": "hybrid-access-vpn-expressroute-to-private-ip-and-managed-disk",
-      "title": "Hybrid access (VPN/ExpressRoute to private IP) and managed-disk Private Link import/export",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "ExpressRoute Direct MACsec (GCM-AES-128/256, XPN variants) and IPsec documented; disk Private Link without crypto description",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "sources": [
-        {
-          "title": "About encryption for Azure ExpressRoute > Which cipher suites are supported for encryption?",
-          "url": "https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption#which-cipher-suites-are-supported-for-encryption",
-          "role": "cited"
-        },
-        {
-          "title": "Enable private links for disk import/export",
-          "url": "https://learn.microsoft.com/azure/virtual-machines/disks-enable-private-links-for-import-export-portal",
           "role": "cited"
         }
       ]

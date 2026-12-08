@@ -31,10 +31,9 @@ class SchemaRejects(unittest.TestCase):
     def setUp(self):
         self.pq = load("azure-front-door")        # pq-hybrid endpoint with items
         self.plain = load("azure-key-vault")      # also valid baseline
-        self.mixed = load("virtual-machine-scale-sets")
 
     def test_baselines_are_valid(self):
-        for d in (self.pq, self.plain, self.mixed):
+        for d in (self.pq, self.plain):
             self.assertEqual(errors(d), [])
 
     def test_unknown_status(self):
@@ -56,18 +55,23 @@ class SchemaRejects(unittest.TestCase):
         self.assertTrue(errors(d))
 
     def test_mixed_requires_parts_and_only_mixed_may_have_them(self):
-        d = copy.deepcopy(self.mixed)
-        e = next(x for x in d["endpoints"] if x["readiness"]["status"] == "mixed")
+        d = copy.deepcopy(self.plain)
+        e = next(x for x in d["endpoints"] if x["readiness"]["status"] == "not-documented")
+        e["readiness"] = {"status": "mixed", "parts": [{"scope": "a", "status": "not-applicable"},
+                                                       {"scope": "b", "status": "not-documented"}]}
+        self.assertEqual(errors(d), [])
         del e["readiness"]["parts"]
         self.assertTrue(errors(d))
         d = copy.deepcopy(self.pq)
         d["endpoints"][0]["readiness"]["status"] = "mixed"
         self.assertTrue(errors(d))
 
-    def test_missing_connectivity_facet(self):
-        d = copy.deepcopy(self.pq)
-        del d["connectivity"]["serviceEndpoints"]
-        self.assertTrue(errors(d))
+    def test_rejects_removed_1x_fields(self):
+        for key, value in (("connectivity", {}), ("sources", [{"url": "https://learn.microsoft.com/"}]),
+                           ("descriptionByCategory", {"compute": "x"}), ("schemaVersion", "1.2.0")):
+            d = copy.deepcopy(self.pq)
+            d[key] = value
+            self.assertTrue(errors(d), key)
 
     def test_other_service_provider_needs_service_id(self):
         d = load("azure-web-application-firewall")

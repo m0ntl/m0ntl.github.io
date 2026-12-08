@@ -1,60 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-data-lake-storage",
   "name": "Azure Data Lake Storage",
   "categories": [
     "analytics",
     "storage"
   ],
-  "description": "Scalable, secure data lake for high-performance analytics.",
+  "description": "Set of Azure Blob Storage capabilities, including a hierarchical namespace and POSIX-style access control lists, for storing and processing data for big-data analytics.",
   "url": "https://azure.microsoft.com/en-us/products/storage/data-lake-storage/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – ADLS Gen2 is an Azure Storage account with hierarchical namespace: `<account>.dfs.core.windows.net` (DFS/ABFS) and `<account>.blob.core.windows.net` (Blob) over HTTPS. Storage firewall: by default \"storage accounts allow connections from any network\"; can set public network access to Disabled / Enabled from selected networks (IPv4 only; IP rules only for public internet IPs and have no effect on requests from the same Azure region), resource instance rules, and trusted Azure services exceptions. Firewall applies to data plane only."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes (GA; Blob incl. Data Lake Storage Gen2, GPv2 accounts; all public and Gov regions). Sub-resource `dfs` (and `dfs_secondary`) → private DNS zone `privatelink.dfs.core.windows.net`; also create one for `blob` (`privatelink.blob.core.windows.net`) because DFS operations may be redirected to the Blob endpoint. Separate PE per storage service (blob, dfs, file, queue, table, web). Creating a PE does not automatically block the public endpoint; separate PEs needed for secondary-region read access (RA-GRS)."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "None (PaaS); access control via service endpoints/PEs."
-    },
-    "serviceEndpoints": {
-      "availability": "supported",
-      "text": "Yes – `Microsoft.Storage` (same region/paired region) and `Microsoft.Storage.Global` (cross-region) GA; no IPv6 support; when enabled, subnet traffic uses a private source IP so IP rules for that subnet stop applying. (ADLS **Gen1** used the `Microsoft.AzureActiveDirectory` tag for VNet integration, same-region only.)"
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `Storage` (and regional `Storage.<region>`); trusted Azure services/resource instance rules; ExpressRoute Microsoft peering needs NAT IPs for IP rules; on-prem reaches PE over ExpressRoute private peering/VPN; \"Standard service endpoint\" (preview) adds network security perimeter integration."
-    }
-  },
-  "caveats": "Firewall rules don't affect VM disk traffic; IP rules ignore same-region clients.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security-set-default-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage/common/storage-network-security-limitations"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage/common/storage-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Classical only for SFTP (documented algorithm list has no PQ); TLS 1.2/1.3 documented for HTTPS endpoints but PQC not documented.",

@@ -44,10 +44,11 @@ describe('search', () => {
     );
   });
 
-  it('only searches connectivity and caveats when Search all text is on', () => {
-    const term = 'AzureFrontDoor.Backend';
-    expect(search(term)).not.toContain('azure-front-door');
-    expect(search(term, true)).toContain('azure-front-door');
+  it('only searches protocols, notes and caveats when Search all text is on', () => {
+    expect(search('TLSv1.2')).not.toContain('azure-front-door');
+    expect(search('TLSv1.2', true)).toContain('azure-front-door');
+    expect(search('appliances')).not.toContain('visual-studio');
+    expect(search('appliances', true)).toContain('visual-studio');
   });
 });
 

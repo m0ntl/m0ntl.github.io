@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-catalyst",
   "name": "Azure Catalyst",
   "categories": [
     "management-and-governance",
     "migration"
   ],
-  "description": "Simplify modernization and unlock AI transformation with a unified platform.",
+  "description": "Agent-based modernization service that discovers infrastructure, applications and databases, maps dependencies, assesses readiness and plans and executes migration and modernization to Azure.",
   "url": "https://azure.microsoft.com/en-us/products/catalyst",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Azure Catalyst is the current name of the Azure Migrate experience (docs refer to Azure Catalyst discovery/assessment, migration and modernization). Project is reached through the Azure portal/ARM; the Azure Catalyst appliance (Windows Server 2022/2025 on VMware/Hyper-V/physical/AWS/GCP) needs internet access directly or through a proxy and must reach service URLs such as `*.discoverysrv.windowsazure.com`, `*.migration.windowsazure.com`, `*.hypervrecoverymanager.windowsazure.com` (VMware agentless migration) plus other URLs listed (proxy must resolve CNAMEs). Project setting \"Disable public endpoint access\" defaults to **No**; set it when creating a private-endpoint project."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, GA in supported public and government cloud geographies (listed in Private Link availability; all public + Government regions). Created when creating the project with connectivity method *Private endpoint*; Azure Catalyst creates a key vault, a storage account, a Recovery Services vault (agentless VMware migration only) and internal resources, each with a private endpoint in the selected VNet, plus per-resource-type private DNS zones (`privatelink` subdomain) with A records. Reached from on-premises over ExpressRoute private peering or site-to-site VPN. Needs up to 15 IPs in the VNet (more private IPs per extra appliance). Supported for discovery/assessment, software inventory, agentless dependency visualization, and agentless/agent-based migration."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented as injection (ExpressRoute/VPN gateway must reside in the selected VNet or a connected VNet)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Managed identity is enabled for the project and Recovery Services vault with permissions on the storage account. Agent-based dependency visualization requires internet connectivity (or Azure Monitor Private Link). Other Microsoft/external migration tools may be unable to upload usage data if public access is disabled."
-    }
-  },
-  "caveats": "'Export' in the portal may not work with a private endpoint (use a machine with public access). PowerShell isn't supported for Private Link projects—use portal or REST. Requires Contributor, User Access Administrator or Owner on the subscription. Pricing: page blobs + Private Link pricing.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/migrate/how-to-use-azure-migrate-with-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/migrate/discover-and-assess-using-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/migrate/migrate-appliance"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://azure.microsoft.com/products/catalyst"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Docs state agentless replication data uses HTTPS with TLS 1.2 or later; the Azure Catalyst (Azure Migrate) baseline requires clients to negotiate TLS 1.2+. No PQ/hybrid key exchange documented.",

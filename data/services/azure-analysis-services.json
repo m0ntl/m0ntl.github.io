@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-analysis-services",
   "name": "Azure Analysis Services",
   "categories": [
     "analytics"
   ],
-  "description": "Enterprise-grade analytics engine as a service.",
+  "description": "Managed platform-as-a-service that hosts tabular semantic data models, based on SQL Server Analysis Services, which reporting and client tools such as Power BI and Excel query.",
   "url": "https://azure.microsoft.com/en-us/products/analysis-services/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – server name `asazure://<region>.asazure.windows.net/<server>`. Server firewall is **off by default** for new servers; when enabled it blocks all client connections except specified IP address ranges (rule name ≤128 chars) plus an \"Allow access from Power BI\" toggle. No documented option to disable the public endpoint other than the firewall."
-    },
-    "privateEndpoint": {
-      "availability": "not-supported",
-      "text": "Not supported – network FAQ: \"Azure Analysis Services does not support Private Links, VNETs, or Service Tags.\""
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "Not supported – \"unable to join a VNET\". To reach data sources inside a VNet use an on-premises data gateway (can be installed on the VNet) and set the `AlwaysUseGateway` server property (needed e.g. for SQL Managed Instance without public endpoint)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-supported",
-      "text": "Not supported (not listed in the service endpoints overview; FAQ says no VNet/service-tag support)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "No fixed IPs or service tags – server IPs can be anything in the Azure region's IP range, so downstream firewall rules (e.g. storage accounts) need the full regional range; same-region/paired-region storage traffic uses internal addresses so storage \"Selected networks\" IP rules don't work (see FAQ for alternatives). On-premises data gateway makes outbound-only connections to Azure Service Bus: TCP 443 (default), 5671, 5672, 9350–9354; no inbound ports."
-    }
-  },
-  "caveats": "Firewall + Power BI Premium in Microsoft Cloud Germany refresh/paginated reports unsupported. Rules for apps with dynamic IPs must be managed outside the service. Retirement status: Not documented in the pages used.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/analysis-services/analysis-services-qs-firewall"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/analysis-services/analysis-services-network-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/analysis-services/analysis-services-vnet-gateway"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/analysis-services/analysis-services-gateway"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/analysis-services/analysis-services-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - no Analysis Services page states TLS versions or PQC for the public server endpoint or the gateway path.",

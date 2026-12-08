@@ -1,42 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "github-copilot",
   "name": "GitHub Copilot",
   "categories": [
     "devops"
   ],
-  "description": "Increase software development velocity and inspire continuous innovation with GitHub Copilot, the world’s most widely adopted AI developer tool.",
+  "description": "AI coding assistant from GitHub that provides code completions, chat and agent features in code editors, the command line and on GitHub.",
   "url": "https://azure.microsoft.com/en-us/products/github/Copilot",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented in the permitted sources (GitHub Copilot allowlist reference is on docs.github.com, outside allowed list, not used)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented in permitted sources."
-    }
-  },
-  "caveats": "SaaS developer tool, not an Azure network resource.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability",
-      "note": "confirms not listed"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented in the permitted Microsoft-managed docs (GitHub's own network/allow-list documentation is outside the allowed sources).",

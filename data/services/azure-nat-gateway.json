@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-nat-gateway",
   "name": "Azure NAT Gateway",
   "categories": [
     "networking"
   ],
-  "description": "Provide highly reliable, secure, and scalable outbound connectivity to the internet.",
+  "description": "Managed network address translation service that provides outbound internet connectivity for resources in virtual network subnets through static public IP addresses or prefixes.",
   "url": "https://azure.microsoft.com/en-us/products/azure-nat-gateway",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Provides outbound-only internet connectivity via associated public IPs/prefixes (Standard: up to 16 IPv4; StandardV2: 16 IPv4 + 16 IPv6). No unsolicited inbound connections; only return packets of outbound flows."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable / not listed."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Associated with subnets (all subnets in a VNet can share one; Standard is zonal (single availability zone) and serves subnets in a single VNet; StandardV2 is zone-redundant). Cannot be deployed in a gateway subnet or a subnet containing SQL managed instances. Doesn't work with Basic resources (Basic LB/Basic public IP). Standard NAT needs Standard public IPs; StandardV2 needs StandardV2 public IPs. Takes precedence over LB outbound rules, instance-level public IPs, and Azure Firewall – except a UDR for 0.0.0.0/0 to an NVA or virtual network gateway overrides it."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable; NAT gateway IPs aren't used for same-region Azure Storage (same-region traffic uses private Azure addresses; use service endpoints/private endpoints instead of IP rules)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Backend VMs of a Standard internal LB need an explicit outbound method such as NAT Gateway (default outbound access is being retired – new VNets default to private subnets after March 31, 2026). DDoS Protection for StandardV2 public IPs is in preview (not for Standard SKU; no custom policy). StandardV2 offers flow logs (VNet flow logs for Standard), 100 Gbps vs 50 Gbps, NAT64."
-    }
-  },
-  "caveats": "Can't upgrade Standard→StandardV2 (replace). StandardV2 not available in some regions (list in overview) and has known issues with existing outbound connections when added to a subnet.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/nat-gateway/nat-sku"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/nat-gateway/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/load-balancer/load-balancer-faqs"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "Not applicable - outbound SNAT only; no cryptographic channel or PQC statements documented.",

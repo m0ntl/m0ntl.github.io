@@ -2,7 +2,7 @@
 // The browser never validates against the schema; it only checks the schema major version.
 import type { CategoriesFile, Dataset, Meta, Service } from './types';
 
-export const SUPPORTED_SCHEMA_MAJOR = 1;
+export const SUPPORTED_SCHEMA_MAJOR = 2;
 
 export type LoadErrorKind = 'fetch' | 'malformed' | 'unsupported-schema';
 

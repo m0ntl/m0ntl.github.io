@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-managed-lustre",
   "name": "Azure Managed Lustre",
   "categories": [
     "storage"
   ],
-  "description": "Azure Managed Lustre is a fully managed, cloud based parallel file system that enables customers to run their high performance computing (HPC) workloads in the cloud.",
+  "description": "Managed Lustre parallel file system for high-performance computing workloads, mounted by client virtual machines and able to import data from and export data to Azure Blob Storage.",
   "url": "https://azure.microsoft.com/en-us/products/managed-lustre/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-supported",
-      "text": "No public endpoint documented; the file system lives in your VNet subnet and is reached by Lustre clients over the VNet (IPv4 only, no IPv6)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Managed Lustre itself (not in Private Link availability list). Private endpoints are only discussed for the linked Blob storage account (must enable \"Integrate with private DNS zone\" so AMLFS can resolve the storage account)."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – you supply the VNet and subnet; storage nodes (OSS/MDS and data-movement agents) get IPs from the subnet. Subnet size by capacity (4–16 TiB: /27+; 20–40: /26+; 44–92: /25+; 96–196: /24+; 200–400: /23+; `az amlfs get-subnets-size`). Can't move to another VNet/subnet after creation. Can't share a subnet with Azure NetApp Files (deployment fails if subnet contains/contained ANF). AKS can be in same subnet (extra IPs needed). NICs `amlfs-*-snic` appear in resource group – keep accelerated networking enabled."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Used as an option for the linked storage account: storage account must allow the AMLFS subnet (service endpoint + VNet rule) or all networks, or use private endpoint."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "NSG requirements: allow inbound/outbound between hosts in the subnet (incl. TCP 22 for deployment); Lustre TCP 988 and 1019–1023 between clients and AMLFS subnet; outbound to `AzureCloud` service tag (any port; also covers Azure Queue); inbound rule from `AzureMonitor` tag. Subnet needs outbound access (from Mar 31 2026 new VNets default to private subnets without default outbound – use NAT gateway or disable private subnet). Custom DNS guidance supported. Blob integration requires storage account key access enabled and roles for \"HPC Cache Resource Provider\" service principal."
-    }
-  },
-  "caveats": "Disabling essential outbound/monitoring flows degrades product/support. `ypbind` must not reserve port 988.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-managed-lustre/amlfs-prerequisites"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-managed-lustre/configure-network-security-group"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-managed-lustre/vnet-encryption"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "No PQC. The security baseline lists data-in-transit encryption as not supported, but Lustre docs document optional Azure virtual network encryption (DTLS 1.2, AES-GCM-256, ECDSA-certificate key negotiation) between Managed Lustre and client VMs; classical only, and not enforced (AllowUnencrypted mode).",

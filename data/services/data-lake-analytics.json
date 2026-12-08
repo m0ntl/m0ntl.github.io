@@ -1,41 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "data-lake-analytics",
   "name": "Data Lake Analytics",
   "categories": [
     "analytics"
   ],
-  "description": "Distributed analytics service that makes big data easy.",
+  "description": "Retired (February 29, 2024) on-demand analytics job service that ran U-SQL queries over data in Azure Data Lake Storage.",
   "url": "https://azure.microsoft.com/en-us/products/data-lake-analytics/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "**Retired** – \"Azure Data Lake Analytics retired on 29 February 2024\"; suggested replacements Azure Synapse Analytics or Microsoft Fabric. No current networking exposure documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    }
-  },
-  "caveats": "Service retired.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/previous-versions/azure/data-lake-analytics/data-lake-analytics-overview"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "N/A - Azure Data Lake Analytics was retired on 29 February 2024.",

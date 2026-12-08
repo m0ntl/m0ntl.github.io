@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-entra-external-id",
   "name": "Microsoft Entra External ID",
   "categories": [
     "identity"
   ],
-  "description": "Personalize and help secure access to any application for customers and partners.",
+  "description": "Identity and access management service for external users, providing sign-up and sign-in for customer-facing applications and guest access for business partners.",
   "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-external-id",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "External tenants sign in at `<tenant-name>.ciamlogin.com`. Optional custom URL domain (e.g. `login.contoso.com`) via CNAME to an Azure Front Door default host (`*.azurefd.net`) that proxies to `<tenant>.ciamlogin.com`; the default domain stays reachable unless you open a support ticket to block it. If the client sends `x-forwarded-for` to Front Door, External ID uses it as the user IP for Conditional Access / `{Context:IPAddress}`."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not listed in [X1]; Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented (Entra ID has no native service endpoints [X3])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureActiveDirectory` applies to Entra services generally [X4]; no External ID-specific tag documented. Native Authentication API V2 requires a tenant-verified custom domain for browser-based apps."
-    }
-  },
-  "caveats": "Custom URL domain relies on a customer-owned Azure Front Door (Standard/Premium) you must configure.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain"
-    },
-    {
-      "ref": "X3"
-    },
-    {
-      "ref": "X4"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "PQ hybrid documented only for the optional customer-owned Azure Front Door in front of a custom URL domain (client→Front Door hop, TLS 1.3, default \"Standard\" policy); the External ID endpoint itself (`*.ciamlogin.com`) and outbound API connectors are not documented for PQC.",

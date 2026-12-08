@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "foundry-tools",
   "name": "Foundry Tools",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Build cutting-edge, market-ready AI applications with customizable tools, APIs, and models.",
+  "description": "Collection of prebuilt AI APIs and models in Microsoft Foundry, formerly Azure AI services, for tasks such as speech, vision, language, translation and document processing.",
   "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Umbrella for `Microsoft.CognitiveServices/accounts` resources (Anomaly Detector, OpenAI, Content Moderator, Content Understanding, Custom Vision, Document Intelligence, Face, LUIS, Personalizer, Speech, Language, QnA Maker, Translator per [CSVN]). Default: \"accept connections from clients on any network\". Per-resource Networking: All networks / Selected Networks and Private Endpoints / Disabled. Up to 100 VNet rules + 100 IP rules; IPv4 public ranges only (no 10/8, 172.16/12, 192.168/16); /31 and /32 not supported; rules enforced for REST and WebSocket; with firewall on, requests from Azure portal test consoles, other Azure services, logging/metrics are blocked unless allowed. Custom subdomain required for VNet rules/PEs."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA, all public and Government regions ([PL]). Type `Microsoft.CognitiveServices/accounts`, sub-resource `account`; zones `privatelink.cognitiveservices.azure.com`, `privatelink.openai.azure.com`, `privatelink.services.ai.azure.com` (Gov: `privatelink.cognitiveservices.azure.us`); must call the custom-subdomain URL, not the `privatelink` name. Speech requires a separate endpoint form. Owner-created PEs auto-approve. PEs can coexist in subnets that use service endpoints."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented for the data plane (access is via PE or service endpoint). Foundry (the Microsoft Foundry resource) has agent VNet injection – see Microsoft Foundry entry."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA in all regions where Foundry Tools are available ([SE]); enabling it routes all Foundry Tools traffic from that subnet over the backbone so every resource used from that subnet must allow the VNet; cross-tenant subnets configurable only via PowerShell/CLI/REST."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags `CognitiveServicesManagement`, `CognitiveServicesFrontend` ([TAGS]); for portals/studios from a VNet also `AzureActiveDirectory`, `AzureFrontDoor.Frontend`, `AzureResourceManager`, `Storage` (Speech Studio only). Trusted-services bypass for Azure OpenAI (Microsoft.CognitiveServices, Microsoft.MachineLearningServices, Microsoft.Search). On-premises: allow-list on-prem public egress IPs, or PE via VPN/ExpressRoute."
-    }
-  },
-  "caveats": "Disabling PNA / selecting private endpoints blocks Azure portal/Studio test consoles unless networks are allowed; changing default action to Deny without prior allow rules blocks all data access.",
-  "sources": [
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    },
-    {
-      "ref": "TAGS"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/speech-service/speech-service-vnet-service-endpoint"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; all Foundry Tools HTTP endpoints enforce TLS 1.2 with optional TLS 1.3.",

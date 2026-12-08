@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "cloud-services",
   "name": "Cloud Services",
   "categories": [
     "compute"
   ],
-  "description": "Create highly-available, infinitely-scalable cloud applications and APIs.",
+  "description": "Platform-as-a-service offering that runs applications as web and worker roles on Microsoft-managed virtual machines; Cloud Services (classic) is retired and Cloud Services (extended support) retires on March 31, 2027.",
   "url": "https://azure.microsoft.com/en-us/products/cloud-services/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Cloud Services (extended support) deployments get a Public IP (ARM public IP resource, optional DNS label) and load balancer; endpoints defined in .csdef/.cscfg. Cloud Services (classic) is retired/shut down (see Caveats). IP firewall / disable-public-access: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Cloud Services (extended support) deployments must be in an ARM virtual network (referenced in NetworkConfiguration of .cscfg); no dedicated subnet required (VNet-integration table lists Cloud Service as VNet (classic) only, No dedicated subnet). Public IPs, load balancers, NSGs and route tables must live in the same VNet/region (and the LB/NSG/route tables in the same resource group)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "NSGs and route tables attach to the VNet/subnet; VPN/ExpressRoute via the VNet. Key Vault required for certificates."
-    }
-  },
-  "caveats": "Cloud Services (classic) deprecated Sept 1, 2024 (running deployments stopped from Oct 2024). Cloud Services (extended support) deprecated as of March 31, 2025 and fully retired March 31, 2027. Extended support doesn't support multiple slots (use VIP swap between two deployments).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/deploy-prerequisite"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/cloud-services-extended-support/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/previous-versions/azure/cloud-services/cloud-services-choose-me"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented; docs only state TLS 1.2 enforcement in Guest OS Family 6. Service is being retired (extended support retires March 31, 2027). No PQ findings.",

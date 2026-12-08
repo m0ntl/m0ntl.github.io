@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-linux",
   "name": "Azure Linux",
   "categories": [
     "compute"
   ],
-  "description": "Explore a Microsoft-maintained Linux distribution optimized for Azure Virtual Machines and AKS workloads.",
+  "description": "Linux distribution maintained by Microsoft, used as the node operating system for AKS clusters and as an operating system for Azure virtual machines.",
   "url": "https://azure.microsoft.com/en-us/products/azure-linux/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Azure Linux is an OS (Azure Linux Container Host for AKS; also Azure Local/Arc) — no service endpoint of its own; exposure = the AKS cluster/VM it runs on."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "N/A (see Azure Kubernetes Service for private clusters)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Nodes are AKS nodes in your VNet (see AKS)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "N/A."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Time sync via chronyd from the Azure VM host (/dev/ptp). Package/outbound requirements follow AKS egress rules (FQDN tag `AzureKubernetesService`). All AKS add-ons/extensions support it."
-    }
-  },
-  "caveats": "Available at no extra cost; supports all NVIDIA GPU SKUs on AKS.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-linux/intro-azure-linux"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-linux/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/aks/limit-egress-traffic"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Azure Linux docs mention OpenSSL backporting and FIPS 140-3 (in progress) but no PQC; no PQ findings.",

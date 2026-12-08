@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-compute-fleet",
   "name": "Azure Compute Fleet",
   "categories": [
     "compute"
   ],
-  "description": "Easily provision and manage Azure compute capacity at scale.",
+  "description": "Service that deploys and manages large numbers of virtual machines across multiple VM sizes, combining Spot and standard pricing, from a single request.",
   "url": "https://azure.microsoft.com/en-us/products/compute-fleet",
   "lifecycle": "preview",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a network-exposed service itself – Compute Fleet is a control-plane resource (ARM) that provisions Spot and Standard VMs (up to 10,000) for you. Network exposure is that of the VMs it creates; documentation does not describe a Compute Fleet-specific public endpoint or firewall."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (Compute Fleet isn't in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "The fleet's VM profile (vmProfile/networkProfile, e.g. in the REST/CLI quickstarts) places VMs in a customer-specified VNet/subnet (with optional load balancer and NICs); dedicated subnet requirements: Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "VMs reach services via normal VNet mechanisms (NSGs, service endpoints, private endpoints, ExpressRoute/VPN) – not Compute Fleet-specific. Multi-Region Compute Fleet is Preview."
-    }
-  },
-  "caveats": "Compute Fleet doesn't change underlying Azure quotas; mode (managed/launch) chosen at creation can't change.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/quickstart-create-rest-api"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/quickstart-create-azure-cli"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-compute-fleet/multi-region-compute-fleet"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "N/A - Compute Fleet is an ARM control-plane resource with no documented endpoint of its own; docs contain no TLS/PQC statements.",

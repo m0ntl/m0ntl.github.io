@@ -1,62 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-data-explorer",
   "name": "Azure Data Explorer",
   "categories": [
     "analytics"
   ],
-  "description": "Fast and highly scalable data exploration service.",
+  "description": "Managed analytics service for ingesting and querying large volumes of log, telemetry and time-series data using the Kusto Query Language (KQL).",
   "url": "https://azure.microsoft.com/en-us/products/data-explorer/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – cluster FQDNs `<cluster>.<region>.kusto.windows.net` (query) and `ingest-<cluster>.<region>.kusto.windows.net` (ingestion), HTTPS. Networking setting \"Public network access\": **Enabled from all networks** / **Enabled from selected IP addresses** (IPv4, CIDR, and service tags; ARM `allowedIpRangeList`) / **Disabled** (private endpoint only)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, GA, all public regions (China zone also listed). Group ID `cluster`. Private DNS zones: `privatelink.{regionName}.kusto.windows.net` plus `privatelink.blob.core.windows.net`, `privatelink.queue.core.windows.net`, `privatelink.table.core.windows.net` (creates multiple customer-visible FQDNs incl. ingestion blob/queue/table). Same connection string is used from the VNet. Subnet hosting the PE can't be resized after deployment; many IPs consumed in high-ingestion scenarios. Not supported for VNet-injected clusters."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "**VNet injection retired** (by 1 Feb 2025); existing injected clusters migrate to private endpoints (post-migration legacy FQDNs `private-[cluster].[geo-region].kusto.windows.net`, `ingest-private-...`, `private-ingest-...`). Outbound: **managed private endpoints** (one-way, cluster → protected resources) for Event Hubs, IoT Hubs, Azure Storage (`blob`/`dfs`), Azure Data Explorer, Azure SQL and Azure Digital Twins; Microsoft recommends managed identity + trusted-service access instead of MPEs for Storage (except the Event Grid flow) and Event Hubs. Callout policies / `AllowedFQDNList` restrict outbound."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented (no `Microsoft.Kusto` entry in the service endpoints overview)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureDataExplorerManagement` (inbound, no regional scope). Public-access IP rules accept service tags. Trusted-service model for Storage/Event Hubs with managed identity."
-    }
-  },
-  "caveats": "Private endpoints/MPEs incur extra cost (Private Link pricing); custom DNS servers need extra configuration (CAF private DNS at scale guidance).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-restrict-public-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-managed-private-endpoint-create"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - network/security pages cover public, private-endpoint and managed-private-endpoint paths but contain no TLS-version or PQC statements.",

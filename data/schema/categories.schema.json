@@ -7,7 +7,7 @@
   "required": ["schemaVersion", "categories"],
   "properties": {
     "$schema": { "type": "string" },
-    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "schemaVersion": { "type": "string", "pattern": "^2\\.\\d+\\.\\d+$" },
     "categories": {
       "type": "array",
       "minItems": 1,

@@ -52,7 +52,7 @@ export function useReadyData(): { data: Dataset; idx: Indexes } {
 
 // ---------------------------------------------------------------- vocabulary lookups
 
-type VocabName = Exclude<keyof Meta['vocabularies'], 'connectivityKinds' | 'pqcStatuses'> | 'pqcStatuses' | 'connectivityKinds';
+type VocabName = keyof Meta['vocabularies'];
 
 export function vocabEntry(meta: Meta, vocab: VocabName, id: string): VocabEntry | undefined {
   const list = meta.vocabularies[vocab] as VocabEntry[];

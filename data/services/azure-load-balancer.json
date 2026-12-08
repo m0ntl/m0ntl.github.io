@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-load-balancer",
   "name": "Azure Load Balancer",
   "categories": [
     "networking"
   ],
-  "description": "Deliver high availability and network performance to your apps.",
+  "description": "Layer 4 load balancer that distributes TCP and UDP traffic across backend instances such as virtual machines based on health probes, with public or internal frontend IP addresses.",
   "url": "https://azure.microsoft.com/en-us/products/load-balancer/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Public load balancer has Standard public IP frontend(s) for inbound and outbound (SNAT). Standard LB and public IPs are closed to inbound by default until an NSG allows it. Internal (private) load balancer has only a private frontend IP in the VNet, reachable from on-premises/peered networks. Basic SKU retired Sept 30, 2025."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Load Balancer itself isn't a private endpoint target. A Standard internal load balancer can be exposed as a Private Link service (VM-based backends only; GA in all public/Gov/China regions per availability table) so consumers connect via private endpoint; Private Link Service Direct Connect is a public preview."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Frontend/backend IPs are in your VNet (backend pool VMs/VMSS/IPs in VNet); no dedicated subnet needed. Cross-region (global) LB and Gateway LB variants exist (Gateway LB chains for NVAs)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Health probes come from 168.63.129.16 (service tag `AzureLoadBalancer`, inbound probe traffic only); don't block it in NSGs. Backend pool can't contain on-prem IPs directly. DDoS Protection on the frontend public IP protects backend resources reachable via it. Standard LB supports NAT Gateway for outbound, global VNet peering (Basic didn't). Same-region traffic to Azure Storage stays on the Azure backbone."
-    }
-  },
-  "caveats": "Basic SKU retired (must upgrade to Standard). Default outbound access retiring (explicit outbound required; after March 31, 2026 new VNets default to private subnets).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/load-balancer/load-balancer-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/load-balancer/skus"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/load-balancer/load-balancer-faqs"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-applicable",
     "summary": "Not applicable - Layer 4 pass-through load balancer with no TLS termination; no PQC documented.",

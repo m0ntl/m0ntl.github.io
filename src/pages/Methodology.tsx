@@ -285,14 +285,31 @@ export default function MethodologyPage() {
       <Sec id="endpoint" title="Unit of assessment: the endpoint">
         <p>
           Readiness is assessed <strong>per endpoint</strong>: a communication path or cryptographic operation of a service,
-          such as “Front Door -&gt; origin (public origin, HTTPS)”. It is not assessed per capability or per connectivity
-          facet. {data && <>Each of the {data.services.length} services has 1 to 6 assessed endpoints, {summary?.endpoints} in total.</>}
+          such as “Front Door -&gt; origin (public origin, HTTPS)”. It is not assessed per capability or per network route.{' '}
+          {data && <>Each of the {data.services.length} services has 1 to 7 assessed endpoints, {summary?.endpoints} in total.</>}
         </p>
+        <p>An endpoint is a cryptographic path or operation that the service itself provides. These are not endpoints of a service:</p>
+        <ul>
+          <li>
+            <strong>Network routes to it:</strong> public or private IP addresses, private endpoints, VNet integration, service
+            endpoints, firewalls and VPN/ExpressRoute connectivity only decide how traffic reaches the service. They do not
+            change the algorithms negotiated on the path.
+          </li>
+          <li>
+            <strong>Other services:</strong> for example, Azure Bastion or managed disks are assessed in their own records.
+          </li>
+          <li>
+            <strong>Individual protocols inside a guest operating system:</strong> for example, RDP or SSH to a virtual machine
+            is not assessed separately. When the guest operating system’s TLS stack documents post-quantum support (Windows
+            Schannel), it is recorded once as a guest-OS endpoint with provider <em>operating system</em>, because it applies to
+            every protocol that uses that stack.
+          </li>
+        </ul>
         <p>
           Each endpoint records its readiness status (with an optional qualifier, the parts of a mixed status, and the provider
           of the capability), a generated score, the protocols, the algorithms (text, plus structured items only when
-          post-quantum support is documented), notes, and sources. One endpoint can span several connectivity facets and some
-          match none, so connectivity and readiness are related lists, not a nesting.
+          post-quantum support is documented), notes, and sources. Each service also has a factual description of what it does
+          and optional caveats that are relevant to cryptography.
         </p>
       </Sec>
       <Sec id="statuses" title="PQC status vocabulary">
@@ -407,8 +424,9 @@ export default function MethodologyPage() {
           {() => (
             <p className="text-sm">
               The guest-OS TLS endpoint (Windows, Schannel) is PQ hybrid documented with provider <em>operating system</em>; its
-              hybrid ML-KEM groups are available now and opt-in, which gives 3. Management and hybrid paths are Not documented
-              (Unknown) and the platform channels are Not applicable.
+              hybrid ML-KEM groups are available now and opt-in, which gives 3. The only other endpoint, the platform channels
+              (WireServer, IMDS), is Not applicable. Management protocols, Azure Bastion and hybrid connectivity are not endpoints
+              of the VM service. The score reflects the guest operating system, not the Azure VM platform.
             </p>
           )}
         </Example>
@@ -513,13 +531,15 @@ export default function MethodologyPage() {
               </>
             )}
           </li>
-          <li>Shared references such as [PL] resolve to a shared title and URL.</li>
           <li>
             Standards bodies (for example{' '}
             <ExternalAnchor href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203</ExternalAnchor>) define algorithms
             but are not evidence that an Azure service supports them.
           </li>
-          <li>When evidence is missing, the data records Not documented and the score Unknown. Source text is kept verbatim.</li>
+          <li>
+            When evidence is missing, the data records Not documented and the score Unknown. Assessment text is kept verbatim.
+            Service descriptions are neutral, factual statements of what each service does and make no PQC claims.
+          </li>
         </ul>
       </Sec>
       <Sec id="limitations" title="Assessment limitations">
@@ -547,6 +567,13 @@ export default function MethodologyPage() {
           <li>Schema 1.0.0: migration of the former source into the data; endpoint statuses, algorithm items, sources. No scores.</li>
           <li>Scoring 1.0.0 (schema and dataset 1.1.0): the 0–5 score on every service and endpoint, with the rules above.</li>
           <li>Criticality 1.0.0 (schema and dataset 1.2.0): stored criticality on every service. Scoring rules unchanged.</li>
+          <li>
+            Schema and dataset 2.0.0: defined what is not an endpoint (network routes, other services, individual guest-OS
+            protocols). Removed the connectivity facets, the service-level connectivity sources and the shared references.
+            Rewrote descriptions as factual statements. Caveats became optional and keep only cryptography-relevant text.
+            Removed the VM-family endpoints for management access, Azure Bastion and hybrid connectivity. Scoring and
+            criticality rules unchanged.
+          </li>
         </ul>
         {d && (
           <p>

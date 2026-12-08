@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-resource-manager",
   "name": "Azure Resource Manager",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Simplify how you manage your app resources.",
+  "description": "Deployment and management layer of Azure that receives create, read, update and delete requests from the portal, CLI, PowerShell, SDKs and REST API, authenticates and authorizes them, and forwards them to resource providers.",
   "url": "https://azure.microsoft.com/en-us/get-started/azure-portal/resource-manager/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – public management endpoint `management.azure.com` (HTTPS/443) used by portal, CLI, PowerShell, SDKs, REST. Always public by default; service tag `AzureResourceManager` (outbound) for NSG/Azure Firewall/UDR rules and to restrict access to linked templates referenced in ARM deployments. IP firewall/disable public access: Not documented as a toggle, but Conditional Access/RBAC apply; restriction to private access is via resource management private link below."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – \"private link for managing Azure resources\": resource types `Microsoft.Authorization/resourceManagementPrivateLinks` and `Microsoft.Authorization/privateLinkAssociations`; private endpoint with target resource type `Microsoft.Authorization/resourceManagementPrivateLinks`, sub-resource `ResourceManagement`. Applied only at **root management group** level (so tenant-wide). Private DNS zone recommended (the doc warns about overlap with the `management.azure.com` name). Requires Owner on subscription (create RMPL) and Owner/Contributor on the root management group (create association); Global Administrator needs elevated access."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Reachable from on-premises through the private endpoint over ExpressRoute/VPN. Service tag `AzureResourceManager` also needed for many agents (e.g., Azure Monitor agent, Azure Backup workload scenarios)."
-    }
-  },
-  "caveats": "AKS currently doesn't support the ARM private endpoint implementation. Azure Bastion doesn't support the private link / DNS override of `management.azure.com` (Bastion stops working if private DNS zone overlaps). Multi-tenant accounts aren't supported (define for one tenant only). Service tag is not a security control, just an IP list.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/MicrosoftDocs/azure-docs/main/includes/resource-manager-create-rmpl.md"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/service-tags"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Classical TLS documented, no PQC. ARM requires TLS 1.2 or later (TLS 1.0/1.1 unsupported since 1 Mar 2025); TLS 1.3 is not mentioned and no hybrid/PQ key exchange is documented for `management.azure.com` or its private link.",

@@ -1,51 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-entra-domain-services",
   "name": "Microsoft Entra Domain Services",
   "categories": [
     "identity",
     "security"
   ],
-  "description": "Manage your domain controllers in the cloud.",
+  "description": "Managed domain service that provides domain join, Group Policy, LDAP and Kerberos/NTLM authentication in an Azure virtual network without deploying domain controllers, synchronized from Microsoft Entra ID.",
   "url": "https://azure.microsoft.com/en-us/products/microsoft-entra-ds",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Managed domain DCs are VMs in your subnet; the service uses a dynamic Standard public IP to talk to the sync/management service, plus a Standard load balancer (NAT/LB). Optional secure LDAP over the internet on TCP 636 (load-balancer rules created); docs recommend an NSG rule restricting 636 to specific source IPs. Inbound required: WinRM 5986 from service tag `AzureActiveDirectoryDomainServices`; RDP 3389 from `CorpNetSaw` (optional, Microsoft support, set Deny unless needed)."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not listed in [X1]; Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – deployed into a subnet of your VNet (same region; one managed domain per Entra tenant, single region; can't move to another VNet). Must be in its own subnet (existing subnet, GatewaySubnet or \"remote gateways\" setting unsupported); needs 3–5 IPs; auto-created NSG (don't use custom NSG/own rules; don't edit/delete); misconfigured NSG/UDR breaks sync/patching and voids SLA. VNet DNS must use the managed domain's DNS IPs (conditional forwarders for other namespaces). Connect other VNets via peering or VPN (S2S/VNet-to-VNet) / ExpressRoute; on-prem reachable via VPN gateway. Don't lock/modify LB, NAT rules, NICs. Note [X2] table lists \"Dedicated subnet: No\" whereas the Entra DS doc says it must be deployed in its own subnet."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Outbound 443 to tags `AzureActiveDirectoryDomainServices`, `AzureMonitor`, `Storage`, `AzureActiveDirectory`, `GuestAndHybridManagement` (add `EventHub` if Log Analytics export used). Intra-subnet ports for replication (135, 53, 88, 389, 636, 3268/3269, 445, RPC 1024-65535) must stay open between DCs."
-    }
-  },
-  "caveats": "`AzureUpdateDelivery`/`AzureFrontDoor.FirstParty` tags deprecated as of July 1, 2024. Public IPs for the VNet address space are strongly discouraged.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/entra/identity/domain-services/network-considerations"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/identity/domain-services/alert-ldaps"
-    },
-    {
-      "ref": "X2"
-    },
-    {
-      "ref": "X4"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – docs cover TLS 1.2-only mode and weak-cipher hardening for LDAPS; no TLS 1.3 or PQC statements.",

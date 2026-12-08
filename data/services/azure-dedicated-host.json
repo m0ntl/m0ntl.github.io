@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-dedicated-host",
   "name": "Azure Dedicated Host",
   "categories": [
     "compute"
   ],
-  "description": "A dedicated physical server to host your Azure VMs for Windows and Linux.",
+  "description": "Physical server in an Azure datacenter dedicated to a single subscription, on which the customer places Windows and Linux virtual machines without sharing hardware with other customers.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-machines/dedicated-host/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-supported",
-      "text": "None of its own. A dedicated host is a physical server (host group within one region/zone) that hosts your VMs; hosts share the same network and storage infrastructure as other Azure hosts. VMs on it use normal VM networking (public IP optional, NSG)."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "N/A (host/host group isn't a PE target)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Hosted VMs are placed in your VNet like any VM (no dedicated subnet required per VM docs)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable to the host; VM subnets can use service endpoints."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Same as Virtual Machines (168.63.129.16, IMDS, default outbound access change)."
-    }
-  },
-  "caveats": "Networking-specific Dedicated Host restrictions: Not documented in the reviewed page. Host group is bound to one availability zone if assigned.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/dedicated-hosts/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "Not documented for the service. The host exposes no endpoint of its own; hosted VMs behave as Virtual Machines (guest-OS-level Windows ML-KEM groups are an opt-in OS feature).",
@@ -46,10 +15,10 @@
       "state": "scored",
       "value": 3,
       "basis": "derived",
-      "rationale": "Derived from 1 of 2 relevant endpoints with documented evidence (endpoint scores 3). 1 other endpoint is not documented or not scorable and not counted.",
+      "rationale": "Derived from 1 of 1 relevant endpoints with documented evidence (endpoint scores 3).",
       "coverage": {
         "scored": 1,
-        "relevant": 2
+        "relevant": 1
       }
     },
     "criticality": {
@@ -82,39 +51,6 @@
           "title": "Azure Dedicated Host",
           "url": "https://learn.microsoft.com/azure/virtual-machines/dedicated-hosts/overview",
           "role": "cited"
-        }
-      ]
-    },
-    {
-      "id": "hosted-vms-rdp-ssh-azure-bastion-tls-443-application-tls",
-      "title": "Hosted VMs - RDP/SSH, Azure Bastion (TLS 443), application TLS",
-      "readiness": {
-        "status": "not-documented"
-      },
-      "score": {
-        "state": "unknown",
-        "basis": "derived"
-      },
-      "protocols": "As for Virtual Machines (RDP/SSH; Bastion over TLS 443); no PQ statement",
-      "algorithms": {
-        "text": "None documented"
-      },
-      "notes": "Scan of azure-compute-docs: no PQ statements for Dedicated Host.",
-      "sources": [
-        {
-          "title": "Azure Dedicated Host",
-          "url": "https://learn.microsoft.com/azure/virtual-machines/dedicated-hosts/overview",
-          "role": "checked"
-        },
-        {
-          "title": "What is Azure Bastion? > Key benefits",
-          "url": "https://learn.microsoft.com/azure/bastion/bastion-overview#key-benefits",
-          "role": "checked"
-        },
-        {
-          "title": "Azure security baseline for Virtual Machines (Linux) > DP-3",
-          "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/virtual-machines-linux-virtual-machines-security-baseline#dp-3-encrypt-sensitive-data-in-transit",
-          "role": "checked"
         }
       ]
     },

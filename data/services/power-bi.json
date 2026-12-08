@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "power-bi",
   "name": "Power BI",
   "categories": [
     "analytics"
   ],
-  "description": "Transform your data into interactive, shareable insights with AI‑powered dashboards and reports.",
+  "description": "Business analytics service for connecting to data sources and creating, publishing and sharing interactive reports and dashboards.",
   "url": "https://www.microsoft.com/en-us/power-platform/products/power-bi/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes (SaaS) – requires internet access to the Power BI URL allowlist; \"only TCP Port 443 to be opened\" for the listed endpoints (e.g. `*.powerbi.com`, `*.analysis.windows.net`; all endpoints support HTTP/2). Admin can enable tenant-level Private Link and block public internet access (tenant settings **Azure Private Links**, **Block Public Internet Access**)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – tenant-level (`Microsoft.PowerBI/privateLinkServicesForPowerBI`, group `tenant`; zones `privatelink.analysis.windows.net`, `privatelink.pbidedicated.windows.net`, `privatelink.prod.powerquery.microsoft.com`; Gov: `privatelink.analysis.usgovcloudapi.net`, `privatelink.pbidedicated.usgovcloudapi.net`); secures inbound within a single tenant boundary (no cross-tenant). Limitations: Publish to Web unsupported; PDF/PowerPoint export unsupported; trial capacity unsupported; if internet disabled, semantic model/Datamart/Dataflow Gen1 connecting to another Power BI semantic model/dataflow fails; Microsoft Purview Information Protection unsupported (Power BI Desktop in isolated networks: sensitivity labels unavailable, .pbix decryption fails); usage metrics partial; email subscriptions unsupported when public blocked; Fabric Capacity Metrics app unsupported."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "**Virtual network data gateway** (injected into your VNet/delegated subnet) for semantic models and paginated reports on P, F, A4+ SKUs; Power BI dataflows and datamarts not supported; not GCC L2. **On-premises data gateway**: outbound-only (TCP 80, 443, 1433, 5671, 5672, 9350–9354; Azure Relay), but not supported when Private Link is enabled for Fabric/Power BI tenant."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable (private endpoints are used; not service endpoints)."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `PowerBI` (both, regional) to allow Power BI service inbound to e.g. SQL Managed Instance public endpoint (NSG rule priority < 4096; min TLS 1.2); `PowerQueryOnline` tag. Desktop/Report Server: Not documented in pages used."
-    }
-  },
-  "caveats": "Power BI's Private Link article now is shared with Fabric (\"Private links for Fabric tenants\").",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/power-bi/enterprise/service-security-private-links"
-    },
-    {
-      "url": "https://learn.microsoft.com/power-bi/admin/power-bi-allow-list-urls"
-    },
-    {
-      "url": "https://learn.microsoft.com/power-bi/enterprise/service-premium-service-tags"
-    },
-    {
-      "url": "https://learn.microsoft.com/data-integration/vnet/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/data-integration/gateway/service-gateway-communication"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - TLS 1.2+ for incoming traffic and TLS 1.3 gateway default are documented; PQC is not.",

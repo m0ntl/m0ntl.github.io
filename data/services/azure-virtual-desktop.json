@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-virtual-desktop",
   "name": "Azure Virtual Desktop",
   "categories": [
     "compute",
     "virtual-desktop-infrastructure"
   ],
-  "description": "Enable a secure, remote desktop experience from anywhere.",
+  "description": "Desktop and application virtualization service that delivers Windows desktops and remote apps from session hosts on Azure to remote clients, with Microsoft operating the connection broker, gateway and web feed components.",
   "url": "https://azure.microsoft.com/en-us/products/virtual-desktop/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control plane (gateway, broker, web/feed) is a Microsoft-managed public service. Clients and session hosts connect outbound over TLS 443 using reverse connect transport (session hosts need no inbound listener). Gateway reached via Azure Front Door in the public cloud. Initial feed discovery FQDN `rdweb.wvd.microsoft.com` (public unless Private Link used). Workspaces and host pools have configurable public network access (enable for all / enable for clients only, private for session hosts / disable all)."
-    },
-    "privateEndpoint": {
-      "availability": "conditional",
-      "text": "Supported (doc has no preview label). Target resources and group IDs: `Microsoft.DesktopVirtualization/hostpools` → `connection`; `Microsoft.DesktopVirtualization/workspaces` → `feed` (feed download, one per workspace) and `global` (initial feed discovery; only ONE private endpoint in the whole AVD deployment, governed by a dedicated workspace; that workspace is always publicly reachable and its private-only setting is ignored). Private DNS zones: `privatelink.wvd.microsoft.com` (feed/connection) and `privatelink-global.wvd.microsoft.com` (global). Supported scenarios: all private; feed+connection private with public discovery; connection only private; all public. UDP over Private Link only with portal opt-in on host pool Networking, and RDP Shortpath for public networks (STUN/TURN) must then be disabled."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Session hosts are Azure VMs (or Arc/other) in your own VNet; no dedicated subnet. Session hosts need outbound access to required FQDNs/endpoints (TCP 443; Entra, Office 365 URLs etc. not covered)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `WindowsVirtualDesktop` (both directions, not regional, Azure Firewall supported) plus an Azure Firewall FQDN tag; no IP range list besides these. RDP Shortpath: managed networks (ExpressRoute/S2S VPN) via UDP listener on session hosts (default port 3390) or STUN; public networks via STUN (UDP 3478) and TURN relay; dynamic UDP ports 49152-65535 by default (65330 ignored). Private Link workflow: use VPN/ExpressRoute for client access from on-premises."
-    }
-  },
-  "caveats": "IP allocation for PEs can grow during capacity expansions—plan address headroom; deleting the global-feed workspace breaks feed discovery for all workspaces.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/private-link-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/required-fqdn-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/network-connectivity"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/rdp-shortpath"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. TLS 1.2 minimum and TLS 1.3 documented for control-plane and reverse-connect connections (same ciphers as Azure Front Door), but no PQC statement for any AVD endpoint; no PQ findings.",

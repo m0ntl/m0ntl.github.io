@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-fluid-relay",
   "name": "Azure Fluid Relay",
   "categories": [
     "web"
   ],
-  "description": "Easily add real-time collaborative experiences to your apps with Fluid Framework.",
+  "description": "Managed service that hosts the server side of the Fluid Framework, ordering, relaying and storing operations so that multiple clients can edit shared data structures in real time.",
   "url": "https://azure.microsoft.com/en-us/products/fluid-relay/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – clients connect to a service endpoint URL shown under \"Access Key\" in the portal (`https://<service endpoint>`), using HTTP(S) and WebSockets (socket.io; falls back to HTTP long-polling when WebSockets are blocked). Client auth via tenant-key-signed JWT tokens. Public access disable / IP firewall: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented. Internally, service-to-service traffic to AKS, Cosmos DB and Blob Storage is TLS-encrypted inside Azure's VNet boundary protected by NSG rules (Microsoft-managed)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `MicrosoftAzureFluidRelay` (both directions; no regional scope; depends on `AzureFrontDoor.Frontend`). Customer-managed keys use a user-assigned managed identity; if the Key Vault has a firewall, enable \"Allow trusted Microsoft services to bypass this firewall\". Local dev server at `http://localhost:7070`."
-    }
-  },
-  "caveats": "Retirement: Not documented in official Learn/lifecycle docs. Limits: 100 simultaneous users per session; 700 KB per op; offline >1 min unsupported; resource can't move regions.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/resources/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/concepts/data-encryption"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/concepts/customer-managed-keys"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-fluid-relay/reference/service-limits"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Client endpoint is HTTPS/WebSocket; docs state only that internal service-to-service traffic is TLS-encrypted.",

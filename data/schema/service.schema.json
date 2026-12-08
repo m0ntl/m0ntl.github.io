@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://m0ntl.github.io/data/schema/service.schema.json",
   "title": "Azure service PQC readiness record",
-  "description": "One file per Azure service: data/services/<id>.json. The file name (without .json) MUST equal `id` (checked by tools/validate_data.py, not expressible in JSON Schema). Text fields are inline Markdown copied from services.md (backticks, **bold**, [label](url)).",
+  "description": "One file per Azure service: data/services/<id>.json. The file name (without .json) MUST equal `id` (checked by tools/validate_data.py, not expressible in JSON Schema). Text fields are inline Markdown (backticks, **bold**, [label](url)). Assessment text (summary, endpoint fields, caveats) was migrated verbatim from services.md; `description` is an authored factual statement.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "name", "categories", "description", "url", "connectivity", "caveats", "sources", "pqc", "endpoints"],
+  "required": ["schemaVersion", "id", "name", "categories", "description", "url", "pqc", "endpoints"],
   "properties": {
     "$schema": { "type": "string" },
     "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
@@ -21,27 +21,13 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/id" }
     },
-    "description": { "description": "Catalog description from the first category in which the service is listed.", "$ref": "#/$defs/text" },
-    "descriptionByCategory": {
-      "description": "Only present when the catalog words the description differently in another category. Keys are category ids from `categories`.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": { "$ref": "#/$defs/id" },
-      "additionalProperties": { "$ref": "#/$defs/text" }
-    },
+    "description": { "description": "Neutral, factual statement of what the service does (no marketing language, no PQC claims).", "$ref": "#/$defs/text" },
     "url": { "description": "Azure product page from the catalog.", "$ref": "#/$defs/url" },
     "lifecycle": {
       "description": "Catalog lifecycle marker. Absent = no marker in the catalog (NOT a statement that the service is GA).",
       "enum": ["preview"]
     },
-    "connectivity": { "$ref": "#/$defs/connectivity" },
-    "caveats": { "description": "Service-level caveats and general notes (source field 'Caveats').", "$ref": "#/$defs/text" },
-    "sources": {
-      "description": "Sources for the connectivity facets (source field 'Sources').",
-      "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "#/$defs/serviceSource" }
-    },
+    "caveats": { "description": "Optional service-level caveats relevant to cryptography or PQC readiness, verbatim from the source field 'Caveats'. Omitted when the source had none relevant.", "$ref": "#/$defs/text" },
     "pqc": {
       "description": "Service-level PQC rollup as stated in the source's summary table and summary text.",
       "type": "object",
@@ -64,7 +50,7 @@
       }
     },
     "endpoints": {
-      "description": "Assessed endpoints / communication paths. This is the unit at which the source assesses PQC readiness; one endpoint may span several connectivity facets.",
+      "description": "Assessed endpoints / communication paths. This is the unit at which the source assesses PQC readiness.",
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/endpoint" }
@@ -72,7 +58,7 @@
     "lastVerified": { "$ref": "#/$defs/date" }
   },
   "$defs": {
-    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$", "description": "Semver. Major 1 = this structure; minor = backwards-compatible additions." },
+    "schemaVersion": { "type": "string", "pattern": "^2\\.\\d+\\.\\d+$", "description": "Semver. Major 2 = this structure (no connectivity facets or service-level sources); minor = backwards-compatible additions." },
     "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "minLength": 1, "maxLength": 80 },
     "text": { "type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$", "description": "Non-empty, trimmed inline-Markdown string. Missing information is expressed by omitting an optional property, never by an empty string; 'Not documented' is a source statement and stays as text." },
     "url": { "type": "string", "pattern": "^https?://\\S+$" },
@@ -144,47 +130,6 @@
       ]
     },
 
-    "connectivity": {
-      "description": "Network connectivity facets. All five are required so that 'not documented' is always explicit rather than an absent key. New facet kinds are added as optional properties in a minor schema version.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["publicEndpoint", "privateEndpoint", "vnetIntegration", "serviceEndpoints", "otherExposure"],
-      "properties": {
-        "publicEndpoint": { "$ref": "#/$defs/facet" },
-        "privateEndpoint": { "$ref": "#/$defs/facet" },
-        "vnetIntegration": { "$ref": "#/$defs/facet" },
-        "serviceEndpoints": { "$ref": "#/$defs/facet" },
-        "otherExposure": { "$ref": "#/$defs/facet" }
-      }
-    },
-    "facet": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["availability", "text"],
-      "properties": {
-        "availability": {
-          "description": "Index derived from the opening words of `text` for filtering. `text` is authoritative.",
-          "enum": ["supported", "conditional", "not-supported", "not-applicable", "not-documented", "unclassified"]
-        },
-        "text": { "$ref": "#/$defs/text" }
-      }
-    },
-
-    "serviceSource": {
-      "oneOf": [
-        {
-          "type": "object", "additionalProperties": false, "required": ["url"],
-          "properties": { "url": { "$ref": "#/$defs/url" }, "note": { "$ref": "#/$defs/text" } }
-        },
-        {
-          "type": "object", "additionalProperties": false, "required": ["ref"],
-          "properties": {
-            "ref": { "description": "Key into meta.json sharedReferences.", "type": "string", "pattern": "^[A-Z][A-Z0-9]*$" },
-            "note": { "$ref": "#/$defs/text" }
-          }
-        }
-      ]
-    },
     "endpointSource": {
       "type": "object",
       "additionalProperties": false,

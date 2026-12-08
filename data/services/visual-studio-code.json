@@ -1,41 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "visual-studio-code",
   "name": "Visual Studio Code",
   "categories": [
     "developer-tools"
   ],
-  "description": "A powerful, lightweight code editor for cloud development.",
+  "description": "Source code editor for Windows, macOS and Linux with extensions for programming languages, debugging, source control and Azure services.",
   "url": "https://azure.microsoft.com/en-us/products/visual-studio-code/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Desktop editor (not a hosted service). Needs outbound HTTPS to e.g. `update.code.visualstudio.com`, `marketplace.visualstudio.com`, `*.gallery.vsassets.io`, `*.gallerycdn.vsassets.io`, `*.vscode-cdn.net`, `*.vscode-unpkg.net`, `vscode.dev` (login fallback), `vsmarketplacebadges.dev` for updates, extensions, telemetry and sign-in."
-    },
-    "privateEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Uses Chromium's network stack: system proxy settings picked up automatically; `--proxy-server`/`--proxy-bypass-list` CLI arguments; authenticated HTTP proxies supported (SOCKS5 proxy auth not implemented); certificates via OS trust store. Managed-device guidance to coordinate firewall/proxy changes."
-    }
-  },
-  "caveats": "Source is the official VS Code docs site (code.visualstudio.com), not learn.microsoft.com.",
-  "sources": [
-    {
-      "url": "https://code.visualstudio.com/docs/setup/network"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; the network doc only states VS Code uses Electron/Chromium's networking stack and the OS certificate trust store.",

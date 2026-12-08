@@ -1,7 +1,7 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useReadyData, vocabLabel } from '../data/DataContext';
-import { ALGORITHM_GROUPS, ENDPOINT_GROUPS, FILTERED_FACETS, TECHNICAL_GROUPS, type FilterGroupId, type Filters } from '../data/model';
+import { ALGORITHM_GROUPS, ENDPOINT_GROUPS, TECHNICAL_GROUPS, type FilterGroupId, type Filters } from '../data/model';
 import type { Dataset, ScoreKey } from '../data/types';
 import { formatNumber } from '../lib/format';
 import { ScoreBadge } from './primitives';
@@ -17,10 +17,6 @@ export const GROUP_LABELS: Record<FilterGroupId, string> = {
   availability: 'Algorithm availability',
   lifecycle: 'Lifecycle',
   evidence: 'Evidence',
-  publicEndpoint: 'Public endpoint',
-  privateEndpoint: 'Private endpoint',
-  vnetIntegration: 'VNet integration',
-  serviceEndpoints: 'Service endpoints',
 };
 
 export function optionLabel(data: Dataset, group: FilterGroupId, value: string): string {
@@ -47,8 +43,6 @@ export function optionLabel(data: Dataset, group: FilterGroupId, value: string):
       return 'Service preview';
     case 'evidence':
       return value === 'cited' ? 'Has cited sources' : 'Checked sources only';
-    default:
-      return vocabLabel(m, 'facetAvailability', value);
   }
 }
 
@@ -175,14 +169,6 @@ export function FilterPanel({
         </div>
         {group('lifecycle')}
         {group('evidence')}
-        <div className="mt-2">
-          <p className="text-sm font-semibold">Connectivity</p>
-          <p className="mt-1 text-xs text-muted">
-            Indexed from the opening words of each facet text; the assessment shows the full text. “See text” means the
-            text is qualified or descriptive.
-          </p>
-          {FILTERED_FACETS.map((g) => group(g))}
-        </div>
       </Disclosure>
     </div>
   );

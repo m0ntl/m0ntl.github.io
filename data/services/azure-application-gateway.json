@@ -1,66 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-application-gateway",
   "name": "Azure Application Gateway",
   "categories": [
     "networking",
     "security"
   ],
-  "description": "Build secure, scalable, highly available web front ends in Azure.",
+  "description": "Layer 7 load balancer for web traffic that terminates TLS, routes requests by URL path or host name to back-end pools, and can include a web application firewall.",
   "url": "https://azure.microsoft.com/en-us/products/application-gateway",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Standard deployment tier has a public frontend IP (optional private frontend IP too); public IP resource carries the DNS name label. Can be private-only: Network Isolated tier (or the feature-registration path `EnableApplicationGatewayNetworkIsolation`, labeled \"preview\" in portal but documented GA) allows a private-only frontend with no public IP. Client-facing ports are listener-defined; v2 infrastructure ports 65200-65535 (inbound from `GatewayManager` tag) are reserved for management/backend health. Access restriction is via NSG on the gateway subnet."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes – Application Gateway Private Link (GA, all public regions per availability table). Private Link configuration is attached to a public or private frontend IP; the private endpoint's target sub-resource is the frontend IP configuration (requires a listener actively using it). Works cross-VNet, cross-region, cross-subscription/tenant; public inbound can be blocked leaving only private endpoints (management traffic still required). Private endpoint creation does NOT create a `privatelink.*` DNS zone/record – add records to the zones you already use. Not available on the Network Isolated tier or with a private-only frontend, nor on the Accelerated tier (preview)."
-    },
-    "vnetIntegration": {
-      "availability": "conditional",
-      "text": "Yes – dedicated deployment into a dedicated subnet (only Application Gateways of the same generation allowed in it; can't mix v1/v2; \"Dedicated subnet: Yes\" in VNet-integration table). Recommended /24 for v2 (supports up to 125 instances; 5 IPs reserved per subnet). Service endpoint policies not supported on the subnet. Private Link config subnet must differ from the gateway subnet. Needs `subnets/join/action` permission."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Not a Microsoft.* service-endpoint target for locking down the gateway itself (not documented as such); gateway subnet can't use service endpoint policies."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Required NSG rules: inbound `GatewayManager` TCP 65200-65535 (v2; not needed in Network Isolated/private deployment), `AzureLoadBalancer`, outbound to Internet (not needed for private deployment, which allows deny-all outbound + 0.0.0.0/0 UDR to a firewall/NVA). Service tags: `GatewayManager` (shared with VPN Gateway). Default 0.0.0.0/0 route must reach Internet for standard tier (BGP propagation from ExpressRoute/VPN can break management plane – use UDR to disable BGP propagation). Private frontend reachable from on-prem via VPN/ExpressRoute/peering. Custom DNS in the VNet must resolve public names; DNS change requires stop/start. AGIC supported."
-    }
-  },
-  "caveats": "v1 SKUs retired April 28, 2026 (migrate to v2). Private Link idle timeout ~5 min (use TCP keepalive < 300 s). Private Link: static IP allocation in the PL configuration not supported, API ≥ 2020-03-01, no alias. Private-only deployment: Private Link config unsupported, private-only frontend with AGIC requires AGIC v1.7, Private Endpoint via global VNet peering and Network Watcher limitations. Changing deployment tier of an existing gateway not supported. Accelerated tier (preview) lacks WAF, Private Link, TCP/TLS proxy.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/private-link-configure"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/configuration-infrastructure"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/application-gateway-private-deployment"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/application-gateway/deployment-tier"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC/hybrid key exchange documented on any endpoint; TLS 1.3 is supported on the v2 frontend (2022 predefined / CustomV2 policies) and preferred to backends, but no supported groups / PQ algorithms are listed.",

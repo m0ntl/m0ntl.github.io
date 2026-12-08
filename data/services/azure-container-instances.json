@@ -1,51 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-container-instances",
   "name": "Azure Container Instances",
   "categories": [
     "compute",
     "containers"
   ],
-  "description": "Launch containers with hypervisor isolation.",
+  "description": "Service that runs individual containers or container groups on demand in Azure without virtual machines or an orchestrator, each with hypervisor-level isolation.",
   "url": "https://azure.microsoft.com/en-us/products/container-instances/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Container groups (outside a VNet) can expose a single public IP with a DNS name label/FQDN and chosen ports/protocols (a group exposes one public IP; containers must expose ports on both group and container). Container groups deployed into a VNet can't use a public IP or DNS label."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes — inbound injection into a subnet delegated to Azure Container Instances (delegation service name not stated in ACI docs); the subnet can contain only container groups (dedicated). GA for Linux and Windows in most regions. Capabilities: private IP, container-to-VNet communication, NSG control, internal Azure DNS resolution, Standard Load Balancer front end. Outbound connectivity from a VNet container group must use a NAT gateway (only supported configuration). Network profiles retired (API 2021-07-01+)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented as target; VNet container groups can retrieve content from a service endpoint in the VNet, and connecting a container group to an Azure Storage account requires adding a service endpoint."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "On-premises access via VNet connectivity (VPN/ExpressRoute) is implied by VNet deployment; image pulls from private registries other than ACR aren't supported for VNet container groups (even with connectivity)."
-    }
-  },
-  "caveats": "Unsupported for VNet deployments: global VNet peering, public IP/DNS label, non-ACR private registry image pulls.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-vnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-container-groups"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Only TLS 1.2 requirement for secure connections is documented; no PQC; no PQ findings.",

@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-synapse-analytics",
   "name": "Azure Synapse Analytics",
   "categories": [
     "analytics"
   ],
-  "description": "Limitless analytics with unmatched time to insight.",
+  "description": "Analytics service that combines dedicated and serverless SQL pools, Apache Spark pools and data integration pipelines in one workspace for data warehousing and big data analysis.",
   "url": "https://azure.microsoft.com/en-us/products/synapse-analytics/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – per-workspace endpoints: dedicated SQL `<ws>.sql.azuresynapse.net`, serverless SQL `<ws>-ondemand.sql.azuresynapse.net`, dev `<ws>.dev.azuresynapse.net`, Studio `web.azuresynapse.net`. Workspace IP firewall applies to all public endpoints; \"Allow Azure services and resources to access this workspace\" allows all Azure (incl. other customers). Public network access can be disabled only for workspaces associated with a Managed VNet. Studio needs outbound TCP 80, 443, 1443; SSMS/Power BI need TCP 1433. Only server-level IP rules."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes (GA; all public + Gov regions). Sub-resources `Sql`, `SqlOnDemand` (`privatelink.sql.azuresynapse.net`), `Dev` (`privatelink.dev.azuresynapse.net`), and for Synapse Studio a **Private Link Hub** (`Microsoft.Synapse/privateLinkHubs`, `Web` → `privatelink.azuresynapse.net`). SQL supported for Proxy connection policy. \"You can only use private links in a workspace that has a Managed workspace Virtual Network.\""
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "**Managed workspace virtual network** (chosen at creation, cannot be changed later): data integration and Spark are deployed in it (each Spark cluster in its own subnet); dedicated/serverless SQL pools are multitenant outside it and use auto-created private links. Optional **Data Exfiltration Protection** limits outbound to approved targets via **managed private endpoints** (same-tenant targets allowed by default; managed PEs only in Managed VNet workspaces; owner approval required; supports Cognitive Services, Databricks, MariaDB/MySQL/PostgreSQL, Cosmos DB, Storage, SQL, etc.). Use the Managed VNet IR for pipelines when DEP is enabled."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.Sql` service endpoint GA for **dedicated SQL pools (formerly SQL DW)** in all regions."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `Sql` (covers Azure SQL DB, MariaDB, Synapse); trusted Azure services/managed identity for storage. Azure Policy can't block portal firewall changes (POST operations)."
-    }
-  },
-  "caveats": "Managed VNet setting is immutable; public-network-access toggle requires Managed VNet; PE DNS zones must be linked/forwarded.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/synapse-analytics/security/synapse-workspace-managed-vnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/synapse-analytics/security/synapse-workspace-managed-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/synapse-analytics/security/synapse-workspace-ip-firewall"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - TLS 1.2 minimum is documented for workspace endpoints; TLS 1.3 is documented only for standalone dedicated SQL pools (formerly SQL DW); PQC is not documented.",

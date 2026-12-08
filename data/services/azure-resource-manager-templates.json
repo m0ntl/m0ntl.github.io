@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-resource-manager-templates",
   "name": "Azure Resource Manager templates",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Deliver infrastructure as code for all your Azure resources using Resource Manager.",
+  "description": "Infrastructure-as-code files in JSON that declaratively define Azure resources and their configuration for deployment through Azure Resource Manager; Bicep is a language that compiles to these templates.",
   "url": "https://azure.microsoft.com/en-us/products/arm-templates/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Not a service with an endpoint – templates (ARM JSON/Bicep) are deployed through Azure Resource Manager (`management.azure.com`; see Azure Resource Manager). Linked templates/Bicep modules must be reachable by ARM; restrict with the `AzureResourceManager` service tag. Template specs and private Bicep module registries (Azure Container Registry) are alternatives."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Management of deployments can use the Resource Manager private link (see Azure Resource Manager). Deployment scripts: `Microsoft.Resources/deploymentScripts` API `2023-08-01` can run in private networks using a user-assigned managed identity and an existing storage account secured with the VNet subnet and 'Allow Azure services on the trusted services list'."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Deployment scripts can be run inside a private VNet (container instance in a subnet) as above. Templates themselves can deploy any VNet/private endpoint resources."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Deployment-script storage account uses a subnet (service endpoint-based) rule per doc; other: Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Private Bicep module registry docs exist for ACR-based registries; network configuration of the registry follows ACR."
-    }
-  },
-  "caveats": "No other networking-specific guidance; exposure is determined by the resources deployed.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-script-vnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/service-tags"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Templates/Bicep are artifacts deployed through ARM and have no network endpoint of their own; ARM's own TLS 1.2+ requirement is the only transport statement.",

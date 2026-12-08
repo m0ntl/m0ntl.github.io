@@ -26,9 +26,6 @@ export const isNumericKey = (k: ScoreKey) => k !== 'unknown' && k !== 'not-appli
 
 // ---------------------------------------------------------------- filters
 
-export type FilteredFacet = 'publicEndpoint' | 'privateEndpoint' | 'vnetIntegration' | 'serviceEndpoints';
-export const FILTERED_FACETS: FilteredFacet[] = ['publicEndpoint', 'privateEndpoint', 'vnetIntegration', 'serviceEndpoints'];
-
 export type FilterGroupId =
   | 'category'
   | 'score'
@@ -39,11 +36,7 @@ export type FilterGroupId =
   | 'enablement'
   | 'availability'
   | 'lifecycle'
-  | 'evidence'
-  | 'publicEndpoint'
-  | 'privateEndpoint'
-  | 'vnetIntegration'
-  | 'serviceEndpoints';
+  | 'evidence';
 
 export const FILTER_GROUPS: FilterGroupId[] = [
   'category',
@@ -56,10 +49,6 @@ export const FILTER_GROUPS: FilterGroupId[] = [
   'availability',
   'lifecycle',
   'evidence',
-  'publicEndpoint',
-  'privateEndpoint',
-  'vnetIntegration',
-  'serviceEndpoints',
 ];
 
 /** Filters that must be satisfied by one endpoint (and, for algorithm filters, one item). */
@@ -117,7 +106,6 @@ export function matchesFilters(s: Service, f: Filters): boolean {
     has(f.status, s.pqc.status) &&
     has(f.lifecycle, s.lifecycle) &&
     matchesEvidence(s, f.evidence) &&
-    FILTERED_FACETS.every((k) => has(f[k], s.connectivity[k].availability)) &&
     matchesEndpointGroup(s, f)
   );
 }
@@ -126,7 +114,6 @@ export function matchesFilters(s: Service, f: Filters): boolean {
 export function filterOptions(meta: Meta, categories: Category[]): Record<FilterGroupId, string[]> {
   const v = meta.vocabularies;
   const ids = (list: { id: string }[]) => list.map((x) => x.id);
-  const facet = ids(v.facetAvailability);
   return {
     category: categories.map((c) => c.id),
     score: [...SCORE_KEYS],
@@ -138,10 +125,6 @@ export function filterOptions(meta: Meta, categories: Category[]): Record<Filter
     availability: ids(v.algorithmAvailability),
     lifecycle: ['preview'],
     evidence: ['cited', 'checked-only'],
-    publicEndpoint: facet,
-    privateEndpoint: facet,
-    vnetIntegration: facet,
-    serviceEndpoints: facet,
   };
 }
 
@@ -156,7 +139,6 @@ export function presentValues(services: Service[]): Record<FilterGroupId, Set<st
     out.score.add(scoreKey(s.pqc.score));
     out.status.add(s.pqc.status);
     if (s.lifecycle) out.lifecycle.add(s.lifecycle);
-    for (const k of FILTERED_FACETS) out[k].add(s.connectivity[k].availability);
     for (const e of s.endpoints) {
       out.endpointStatus.add(e.readiness.status);
       if (e.readiness.provider) out.provider.add(e.readiness.provider.kind);
@@ -226,23 +208,17 @@ export function stripMarkdown(s: string): string {
     .trim();
 }
 
-export function buildSearchEntry(s: Service, meta: Meta, categoryName: (id: string) => string): SearchEntry {
+export function buildSearchEntry(s: Service): SearchEntry {
   const basicFields: SearchField[] = [
     { label: 'Description', text: s.description },
-    ...Object.entries(s.descriptionByCategory ?? {}).map(([cat, text]) => ({
-      label: `Description (${categoryName(cat)})`,
-      text,
-    })),
     { label: 'PQC summary', text: s.pqc.summary },
     ...s.endpoints.map((e) => ({ label: 'Endpoint', text: e.title, endpointId: e.id })),
     ...s.endpoints.flatMap((e) =>
       (e.algorithms.items ?? []).map((i) => ({ label: 'Algorithm', text: i.name, endpointId: e.id })),
     ),
   ];
-  const facetLabel = (k: string) => meta.vocabularies.connectivityKinds.find((c) => c.id === k)?.label ?? k;
   const extra: SearchField[] = [
-    ...Object.entries(s.connectivity).map(([k, f]) => ({ label: `Connectivity: ${facetLabel(k)}`, text: f.text })),
-    { label: 'Caveats', text: s.caveats },
+    ...(s.caveats ? [{ label: 'Caveats', text: s.caveats }] : []),
     { label: 'Score rationale', text: s.pqc.score.rationale },
     ...s.endpoints.flatMap((e) => {
       const list: SearchField[] = [
@@ -477,8 +453,7 @@ export interface Indexes {
 export function buildIndexes(data: Dataset): Indexes {
   const byId = new Map(data.services.map((s) => [s.id, s]));
   const categoryById = new Map(data.categories.map((c) => [c.id, c]));
-  const categoryName = (id: string) => categoryById.get(id)?.name ?? id;
-  const search = new Map(data.services.map((s) => [s.id, buildSearchEntry(s, data.meta, categoryName)]));
+  const search = new Map(data.services.map((s) => [s.id, buildSearchEntry(s)]));
   return {
     byId,
     categoryById,

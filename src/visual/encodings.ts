@@ -30,15 +30,12 @@ import {
   KeyRound,
   Layers,
   Link,
-  Lock,
   LockKeyhole,
   Minus,
   Monitor,
   MonitorSmartphone,
   Network,
   OctagonX,
-  RadioTower,
-  Route,
   Server,
   Shield,
   ShieldCheck,
@@ -81,14 +78,6 @@ export const STATUS_ICONS: Record<string, LucideIcon> = {
   'not-documented': FileQuestionMark,
   'not-applicable': Minus,
   mixed: Layers,
-};
-
-export const FACET_ICONS: Record<string, LucideIcon> = {
-  publicEndpoint: Globe,
-  privateEndpoint: Lock,
-  vnetIntegration: Network,
-  serviceEndpoints: Route,
-  otherExposure: RadioTower,
 };
 
 export const FUNCTION_ICONS: Record<string, LucideIcon> = {

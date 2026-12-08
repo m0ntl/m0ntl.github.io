@@ -1,6 +1,6 @@
 {
   "$schema": "./schema/categories.schema.json",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "categories": [
     {
       "id": "ai-machine-learning",
@@ -117,7 +117,6 @@
         "azure-database-migration-service",
         "azure-managed-instance-for-apache-cassandra",
         "azure-data-factory",
-        "table-storage",
         "azure-confidential-ledger",
         "azure-horizondb"
       ]
@@ -374,20 +373,16 @@
       "name": "Storage",
       "order": 19,
       "serviceIds": [
-        "archive-storage",
         "azure-managed-lustre",
         "azure-backup",
         "azure-data-lake-storage",
         "azure-data-share",
-        "azure-files",
         "azure-storage-actions",
         "azure-netapp-files",
-        "azure-blob-storage",
         "azure-data-box",
         "azure-disk-storage",
         "azure-confidential-ledger",
         "azure-elastic-san",
-        "queue-storage",
         "storage-accounts",
         "storage-explorer",
         "azure-container-storage",

@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-cloud-hsm",
   "name": "Azure Cloud HSM",
   "categories": [
     "security"
   ],
-  "description": "Fully managed, customer-owned, single-tenant hardware security module that provides secure key storage and cryptographic operations within your private virtual network.",
+  "description": "Single-tenant hardware security module (HSM) service that customers own and administer, reached through a private endpoint in their virtual network, for storing keys and performing cryptographic operations.",
   "url": "https://azure.microsoft.com/en-us/products/cloud-hsm",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-supported",
-      "text": "No public data-plane endpoint. \"Azure Cloud HSM supports connectivity exclusively through Private Link… there's no public endpoint for the data plane.\" Subscription must be approved/onboarded for the service."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Required/only access path. Service creates a Private Link resource for the cluster (3 HSM nodes) data plane; you create one private endpoint in a dedicated subnet of your VNet (done during cluster deployment in portal/PowerShell). Private endpoint and VNet must be in the same region; the cluster can be in a different region if the VNet can reach the PE's region. Private DNS zone: `privatelink.cloudhsm.azure.net` (hostnames `hsm1|hsm2|hsm3.chsm-<name>-<unique>.privatelink.cloudhsm.azure.net`); portal can auto-create/link the zone, PowerShell quickstart does not (configure DNS manually). Not listed in the Private Link availability page table (documented on the Cloud HSM pages)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not injected into a subnet; reached through the private endpoint IP. Client VMs (admin VM + app VMs running `azcloudhsm_client`) must be in a VNet with connectivity to the PE. (The older Azure Dedicated HSM, a different service, is the VNet-injected one in the VNet-integration list.)"
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Ports (VM → PE): 2224, 2225, 443 (azcloudhsm_client), 444 (azcloudhsm_mgmt_util); 445 server-to-server internal; TCP over TLS. NSG outbound rules example: 2224,2225 and 443,444 to PE IP. On-premises access via Site-to-site VPN (recommended) or point-to-site VPN; on-prem host must run `azcloudhsm_client` and reach PE IPs over the tunnel; custom/on-prem DNS must resolve the privatelink zone (e.g., via Azure DNS Private Resolver). Hub-spoke: link the private DNS zone to every VNet hosting clients."
-    }
-  },
-  "caveats": "IaaS only; no integration with PaaS/SaaS Azure services; not suited for customer-managed-key scenarios (use Key Vault Managed HSM instead). DNS resolution failure breaks the client tools.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/cloud-hsm/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cloud-hsm/network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cloud-hsm/integrate-with-private-link"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Client/management traffic is mutually authenticated TLS over Private Link (TLS version/groups not stated); on-premises access is via Azure VPN Gateway (IPsec parameters not stated in Cloud HSM docs).",

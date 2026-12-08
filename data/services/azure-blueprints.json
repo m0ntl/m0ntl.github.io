@@ -1,45 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-blueprints",
   "name": "Azure Blueprints",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Enabling quick, repeatable creation of governed environments.",
+  "description": "Preview governance service, scheduled for retirement, that packages role assignments, policy assignments, ARM templates and resource groups into definitions that are deployed to subscriptions.",
   "url": "https://azure.microsoft.com/en-us/products/blueprints/",
   "lifecycle": "preview",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane only (Azure Resource Manager `Microsoft.Blueprint` resource provider); no dedicated customer endpoint, firewall or public-access toggle documented. Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented / not in availability list. Management-plane calls can in principle be restricted by the tenant-wide Azure Resource Manager private link (see Azure Resource Manager)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented. Blueprint artifacts are ARM templates/policy/RBAC assignments; any network resources are deployed by template content."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "None documented."
-    }
-  },
-  "caveats": "Azure Blueprints (Preview) is being retired on **31 January 2027** with phased retirement; migrate to Template Specs and Deployment Stacks.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/governance/blueprints/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Azure Blueprints (Preview, retiring 31 Jan 2027) is an ARM control-plane service with no TLS/PQC content.",

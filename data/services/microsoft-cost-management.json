@@ -1,45 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-cost-management",
   "name": "Microsoft Cost Management",
   "categories": [
     "management-and-governance",
     "migration"
   ],
-  "description": "Monitor, allocate, and optimize cloud costs with transparency, accuracy, and efficiency.",
+  "description": "Set of tools for analyzing, budgeting, allocating and exporting cloud cost and usage data for Azure and other Microsoft Cloud billing accounts.",
   "url": "https://azure.microsoft.com/en-us/products/cost-management/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane/portal service (`Microsoft.CostManagement` via Azure Resource Manager); no dedicated customer endpoint, public-access toggle or IP firewall documented. Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented / not in Private Link availability list."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Cost exports write to an Azure Storage account; exports can target a storage account behind a firewall if \"Allow trusted Azure services access\" is enabled (system-assigned managed identity created for the export; REST API version 2023-08-01 or later); storage with SAS-key export mode must not have a firewall; firewalled storage is supported for same-tenant accounts only (not cross-tenant)."
-    }
-  },
-  "caveats": "Exporting to firewalled storage needs Owner or custom role with `Microsoft.Authorization/roleAssignments/write` and `permissions/read` at export creation.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-improved-exports"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/export-cost-data-storage-account-sas-key"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Baseline states data in transit is encrypted by default by Microsoft; no protocol/version/PQ detail.",

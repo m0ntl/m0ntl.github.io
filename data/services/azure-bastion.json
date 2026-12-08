@@ -1,60 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-bastion",
   "name": "Azure Bastion",
   "categories": [
     "networking",
     "security"
   ],
-  "description": "Fully managed service that helps secure remote access to your virtual machines.",
+  "description": "Managed service that provides RDP and SSH access to virtual machines over TLS from the Azure portal or a native client, without exposing the VMs' public IP addresses.",
   "url": "https://azure.microsoft.com/en-us/products/azure-bastion/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Basic/Standard (and Premium non-private) SKUs require a public IP address on the Bastion host; users connect over TLS port 443 (portal or native client). Developer SKU uses shared (Microsoft-managed) infrastructure and needs no public IP on your side. Premium supports a private-only deployment with no public IP. Target VMs need no public IP and no inbound RDP/SSH from the Internet (they receive 3389/22 over private IP from the Bastion subnet). No resource-level IP firewall; NSG on AzureBastionSubnet controls inbound (e.g. source can be Internet or specific public IPs)."
-    },
-    "privateEndpoint": {
-      "availability": "not-supported",
-      "text": "Not supported (\"Azure Bastion doesn't currently support Azure Private Link\" – Bastion FAQ). Not listed in Private Link availability."
-    },
-    "vnetIntegration": {
-      "availability": "conditional",
-      "text": "Yes – deployed into the customer VNet (Basic/Standard/Premium) in a dedicated subnet named exactly `AzureBastionSubnet`, /26 or larger (/27 only for pre-Nov-2, 2021 deployments); no delegation documented. Developer SKU: shared resource, no VNet deployment, one VM connection at a time. Reaches VMs in the same or peered VNets (via private IP); Standard adds IP-based connection to targets reachable via VPN/ExpressRoute/other VNets. Bastion cannot be deployed inside a Virtual WAN hub (use a spoke VNet + IP-based connection)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented as a service-endpoint target; not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Required NSG rules on AzureBastionSubnet – inbound 443 from `Internet`, 443 from `GatewayManager`, 443 from `AzureLoadBalancer`, 8080/5701 VirtualNetwork↔VirtualNetwork; outbound 22/3389 to target VMs (or VirtualNetwork tag with custom ports), 443 to `AzureCloud`, 80 to `Internet`, 8080/5701 VirtualNetwork. Target-VM NSG must allow 3389/22 from the AzureBastionSubnet. Private-only Premium: reachable by users over ExpressRoute private peering via the Bastion private IP; no outbound access outside the VNet. Can be combined with Azure Firewall/NVA in same VNet (no forced routing of Bastion subnet needed). Works with Azure Private DNS zones provided zone names don't overlap Bastion's internal endpoints (list in FAQ); not supported with Private DNS zones in national clouds."
-    }
-  },
-  "caveats": "Advertising 0.0.0.0/0 via ExpressRoute/VPN into the VNet (forced tunneling to on-prem) breaks Bastion. Subnet ≥ /26. Developer SKU limited regions. Private-only requires Premium SKU. Shareable link requires Standard/Premium.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/bastion-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/configuration-settings"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/bastion-nsg"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/private-only-deployment"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/bastion/bastion-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; docs only state that Bastion uses TLS (port 443) for user connections.",

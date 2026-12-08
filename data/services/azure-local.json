@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-local",
   "name": "Azure Local",
   "categories": [
     "hybrid-multicloud"
   ],
-  "description": "Run your production workloads anywhere on a cloud connected distributed infrastructure.",
+  "description": "Hybrid infrastructure solution (formerly Azure Stack HCI) that runs virtual machines and containerized workloads on validated hardware in customer locations, connected to and managed from Azure through Azure Arc.",
   "url": "https://azure.microsoft.com/en-us/products/local/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "On-prem hardware. Outbound only to Azure: ports 80 and 443 meets connectivity for Azure and Microsoft Update; per-region required endpoint lists (East US, West Europe, Australia East, Canada Central, India Central, Southeast Asia, Japan East, South Central US; US Gov Virginia/Arizona) plus Arc resource bridge and Arc-enabled servers endpoints, OEM-specific endpoints. HTTPS inspection is not supported (nor Entra tenant restrictions v1). Internal ports between nodes: ICMP, SMB 445 (5445 SMB Direct/iWARP), WS-MAN 5985."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Azure Arc Private Link scopes are NOT supported; Arc endpoints (`gbl.his.arc.azure.com`, `agentserviceapi.guestconfiguration.azure.com`) must always resolve to public IPs from nodes, ARB VM and proxy. Private endpoints to other PaaS (Storage, Key Vault, SQL, ACR, etc.) are supported over ExpressRoute/S2S VPN with proxy/Arc-gateway bypass settings."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not Azure VNet injection. Private path network architecture: Arc gateway + Azure Firewall explicit proxy in an Azure VNet, reached over ExpressRoute or S2S VPN (no TLS inspection; no TLS certs on explicit proxy). Local networking via Network ATC, SDN (network controller), logical networks, NSGs for Arc VMs. Disconnected operations (appliance VM with ingress IP, port 443) are separately documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Azure service tags with Windows Defender Firewall on the OS (e.g., `AzureResourceManager`). Arc gateway and proxy supported; private IP resolution for Arc endpoints (10.x, 192.168.x, 172.16.x) not supported. Must use separate DNS if Arc Private Link is used elsewhere."
-    }
-  },
-  "caveats": "Plan proxy bypass list before Arc registration; specify individual storage account FQDNs (no wildcards) for private endpoint bypass.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-local/concepts/firewall-requirements"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-local/deploy/about-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-local/concepts/private-path-network-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-local/manage/disconnected-operations-network"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "PQ hybrid documented at the Azure Local OS level (ML-KEM post-quantum / hybrid PQC key exchange in TLS 1.3 added in monthly OS security updates; PQC certificate and composite-algorithm support); TLS 1.3 is documented as enabled by default. Other endpoints (Azure-side hops, Arc gateway, SDN gateway IPsec) are not documented for PQC.",

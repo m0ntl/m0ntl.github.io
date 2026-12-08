@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-ai-custom-vision",
   "name": "Azure AI Custom Vision",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Easily customize your own state-of-the-art computer vision models for your unique use case.",
+  "description": "Azure AI service for training image classification and object detection models on customer-supplied labeled images and running predictions with them; retirement is announced.",
   "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-custom-vision/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, `Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN]. Service-specific FQDNs/ports: Not documented in pages reviewed."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported via shared Foundry Tools PE (sub-resource `account`; zones as in Foundry Tools) ([PL], [DNS]). Custom Vision TOC links to the shared virtual-networks article."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Included in `CognitiveServicesManagement` tag per [CSVN]."
-    }
-  },
-  "caveats": "Microsoft announced planned retirement of Azure Custom Vision; full support for existing customers until 2028-09-25.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/custom-vision-service/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/custom-vision-service/limits-and-quotas"
-    },
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",

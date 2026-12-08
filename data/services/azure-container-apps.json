@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-container-apps",
   "name": "Azure Container Apps",
   "categories": [
@@ -8,48 +8,8 @@
     "containers",
     "web"
   ],
-  "description": "Build and deploy modern apps and microservices using serverless containers.",
+  "description": "Serverless container platform built on Kubernetes that runs containerized applications and microservices, with built-in ingress, scaling rules and optional Dapr integration, without cluster management.",
   "url": "https://azure.microsoft.com/en-us/products/container-apps/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Default: environment on the default Azure network is publicly accessible, with an external virtual IP. External environments accept public ingress; internal environments have no public endpoint (internal load balancer IP from your VNet) and can't be changed to accept internet traffic. Public network access setting (can be changed on External environments; Disabled required to create PEs). Ingress IP restrictions: supported (\"Restrict inbound traffic to your container app by IP address\"; see Ingress overview > IP restrictions)."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Listed as Public Preview in the Private Link availability doc (all public regions; workload-profiles environments only, both Consumption and Dedicated plans; extra charges apply). Group ID `managedEnvironments`; private DNS zone `privatelink.<region>.azurecontainerapps.io`; public network access must be Disabled on the environment; subnet /27 or larger. Also Azure Front Door can connect privately via Private Link."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Environment can be injected into your VNet: subnet dedicated exclusively to the environment; workload profiles subnets are delegated to `Microsoft.App/environments` (Consumption-only subnets must not be delegated). Workload profiles environment: min /27, 12 IPs reserved for infrastructure integration (available-IP table subtracts 14 infrastructure IPs, including the 5 the subnet reserves), supports UDRs, NAT Gateway egress, private endpoints; Consumption-only (legacy) environment: min /23, no UDR/NAT gateway/remote-gateway peering/custom egress. NSG and Azure Firewall supported for egress control."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Environment DNS configuration needed for VNet use; ExpressRoute/VPN/peering via the VNet; Azure Functions on Container Apps follows these rules."
-    }
-  },
-  "caveats": "Private endpoint support is Public Preview per the Private Link availability doc; the ACA PE how-to uses the CLI extension with `--allow-preview true`. Extra charges for PEs on Dedicated and Consumption plans.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-apps/networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-apps/how-to-use-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/container-apps/ingress-overview#ip-restrictions"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Ingress HTTPS endpoints always use TLS 1.2 or 1.3; no PQC in Container Apps docs (the Functions docs state PQ key exchange is not supported for Functions on Container Apps ingress). No PQ findings.",

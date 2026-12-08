@@ -1,74 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-enclave",
   "name": "Azure Enclave",
   "categories": [
     "networking"
   ],
-  "description": "Secure cloud environments for sensitive workloads with demanding compliance requirements.",
+  "description": "Service for deploying and managing isolated network environments (enclaves) for sensitive and regulated workloads, with policy controls, network segmentation, role-based access, monitoring and explicitly configured connections to other networks.",
   "url": "https://azure.microsoft.com/en-us/products/enclave",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-applicable",
-      "text": "Not applicable as a single endpoint – Enclave is a governance/deployment framework (communities, enclaves, workloads) that deploys Azure Virtual WAN, Azure Firewall, VNets/NSGs, etc. in your subscription; GA, designed for commercial and air-gapped environments. Enclave VNets are isolated zero-trust and can't be directly modified. Public exposure is by design only via Enclave-managed paths: e.g. a publicly accessible web app is hosted through a separate DMZ enclave with Application Gateway + WAF + public IP and an enclave connection/endpoint. Internet egress goes through the community's Azure Firewall (a dedicated hub has a specific Azure Firewall public IP/SNAT IP for predictable egress)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, used by design – Enclave platform resources use Private Endpoints and Private DNS Zones (\"Private Link integration\") to keep communication within the network boundary; service-catalog templates (Storage, Key Vault, SQL, Cosmos DB, Service Bus, ACR, etc.) deploy private endpoints, and the Private DNS Zones template creates private DNS zones and VNet links. Custom DNS: deploy a resolver/forwarder VM per enclave that forwards unresolved queries to Azure DNS 168.63.129.16."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Each enclave is an Enclave-managed VNet (NSG, policy guardrails, RBAC deny assignments) connected to the community hub (Azure-managed Virtual WAN hub protected by Azure Firewall). Workload resources are deployed in customer workload resource groups and inherit the enclave posture. Enclave endpoints allow inbound only from another enclave in the community or from a transit hub; enclave connections link enclaves; community endpoints define trusted external private destinations enforced by Azure Firewall network rules (outbound)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented in the pages consulted."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Transit hub (virtual hub in the community Virtual WAN) connection types: Gateway (S2S VPN over public internet), ExpressRoute (private), Peering (VNet peering); used with `PrivateNetwork` rules in community endpoints. Can connect enclaves to an existing landing-zone transit hub and Azure Local; admin VM / JIT access features exist."
-    }
-  },
-  "caveats": "Enclave VNets/NSGs managed only via enclave endpoint/connection resources. Region availability per \"Products available by region\" and quotas doc; data residency covers the geography. Docs warn: \"don't assume every traffic path uses the same controls\" (defense in depth).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/what-azure-enclave"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/what-community-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/what-enclave-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/what-transit-hub"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/what-dedicated-hub"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/1-7-host-publicly-accessible-application-azure-enclave"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/understand-domain-name-service"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/azure-enclave-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/defense-in-depth"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/what-enclave"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/deploy-storage-account-service-catalog"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/enclave/deploy-private-dns-zones-service-catalog"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; Enclave relies on Virtual WAN/VPN IPsec (IKEv2), Application Gateway + WAF and Private Link, none with PQ statements.",

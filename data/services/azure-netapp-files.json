@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-netapp-files",
   "name": "Azure NetApp Files",
   "categories": [
     "storage"
   ],
-  "description": "Enterprise-grade Azure file shares, powered by NetApp.",
+  "description": "File storage service, operated with NetApp, that provides NFS and SMB volumes on NetApp ONTAP storage for workloads such as enterprise applications, SAP and high-performance computing.",
   "url": "https://azure.microsoft.com/en-us/products/netapp/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "not-supported",
-      "text": "None – volumes live in a delegated subnet; \"there's no connectivity to the Internet\" for that subnet. Accessed via private IPs (NFS/SMB) from the VNet, peered VNets, or on-premises."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for ANF volumes themselves (ANF isn't in the Private Link availability list). With Standard network features, ANF delegated subnet/clients can connect to private endpoints of other services (Basic can't)."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – dedicated subnet delegated to Azure NetApp Files (`Microsoft.NetApp/volumes`; doc also references `Microsoft.NetApp/elasticVolumes`). One delegated subnet per VNet; mask can't be changed after creation; /28 gives 11 usable IPs; recommended ≥ /26 (≥ /25 for SAP). A specific route is programmed for the subnet range. Can't share subnet with Azure Managed Lustre. Network features: Standard (NSGs and UDRs on delegated subnet, private-endpoint and service-endpoint connectivity, global/cross-region peering, ER FastPath, active/active VPN) vs Basic (no NSG/service endpoint on the subnet; delegation fails if you add them). From July 2026 only Standard is available for new/modified volumes; Basic requests are auto-upgraded."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Service endpoints can't be placed on the delegated subnet with Basic; Standard supports connectivity to service endpoints. ANF doesn't use a Microsoft.* endpoint for locking itself: Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Access from on-prem via ExpressRoute gateway or VPN gateway (incl. hub-spoke with gateway transit); no transit routing over VNet peering between spokes. UDR/NVA rules: prefix must be equal or more specific than the delegated subnet; for on-prem via gateway + firewall, add the volume IP (not aggregate) in the gateway route table. NSGs at NIC level not supported for ANF NICs. Cross-region peering incurs peering charges."
-    }
-  },
-  "caveats": "Standard V2 NAT gateway not supported. Basic-feature limits: 1000 IPs accessing volumes, no global peering.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-network-topologies"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-delegate-subnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-managed-lustre/amlfs-prerequisites"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. No public endpoint; protocol-level encryption is optional and classical (NFSv4.1 Kerberos AES-256, SMB3 AES-CCM/GCM, LDAP over TLS, replication TLS 1.2 AES-256-GCM).",

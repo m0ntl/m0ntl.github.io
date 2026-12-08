@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "notification-hubs",
   "name": "Notification Hubs",
   "categories": [
@@ -8,39 +8,8 @@
     "mobile",
     "web"
   ],
-  "description": "Send push notifications to any platform from any back end.",
+  "description": "Push notification service that sends notifications from back-end systems to mobile and desktop devices through platform notification services such as APNs, FCM and WNS.",
   "url": "https://azure.microsoft.com/en-us/products/notification-hubs/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes (`*.servicebus.windows.net` namespace endpoint; SAS-secured). The (older, MCSB v1.0) security baseline states: not deployable into a VNet, no Private Link, no ability to disable public network access, no IP ACL. Outbound ports/IPs to PNS (APNs/FCM/WNS): Not documented in the pages read."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "**Preview** per the Notification Hubs Private Link article (conflicts with the baseline): enable on a tier \"for an additional fee\"; to use contact your Microsoft customer success manager or file a support ticket. Resource `Microsoft.NotificationHubs/namespaces`, group id `namespace`; DNS zones `privatelink.notificationhub.windows.net` and `privatelink.servicebus.windows.net`. Auto or manual approval. Said to restrict access to *managing* resources. Not in [X1]."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "None (\"Service can be deployed into customer's virtual network: False\")."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "No service tag in [X4]. Only SAS-based data-plane auth (no Entra/managed identity per baseline)."
-    }
-  },
-  "caveats": "Preview, extra fee, needs MS enablement; whether public access can be disabled after PE: Not documented.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/notification-hubs/private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/security/benchmark/azure/baselines/notification-hubs-security-baseline"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – TLS 1.2 is the documented floor (TLS 1.0/1.1 disabled); no TLS 1.3 or PQC statements.",

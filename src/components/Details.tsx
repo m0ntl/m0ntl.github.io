@@ -12,12 +12,12 @@ import {
 } from 'lucide-react';
 import { useReadyData, scoreLabel, vocabEntry, vocabLabel } from '../data/DataContext';
 import { scoreKey, endpointHasCited } from '../data/model';
-import type { Algorithm, Endpoint, Service, ServiceSource } from '../data/types';
+import type { Algorithm, Endpoint, Service } from '../data/types';
 import { ExternalAnchor, Md, highlight } from '../lib/markdown';
 import { domainOf, formatDate } from '../lib/format';
 import { isTypingTarget, useShortcutsEnabled, type NavState } from '../lib/hooks';
 import { rememberEntry, recallEntry } from '../lib/returnContext';
-import { FACET_ICONS, FUNCTION_ICONS, PROVIDER_ICONS, BADGE_ICONS } from '../visual/encodings';
+import { FUNCTION_ICONS, PROVIDER_ICONS, BADGE_ICONS } from '../visual/encodings';
 import { GlossaryTerm, ScoreBadge, StatusChip, Tip, coverageText } from './primitives';
 import { REPO_URL } from './Layout';
 import { useToast } from './Toasts';
@@ -406,47 +406,6 @@ function EndpointCard({
   );
 }
 
-function ServiceSourceItem({ src }: { src: ServiceSource }) {
-  const { data } = useReadyData();
-  if ('ref' in src) {
-    const shared = data.meta.sharedReferences[src.ref];
-    return (
-      <li className="text-sm">
-        {shared ? (
-          <>
-            <ExternalAnchor href={shared.url}>{shared.title}</ExternalAnchor>{' '}
-            <span className="text-xs text-muted">[{src.ref}] {domainOf(shared.url)}</span>
-          </>
-        ) : (
-          <span>[{src.ref}]</span>
-        )}
-        {src.note && (
-          <span className="ml-1 text-muted">
-            – <Md text={src.note} />
-          </span>
-        )}
-      </li>
-    );
-  }
-  let readable = src.url;
-  try {
-    const u = new URL(src.url);
-    readable = `${u.hostname}${u.pathname}${u.hash}`;
-  } catch {
-    /* keep raw */
-  }
-  return (
-    <li className="text-sm" style={{ overflowWrap: 'anywhere' }}>
-      <ExternalAnchor href={src.url}>{readable}</ExternalAnchor>
-      {src.note && (
-        <span className="ml-1 text-muted">
-          – <Md text={src.note} />
-        </span>
-      )}
-    </li>
-  );
-}
-
 export function ServiceDetails({
   service,
   presentation,
@@ -593,13 +552,11 @@ export function ServiceDetails({
     ? [originCategory, ...service.categories.filter((c) => c !== originCategory)]
     : service.categories;
 
-  const sections = [
+  const sections: [string, string][] = [
     ['sec-endpoints', 'Readiness by endpoint'],
     ['sec-description', 'Description'],
-    ['sec-connectivity', 'Connectivity'],
-    ['sec-caveats', 'Caveats'],
-    ['sec-sources', 'Connectivity sources'],
-  ] as const;
+    ...(service.caveats ? ([['sec-caveats', 'Caveats']] as [string, string][]) : []),
+  ];
 
   const backButton = (
     <button type="button" className="btn" onClick={onClose}>
@@ -785,61 +742,17 @@ export function ServiceDetails({
         </H>
         <div className="prose text-[0.9375rem]">
           <ClampText text={service.description} terms={terms} />
-          {Object.entries(service.descriptionByCategory ?? {}).map(([cat, text]) => (
-            <div key={cat} className="mt-2">
-              <p className="text-sm font-semibold">In {idx.categoryById.get(cat)?.name ?? cat}:</p>
-              <ClampText text={text} terms={terms} />
-            </div>
-          ))}
         </div>
       </section>
 
-      <section aria-labelledby="sec-connectivity" className="grid gap-2">
-        <H level={base + 1} id="sec-connectivity" className="outline-none">
-          Connectivity
-        </H>
-        <p className="text-sm text-muted">Where the service is reachable. This is context, not readiness evidence.</p>
-        <dl className="grid gap-3">
-          {data.meta.vocabularies.connectivityKinds
-            .slice()
-            .sort((a, b) => a.order - b.order)
-            .map((k) => {
-              const facet = service.connectivity[k.id as keyof Service['connectivity']];
-              if (!facet) return null;
-              const Icon = FACET_ICONS[k.id]!;
-              return (
-                <div key={k.id} className="grid gap-1 border-b border-line pb-3">
-                  <dt className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <Icon size={16} {...ICON} />
-                    {k.label}
-                    <span className="pill font-normal">{vocabLabel(data.meta, 'facetAvailability', facet.availability)}</span>
-                  </dt>
-                  <dd className="text-sm">
-                    <ClampText text={facet.text} terms={terms} />
-                  </dd>
-                </div>
-              );
-            })}
-        </dl>
-      </section>
-
-      <section aria-labelledby="sec-caveats" className="grid gap-2">
-        <H level={base + 1} id="sec-caveats" className="outline-none">
-          Caveats
-        </H>
-        <Md as="p" className="prose text-[0.9375rem]" text={service.caveats} terms={terms} />
-      </section>
-
-      <section aria-labelledby="sec-sources" className="grid gap-2">
-        <H level={base + 1} id="sec-sources" className="outline-none">
-          Connectivity sources
-        </H>
-        <ul className="grid gap-1.5">
-          {service.sources.map((src, i) => (
-            <ServiceSourceItem key={i} src={src} />
-          ))}
-        </ul>
-      </section>
+      {service.caveats && (
+        <section aria-labelledby="sec-caveats" className="grid gap-2">
+          <H level={base + 1} id="sec-caveats" className="outline-none">
+            Caveats
+          </H>
+          <Md as="p" className="prose text-[0.9375rem]" text={service.caveats} terms={terms} />
+        </section>
+      )}
 
       <p className="text-sm text-muted">
         Dataset: catalog retrieved <time dateTime={d.catalogRetrievedOn}>{formatDate(d.catalogRetrievedOn)}</time> · dataset{' '}

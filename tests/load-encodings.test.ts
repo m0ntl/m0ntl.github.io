@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DataLoadError, checkDataset, loadDataset } from '../src/data/load';
 import { clone, realDataset, ROOT } from './fixtures';
-import { CATEGORY_ICONS, FACET_ICONS, FUNCTION_ICONS, PROVIDER_ICONS, SCORE_ICONS, STATUS_ICONS } from '../src/visual/encodings';
+import { CATEGORY_ICONS, FUNCTION_ICONS, PROVIDER_ICONS, SCORE_ICONS, STATUS_ICONS } from '../src/visual/encodings';
 import { SCORE_KEYS } from '../src/data/model';
 import { scoreLabel } from '../src/data/DataContext';
 
 const data = realDataset();
 const metaRaw = clone(data.meta);
-const catsRaw = { schemaVersion: '1.2.0', categories: data.categories };
+const catsRaw = { schemaVersion: '2.0.0', categories: data.categories };
 
 function fakeFetch(map: Record<string, () => Response | Promise<Response>>): typeof fetch {
   return (async (url: string) => {
@@ -38,9 +38,9 @@ describe('data loader', () => {
     await expect(
       loadDataset('/', fakeFetch({ 'meta.json': () => new Response('', { status: 404 }), 'categories.json': () => json(catsRaw), 'services.json': () => json([]) })),
     ).rejects.toMatchObject({ kind: 'fetch' });
-    expect(() => checkDataset({ ...metaRaw, schemaVersion: '2.0.0' }, catsRaw, data.services)).toThrow(DataLoadError);
+    expect(() => checkDataset({ ...metaRaw, schemaVersion: '3.0.0' }, catsRaw, data.services)).toThrow(DataLoadError);
     const future = clone(data.services);
-    future[0]!.schemaVersion = '2.0.0';
+    future[0]!.schemaVersion = '3.0.0';
     try {
       checkDataset(metaRaw, catsRaw, future);
       throw new Error('should fail');
@@ -64,9 +64,8 @@ describe('data-to-visual mappings', () => {
     expect(v.scoreValues.map((e) => e.id).sort()).toEqual(['0', '1', '2', '3', '4', '5']);
   });
 
-  it('every status, facet, algorithm function and provider kind has an encoding', () => {
+  it('every status, algorithm function and provider kind has an encoding', () => {
     for (const s of v.pqcStatuses) expect(STATUS_ICONS[s.id]).toBeDefined();
-    for (const f of v.connectivityKinds) expect(FACET_ICONS[f.id]).toBeDefined();
     for (const f of v.algorithmFunctions) expect(FUNCTION_ICONS[f.id]).toBeDefined();
     for (const p of v.providerKinds) expect(PROVIDER_ICONS[p.id]).toBeDefined();
   });

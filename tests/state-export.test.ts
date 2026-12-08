@@ -17,7 +17,7 @@ describe('URL state', () => {
       ...defaultViewState(),
       q: 'front door',
       searchAll: true,
-      filters: { ...emptyFilters(), category: ['networking', 'security'], score: ['5', 'unknown'], fn: ['key-exchange'], publicEndpoint: ['supported'] },
+      filters: { ...emptyFilters(), category: ['networking', 'security'], score: ['5', 'unknown'], fn: ['key-exchange'], evidence: ['cited'] },
       view: 'table' as const,
       density: 'compact' as const,
       group: 'score' as const,

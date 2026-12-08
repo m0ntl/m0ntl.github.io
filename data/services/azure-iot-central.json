@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-iot-central",
   "name": "Azure IoT Central",
   "categories": [
     "internet-of-things"
   ],
-  "description": "Go from proof of concept to proof of value.",
+  "description": "Managed IoT application platform for connecting, monitoring and managing IoT devices through a hosted web application; no new applications can be created since September 2026, and existing applications remain available until September 2029.",
   "url": "https://azure.microsoft.com/en-us/products/iot-central/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – device connectivity via public URLs (`*.azureiotcentral.com`, underlying IoT Hubs, DPS global `global.azure-devices-provisioning.net`); any device with a valid identity can connect from anywhere. Public network access can be disabled (portal **Public access: Disabled**); then devices must use PE and the DPS global endpoint doesn't resolve (use the DPS private FQDN)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes; resource type `Microsoft.IoTCentral/IoTApps`, group `iotApp` (API `2021-11-01-preview` for privateLinkResources); DNS zones `privatelink.azureiotcentral.com`, `privatelink.azure-devices.net`, `privatelink.servicebus.windows.net`, `privatelink.azure-devices-provisioning.net` (use private DNS integration; custom DNS must be updated on autoscale). Subnet: min /28 (14 usable IPs), /24 recommended; 11–107 IPs per PE (IoT Central URL 1, IoT hubs 2-50, Event Hubs 2-50, DPS 1, Azure reserved 5). Multiple PEs per app (VNets in different regions). Intended for devices in on-premises networks (ExpressRoute/VPN), not WAN/internet devices. Not listed in [X1]."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not possible: \"it's not possible to connect an IoT Central application directly to a virtual network for data export\"."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Data export to Blob/Event Hubs/Service Bus/ADX in locked-down VNets works because IoT Central is a trusted Azure service (managed identity + \"Allow trusted Microsoft services to bypass firewall\"). Listed as trusted service in Service Bus."
-    }
-  },
-  "caveats": "**Retirement/evolution**: new IoT Central app creation unavailable since Sept 23, 2026; existing apps continue to work through Sept 20, 2029, then no longer available (recommended path: IoT Hub + DPS + Microsoft Fabric).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/iot-central/core/concepts-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-central/core/howto-create-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-central/core/howto-connect-secure-vnet"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-central/core/overview-iot-central-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/iot-central/core/iot-central-evolution"
-    },
-    {
-      "ref": "X5"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented – docs state TLS is on by default but give no versions or PQC; the app is in retirement (no new apps since Sept 23, 2026).",

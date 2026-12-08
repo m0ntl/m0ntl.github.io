@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "app-configuration",
   "name": "App Configuration",
   "categories": [
@@ -9,51 +9,8 @@
     "mobile",
     "web"
   ],
-  "description": "Fast, scalable parameter storage for app configuration.",
+  "description": "Managed service that stores application settings and feature flags centrally as key-value pairs, which applications read at run time instead of keeping configuration in code or files.",
   "url": "https://azure.microsoft.com/en-us/products/app-configuration/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes (`<store>.azconfig.io`). Public network access options: Automatic (default; enabled until a PE exists, then auto-disabled; creation-time only), Enabled, Disabled (PE only), Secured by perimeter (network security perimeter). Outbound public access allowed except under perimeter. IP-firewall rules: Not documented in reviewed pages."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported, GA, all public/Gov/China regions; sub-resource/group ID `configurationStores`; requires Developer, Standard or Premium tier (not Free). One PE reaches all geo-replicas but PEs are regional (create one per replica for resilience). Private DNS zone `privatelink.azconfig.io` (records `<store>.privatelink.azconfig.io`, `<store>-<replica>.privatelink.azconfig.io`). Use the normal connection string, not the privatelink URL. Adding a PE denies public access by default. Register Microsoft.AppConfiguration RP in the PE subscription."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable (PaaS)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Not in the service-endpoint list."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AppConfiguration` (outbound, not regional, Azure Firewall supported). Network security perimeter integration (Secured by perimeter)."
-    }
-  },
-  "caveats": "Public access mode \"Automatic\" can't be re-selected once changed.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-disable-public-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-set-up-private-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Docs state requests must use TLS and all network communication is over TLS 1.2 or TLS 1.3; no cipher suites/groups or PQC; no PQ findings.",

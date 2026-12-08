@@ -1,41 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-lighthouse",
   "name": "Azure Lighthouse",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Empowering service providers to manage customers at scale and with precision.",
+  "description": "Service that lets a managing tenant, such as a service provider, access and manage resources in customer tenants through delegated resource management, based on Azure role assignments granted by each customer.",
   "url": "https://azure.microsoft.com/en-us/products/azure-lighthouse/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane capability built on Azure Resource Manager / Microsoft Entra cross-tenant delegation (Azure delegated resource management); no data-plane endpoint, FQDN, firewall or public-access toggle documented. Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Delegated management works through existing Azure APIs/tools against customer subscriptions/resource groups; also covers Azure Arc-enabled machines outside Azure (hybrid) and works with managed applications and the CSP program. Network access to delegated resources is governed by each target service. Audit trail in the customer's activity log."
-    }
-  },
-  "caveats": "No networking-specific guidance in the official Lighthouse docs.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/lighthouse/overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Lighthouse docs only state that it relies on Microsoft's default in-transit encryption; no protocol/version/PQ detail.",

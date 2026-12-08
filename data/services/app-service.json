@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "app-service",
   "name": "App Service",
   "categories": [
@@ -8,63 +8,8 @@
     "mobile",
     "web"
   ],
-  "description": "Quickly create powerful cloud apps for web and mobile.",
+  "description": "Platform-as-a-service hosting for web apps, REST APIs and mobile back ends on Windows or Linux, with Azure managing the underlying servers, operating system and runtime patching.",
   "url": "https://azure.microsoft.com/en-us/products/app-service/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, on by default – `<app>.azurewebsites.net` (plus `<app>.scm.azurewebsites.net` Kudu); ports HTTP 80 / HTTPS 443, FTP/FTPS 21, 990, 10001–10300, management 454/455 (platform). **Access restrictions**: priority-ordered allow/deny list of IPs/CIDRs, service tags and VNet subnets (implicit deny-all when any rule exists) subnet rules use `Microsoft.Web` service endpoints. Public network access can be disabled (recommended when using private endpoints). App-assigned (dedicated) inbound address for IP-based SSL."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, GA, all public regions (and China North 2 & East 2). Sub-resource `sites` (slots: `sites-<slot-name>`). Plans: Basic, Standard, Premium v2, Premium v3, Premium v4, Isolated v2 and Functions Premium (Elastic Premium); Windows and Linux (incl. containers). Up to 100 PEs per slot; PE can be in a different region than the app. Private DNS zone `privatelink.azurewebsites.net` (also `scm.privatelink.azurewebsites.net` for Kudu; Gov `privatelink.azurewebsites.us`). ASE v3 requires enabling PE support at the ASE level (`--allow-new-private-endpoint-connections true`). Limitations: inbound only; no FTP, no remote debugging via PE; IP-based TLS unsupported; apps with PE can't receive traffic from `Microsoft.Web` service-endpoint subnets / service-endpoint-based rules."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "(1) **Regional VNet integration** (outbound): subnet delegated to `Microsoft.Web/serverFarms`, same region, dedicated subnet, ≥ one IP per plan instance (recommend /26 or larger; five IPs reserved; MPSJ possible), Basic/Standard/Premium v2/v3/v4/Elastic Premium plans (Isolated via ASE); up to 2 VNet integrations per plan; routes private (RFC1918) + service-endpoint traffic by default or \"route all\"; supports NSG, UDR, NAT gateway, peering, ExpressRoute; can't use service endpoint policies on the subnet; Windows worker-IP overlap caveat. Gateway-required VNet integration is legacy (migrate). (2) **App Service Environment v3** (Isolated v2): single-tenant injection into your VNet, subnet delegated to `Microsoft.Web/hostingEnvironments`, empty, /24 recommended; internal (ILB) or external VIP; own inbound address supported. (3) Hybrid Connections for non-VNet private networks."
-    },
-    "serviceEndpoints": {
-      "availability": "supported",
-      "text": "Yes – `Microsoft.Web` service endpoint lets you lock the app to subnets (GA all regions; doesn't work for apps in an ASE). Outbound: VNet-integrated apps can reach services secured with service endpoints on the integration subnet."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags `AppService` (outbound; excludes IP-SSL addresses), `AppServiceManagement` (ASE management). Front-door patterns: Application Gateway (with PE/service endpoints), Azure Front Door with access restrictions. ExpressRoute/VPN reachable through VNet integration/ASE. Linux continuous deployment needs outbound `oryx-cdn.microsoft.io:443` (and PyPI hosts for Python)."
-    }
-  },
-  "caveats": "Cannot delete a VNet with an integrated app; PE and service-endpoint access restrictions are mutually exclusive for traffic; private key vault TLS cert import via VNet not supported.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/app-service/networking-features"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-service/overview-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-service/overview-vnet-integration"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-service/app-service-ip-restrictions"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-service/environment/networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/app-service/environment/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "pq-hybrid-documented",
     "summary": "PQ hybrid documented on the inbound client-to-front-end HTTPS endpoints (X25519MLKEM768, TLS 1.3, public Azure) including App Service Environment v3; other hops and Private Endpoint not documented.",

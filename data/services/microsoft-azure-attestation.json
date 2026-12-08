@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-azure-attestation",
   "name": "Microsoft Azure Attestation",
   "categories": [
     "security"
   ],
-  "description": "A unified solution for remotely verifying the trustworthiness of a platform and integrity of the binaries running inside it.",
+  "description": "Service that remotely verifies evidence from platforms and trusted execution environments, such as SGX enclaves, TPMs and confidential VMs, against policies and issues attestation tokens.",
   "url": "https://azure.microsoft.com/en-us/products/azure-attestation/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – attestation providers have regional endpoints of the form `<provider>.<region-code>.attest.azure.net` (e.g., `myattestationprovider.eus.attest.azure.net`), HTTPS/TLS 1.2+, Entra ID auth. Providers expose a `publicNetworkAccess` property that can be set to `Disabled`. IP firewall rules: Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported (private endpoint quickstart via PowerShell). Resource type `Microsoft.Attestation/attestationProviders`, group ID `standard`, private DNS zone `privatelink.attest.azure.net` (forwarder `attest.azure.net`). Not listed in the Private Link availability table. Current implementation: auto-approval only, and the subscription must be on an allow-list (contact service team/support) before creating PE."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureAttestation` (outbound; no regional scope). Managed identities supported for data-plane callers. Azure Policy can require `publicNetworkAccess: Disabled`."
-    }
-  },
-  "caveats": "PE needs subscription allow-listing (per the doc note). Official doc recommends Private Link + disabling public access for private-only providers.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/attestation/secure-attestation"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/attestation/private-endpoint-powershell"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Data in transit uses TLS 1.2 or higher (1.3 not mentioned); policy signing documents RS256 only.",

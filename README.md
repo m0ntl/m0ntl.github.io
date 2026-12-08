@@ -7,7 +7,7 @@
 
 ## What it shows
 
-The site covers all 196 services of the Azure products catalog (21 categories, 469 assessed endpoints, dataset 1.2.0). Readiness is assessed per endpoint (a communication path or cryptographic operation) and summarized as a stored score from 5 (ready by default) to 0 (not possible), plus **Unknown** (not enough evidence to score, which is not "unsupported") and **Not applicable**. Most services (151 of 196) are Unknown because the examined documentation does not mention PQC. Every assessment links to the official Microsoft pages it is based on. The rules are in [METHODOLOGY.md](./METHODOLOGY.md) and on the site's Methodology page.
+The site covers all 191 services of the Azure products catalog (21 categories, 452 assessed endpoints, dataset 2.0.0). Readiness is assessed per endpoint (a communication path or cryptographic operation) and summarized as a stored score from 5 (ready by default) to 0 (not possible), plus **Unknown** (not enough evidence to score, which is not "unsupported") and **Not applicable**. Most services (147 of 191) are Unknown because the examined documentation does not mention PQC. Every assessment links to the official Microsoft pages it is based on. The rules are in [METHODOLOGY.md](./METHODOLOGY.md) and on the site's Methodology page.
 
 Features: search (names, abbreviations in names, endpoint titles and algorithm names, optionally all text), category, score and technical filters with disjunctive counts, heatmap in three densities grouped by category or score, table view, service details with endpoint cards, algorithm records and sources, shareable URLs for every view, CSV and JSON export, light/dark/system themes, keyboard navigation and screen-reader support.
 
@@ -69,7 +69,7 @@ One-time setup: set **Settings → Pages → Source** to **GitHub Actions**. Do 
 
 The data in [data/](./data/) is the source of truth; the website only displays it and never recomputes scores, statuses or criticality. At build time, [scripts/vite-plugin-pqc-data.ts](./scripts/vite-plugin-pqc-data.ts) validates every file with Ajv, copies the JSON files into `dist/data/` and writes `dist/data/services.json`, all service records unchanged in one array (a build artifact, not committed). The browser loads `meta.json`, `categories.json` and `services.json`, checks the schema major version, and builds its indexes once ([src/data/model.ts](./src/data/model.ts)). Labels and definitions come from `meta.json` vocabularies.
 
-Sizes at dataset 1.2.0: `services.json` is about 1.15 MB raw and **about 252 KB gzipped**; the initial JavaScript is about 156 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB.
+Sizes at dataset 2.0.0: `services.json` is about 0.70 MB raw and **about 139 KB gzipped**; the initial JavaScript is about 154 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB.
 
 See [data/README.md](./data/README.md) for the data model, vocabulary and validation.
 
@@ -77,7 +77,7 @@ See [data/README.md](./data/README.md) for the data model, vocabulary and valida
 
 The data is changed, never the UI. In short:
 
-1. Edit or add `data/services/<id>.json` (and add a new id to its categories in `data/categories.json`). Keep source text verbatim and back every claim with official Microsoft documentation, marking sources `cited` or `checked`.
+1. Edit or add `data/services/<id>.json` (and add a new id to its categories in `data/categories.json`). Keep assessment text verbatim and back every claim with official Microsoft documentation, marking sources `cited` or `checked`. Write the `description` as a neutral, factual statement of what the service does, add `caveats` only when they concern cryptography, and do not add endpoints for network routes or other services (see [METHODOLOGY.md](./METHODOLOGY.md#unit-of-assessment-the-endpoint)).
 2. Regenerate stored values: `python tools/compute_scores.py`, and for criticality edit `tools/criticality_factors.json` and run `python tools/compute_criticality.py`. Never hand-edit a score.
 3. Run the data checks and the frontend tests above.
 

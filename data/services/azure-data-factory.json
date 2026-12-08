@@ -1,66 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-data-factory",
   "name": "Azure Data Factory",
   "categories": [
     "analytics",
     "databases"
   ],
-  "description": "Hybrid data integration at enterprise scale, made easy.",
+  "description": "Managed data integration service for building pipelines that copy and transform data between on-premises and cloud data stores, including running SSIS packages.",
   "url": "https://azure.microsoft.com/en-us/products/data-factory/",
-  "descriptionByCategory": {
-    "databases": "Simplify hybrid data integration at enterprise scale."
-  },
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – `*.{region}.datafactory.azure.net`, portal `adf.azure.com`, HTTPS 443. Public network access can be disabled when Private Link is configured; **disabling applies only to the self-hosted IR, not to Azure IR and SSIS IR** (store credentials in Azure Key Vault if Private Link + blocked public access). Azure IR uses regional IP ranges (service tag `DataFactory.<region>`; IP range shared with Fabric Data Factory)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes (GA; public/Gov/China regions). Sub-resources `dataFactory` (zone `privatelink.datafactory.azure.net`) and `portal` (`privatelink.adf.azure.com`). Only applies to self-hosted IR ↔ Data Factory communication (commands + interactive authoring); not supported for Azure Synapse; auto-updated new self-hosted IR version not supported with PE; a portal PE doesn't stop others using the portal publicly."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "(1) **Managed virtual network** + managed private endpoints for the Azure IR (same region as the factory; existing IR can't be converted; custom DNS not supported; all outbound ports open via public endpoints). (2) **Azure-SSIS IR VNet injection** – Standard or Express injection into a customer VNet/subnet (not GatewaySubnet; NSG guidance; static public IPs or NAT gateway for outbound). (3) Self-hosted IR on a VM in a VNet or on-prem."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Azure-SSIS IR joined to a subnet can reach Azure data stores secured with VNet service endpoints (e.g. SQL DB hosting SSISDB with a VNet rule requires same VNet/subnet). ADF itself isn't in the service-endpoint list."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags `DataFactory` (both, regional) and `DataFactoryManagement` (outbound). **Trusted service** setting (Legacy vs **Modern** mode) for firewall bypass to Storage/Key Vault; legacy retires August 2027. Self-hosted IR is outbound-only (443; `*.servicebus.windows.net`, `download.microsoft.com`); ExpressRoute/IPsec VPN for on-prem ↔ VNet paths."
-    }
-  },
-  "caveats": "Managed VNet private endpoint to HDInsight needs Private Link service + LB; \"both sides exposed to private link\" known limitation; Express VNet injection not available in some regions.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/data-factory-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/managed-virtual-network-private-endpoint"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/join-azure-ssis-integration-runtime-virtual-network"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/azure-ssis-integration-runtime-express-virtual-network-injection"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/data-movement-security-considerations"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/azure-integration-runtime-ip-addresses"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/data-factory/modern-trusted-service"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - docs state TLS 1.2 for data movement and HTTPS/TLS/IPsec for hybrid paths; TLS 1.3 and PQC are not documented.",

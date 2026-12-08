@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "hdinsight",
   "name": "HDInsight",
   "categories": [
     "analytics"
   ],
-  "description": "Provision cloud Hadoop, Spark, R Server, HBase, and Storm clusters.",
+  "description": "Managed service that runs open-source analytics clusters, such as Apache Hadoop, Spark, Kafka and HBase, on Azure virtual machines.",
   "url": "https://azure.microsoft.com/en-us/products/hdinsight/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes by default – cluster gateway `https://<cluster>.azurehdinsight.net` (public IP); the HDInsight resource provider by default connects to the cluster inbound over public IPs (management IPs / `HDInsight` service tag). Public inbound can be restricted via the `resourceProviderConnection` = *outbound* network property (connections initiated from inside the cluster; no inbound service tags needed except possibly in Azure Government) — see restrict-public-connectivity doc."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes, GA in all public and Government regions ([PL]). HDInsight-provisioned Private Link service per internal standard load balancer; you create PEs for Ambari and SSH (and Kafka REST Proxy). DNS zone `privatelink.azurehdinsight.net` (Gov `.us`, China `.cn`); sub-resources `gateway`, `headnode`. Optional, disabled by default; only available when `resourceProviderConnection` = outbound; requires `privateLinkServiceNetworkPolicies` disabled on subnet, NAT gateway or firewall for outbound (standard LB has no default outbound NAT), recommended service endpoints `Microsoft.Sql`, `Microsoft.Storage`, `Microsoft.KeyVault`."
-    },
-    "vnetIntegration": {
-      "availability": "supported",
-      "text": "Yes – clusters can be deployed into a customer VNet/subnet (optional; dedicated subnet \"No\" – recommended not mandatory). Allow HDInsight health/management traffic through NSGs/UDRs/NVAs using regional HDInsight service tags (`HDInsight` tag, region-scoped) or management IPs; must not block required ports; classic VNets must be connected to ARM VNet."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Used outbound – subnet service endpoints for Storage/SQL/Key Vault are recommended/supported; **service endpoint policies** needed so the cluster can reach HDInsight-owned regional storage accounts for logs/data."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `HDInsight` (inbound, regional, usable with Azure Firewall). On-prem access through VPN/ExpressRoute into the VNet; custom DNS forwarders required for name resolution; Azure Firewall/NVA outbound control per control-network-traffic doc; outbound HTTP/80 to certificate-download domains needed (TLS cert issuer rotation can break restricted-egress clusters). Enterprise Security Package (domain-joined) uses Microsoft Entra Domain Services."
-    }
-  },
-  "caveats": "Don't mix restricted clusters (private DNS zone `azurehdinsight.net`) with public-connectivity clusters in same VNet; Private Link can't be enabled without restricting public connectivity.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-restrict-public-connectivity"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/hdinsight/hdinsight-plan-virtual-network-deployment"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/hdinsight/control-network-traffic"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/hdinsight/service-endpoint-policies"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/vnet-integration-for-azure-services"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - TLS 1.2 gateway and optional IPsec between nodes are documented; no PQC statements.",

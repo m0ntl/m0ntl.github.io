@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-automanage",
   "name": "Azure Automanage",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Effortless automation of cloud and on-premises infrastructure.",
+  "description": "Service that applies Microsoft-recommended configurations for services such as backup, monitoring and update management to Azure and Arc-enabled servers through configuration profiles; retirement is announced.",
   "url": "https://azure.microsoft.com/en-us/products/azure-automanage/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane service (Azure Automanage Best Practices via ARM/portal, configuration profiles assigned to Azure VMs and Azure Arc-enabled servers). No dedicated customer endpoint, firewall or public-access toggle documented. Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (not in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Works on Azure VMs and Azure Arc-enabled servers (hybrid; limited set of services for Arc). It onboards other services (e.g., Machine Configuration with the Guest Configuration extension, Azure Monitor/Log Analytics, Update Management, Azure Backup), each with its own network requirements (e.g., machine configuration endpoints and `AzureArcInfrastructure`/`Storage` service tags – see Azure Policy entry)."
-    }
-  },
-  "caveats": "Azure Automanage Best Practices service retires on **30 September 2027** (new configuration profiles / onboarding of new subscriptions will error; migrate to Azure Policy). Services dependent on the deprecated Microsoft Monitoring Agent halted starting 1 Feb 2025 (migrate to Azure Monitor Agent).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/automanage/automanage-account"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/automanage/automanage-arc"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/automanage/automanage-windows-server"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/governance/machine-configuration/overview/03-network-requirements"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Control-plane service (retiring 30 Sep 2027) with no TLS/PQC content.",

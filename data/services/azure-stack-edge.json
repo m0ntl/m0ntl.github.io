@@ -1,53 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-stack-edge",
   "name": "Azure Stack Edge",
   "categories": [
     "hybrid-multicloud"
   ],
-  "description": "An Azure managed device that brings the compute, storage, and intelligence of Azure to the edge.",
+  "description": "Microsoft-managed edge hardware appliance, ordered through Azure, that provides local compute including Kubernetes and hardware acceleration, storage gateway functions and network data transfer to Azure.",
   "url": "https://azure.microsoft.com/en-us/products/azure-stack/edge/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Hardware appliance on-prem; local web UI over HTTPS 443 (HTTP 80 redirects to HTTPS); remote PowerShell over WinRM 5985/5986; SMB 445 / NFS 2049 for data access; local Azure Resource Manager/blob REST over 443; Kubernetes API 6443 and dashboard 31000 (LAN, if used). Outbound: TCP 80 and 443 to WAN (user-configurable outbound web proxy), UDP 123 NTP/UDP 53 DNS only if internet-based, DHCP 67 if local DHCP. URL patterns for firewall rules include `*.databoxedge.azure.com`, `login.microsoftonline.com`, `*.servicebus.windows.net`, `*.core.windows.net`, `management.azure.com`, Windows Update URLs, `*.vault.azure.net`, `*.trafficmanager.net`, etc.; IoT Edge needs 443 outbound."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable (on-prem device); device network and compute configured via local UI; web proxy supported. VM network interfaces/virtual switches managed on the device."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Connectivity modes incl. disconnected/offline scenarios; the device and service depend on Azure Service Bus, Entra ID, storage accounts and Microsoft Update (per URL patterns); ExpressRoute/VPN: Not documented on the pages reviewed. No service tag documented."
-    }
-  },
-  "caveats": "Recommend firewall rules based on Stack Edge fixed IPs \"liberally\"; compute (Kubernetes) node IPs/MACs must be allowed on datacenter firewalls that filter by IP/MAC.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-system-requirements"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-manage-access-power-connectivity-mode"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/databox-online/azure-stack-edge-gpu-deploy-configure-network-compute-web-proxy"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Device↔Azure traffic and portal/SDK management use TLS 1.2 (no fallback); local web UI defaults to TLS 1.2 (TLS 1.1/1.0 allowed if the browser lacks 1.2); Windows client guidance lists classical ECDHE cipher suites; no TLS 1.3 or PQC documented for any endpoint.",

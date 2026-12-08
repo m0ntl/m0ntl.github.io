@@ -1,59 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-document-intelligence-and-content-understanding-in-microsoft-foundry",
   "name": "Azure Document Intelligence and Content Understanding in Microsoft Foundry",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Turn documents, images, audio, and video into accurate, verifiable data that powers automation and AI agents.",
+  "description": "AI services that extract text, key-value pairs, tables and other structured fields from documents, and with Content Understanding also from images, audio and video, using prebuilt or custom models.",
   "url": "https://azure.microsoft.com/en-us/products/ai-foundry/tools/document-intelligence",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, `Microsoft.CognitiveServices/accounts`; default any network; firewall/IP/VNet rules per [CSVN]. Document Intelligence Studio custom-model training needs storage access (Studio sets CORS; add your client IP to the storage firewall)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Supported via shared Foundry Tools PE (sub-resource `account`; GA). Official secure-access tutorial: disable public access on the resource and create a PE; secure storage with PE/selected networks."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented (access via PE/service endpoint). Tutorial covers: client app in VNet → Document Intelligence resource, and resource → storage account (managed identity)."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "`Microsoft.CognitiveServices` GA ([SE], [CSVN])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Document Intelligence and Content Understanding both included in `CognitiveServicesManagement`. Storage account must be in same region as the resource and VNet; storage firewall needs \"Allow Azure services on the trusted services list\" and Storage Blob Data Contributor for the resource's managed identity."
-    }
-  },
-  "caveats": "Prebuilt/Read models don't need storage access; custom-model training needs the additional storage configuration. API version (v2.1/v3.0) retirements apply per overview page.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/authentication/managed-identities-secured-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/overview"
-    },
-    {
-      "ref": "CSVN"
-    },
-    {
-      "ref": "PL"
-    },
-    {
-      "ref": "DNS"
-    },
-    {
-      "ref": "SE"
-    },
-    {
-      "ref": "TAGS"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; shared Foundry Tools rule TLS 1.2 enforced, TLS 1.3 optional.",

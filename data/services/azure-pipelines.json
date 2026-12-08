@@ -1,63 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-pipelines",
   "name": "Azure Pipelines",
   "categories": [
     "developer-tools",
     "devops"
   ],
-  "description": "Continuously build, test, and deploy to any platform and cloud.",
+  "description": "Continuous integration and delivery service in Azure DevOps that runs build, test and deployment jobs, defined in YAML or classic pipelines, on Microsoft-hosted or self-hosted agents.",
   "url": "https://azure.microsoft.com/en-us/products/devops/pipelines/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "SaaS part of Azure DevOps Services (same endpoints: `dev.azure.com`, `*.dev.azure.com`, port 443). Microsoft-hosted agents run in Microsoft/Azure cloud (macOS agents in GitHub's macOS cloud) with public IP ranges (see Agent IP ranges guidance); agents poll/initiate outbound HTTPS to the service (agents always initiate communication; HTTP long poll). Microsoft-hosted agents cannot be placed in your VNet."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Use self-hosted agents, Virtual Machine Scale Set agents (VMSS in your VNet – e.g. to deploy to a private App Service/VNet with no inbound connectivity), or Managed DevOps Pools (inject into your VNet with subnet delegated to `Microsoft.DevOpsInfrastructure/pools`; default is a Microsoft-provided isolated VNet that restricts all inbound traffic with configurable outbound)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-applicable",
-      "text": "Not applicable. (Azure DevOps \"service connections\" are a different concept: Kubernetes service connection doesn't work with private clusters.)"
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "To allow Microsoft-hosted agents through your Azure VNet firewall use the published Agent IP ranges (agents doc); the allow-list doc says to allow the entire geography; `AzureDevOps` service tag is inbound-only for Azure DevOps-to-customer traffic and doesn't apply to Microsoft-hosted agents; `DevOpsInfrastructure` tag for Managed DevOps Pools. On-premises environments: self-hosted agents need outbound internet access to Azure Pipelines. Managed DevOps Pools can reach on-premises via ExpressRoute and private-endpoint-isolated resources through the injected VNet; outbound can be routed through public IP addresses or default outbound access."
-    }
-  },
-  "caveats": "Private endpoints aren't supported with agents managed by Azure DevOps (Microsoft-hosted) per ACR docs.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/agents"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/scale-set-agents"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/managed-devops-pools/configure-networking"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/devops/organizations/security/allow-list-ip-url"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/pipelines/library/service-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "No PQC documented; same Azure DevOps Services endpoints (HTTPS documented only generically as TLS 1.2+ for Visual Studio/NuGet clients).",

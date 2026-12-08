@@ -1,60 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-communication-services",
   "name": "Azure Communication Services",
   "categories": [
     "mobile",
     "web"
   ],
-  "description": "Build multichannel communication experiences.",
+  "description": "Cloud communication platform with APIs and SDKs for adding voice and video calling, chat, SMS, email and telephony to applications.",
   "url": "https://azure.microsoft.com/en-us/products/communication-services/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Resource endpoint (`<resource>.communication.azure.com` / connection string, HTTPS) for chat, SMS, email, identity, call automation, plus client SDK connectivity. Client firewall requirements: media traffic to `20.202.0.0/16` over UDP 3478–3481 and TCP 443; signaling/telemetry/registration to `*.skype.com`, `*.microsoft.com`, `*.azure.net`, `*.azure.com`, `*.office.com` on TCP 443/80; Call Automation media `52.112.0.0/14`, `52.122.0.0/15`, `2603:1063::/38` UDP 3478–3481; callback URLs `*.lync.com`, `*.teams.cloud.microsoft`, `*.teams.microsoft.com` and the same ranges (TCP 443/80, UDP 443). GCC High has separate endpoints. Direct routing: SBC needs a public IP, public FQDN/DNS and TLS 1.2; SBC connects to `sip.pstnhub.microsoft.com`, `sip2.`, `sip3.` (TCP 5061 to SIP proxy) with IP ranges `52.112.0.0/14`, `52.122.0.0/15`; media UDP/SRTP 49152–53247 to `52.112.0.0/14`, `52.120.0.0/14`."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (ACS isn't in the Private Link availability list)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "**Network Security Perimeter (public preview)**: set `publicNetworkAccess` to `SecuredByPerimeter` and associate the ACS resource with an NSP profile with inbound IPv4 CIDR access rules (documented for Email; requires the `AllowNSPInPublicPreview` feature flag, form submission, and `Microsoft.Network` re-registration). ExpressRoute: integrate via Microsoft peering with route filters that include Azure Communication Services. Split-tunnel VPN recommended (bypass VPN for media; UDP required). Azure Event Grid used for events/push notifications."
-    }
-  },
-  "caveats": "NSP supports IPv4 only and CIDR ranges (not single IPs); NSP is in public preview. Real-time media requires UDP; VPNs/NAT/port exhaustion degrade calls. DNS must resolve the listed domains.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/communication-services/concepts/voice-video-calling/network-requirements"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/communication-services/quickstarts/network-security-perimeter"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/communication-services/tutorials/integrate-express-route"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/communication-services/concepts/telephony/direct-routing-infrastructure"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/communication-services/quickstarts/email/send-email"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/communication-services/concepts/notifications"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "No PQC documented. Docs state signaling uses HTTPS/TLS 1.2, media uses SRTP with DTLS-derived keys (and TLS 1.2 + AES-256-GCM signaling channel), and direct routing supports only TLS 1.2 with classical ECDHE-RSA suites and AES_CM_128_HMAC_SHA1_80 SRTP.",

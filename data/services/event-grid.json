@@ -1,81 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "event-grid",
   "name": "Event Grid",
   "categories": [
     "integration",
     "internet-of-things"
   ],
-  "description": "Reliable event delivery at massive scale.",
+  "description": "Managed publish-subscribe event routing service that delivers events from Azure services and custom sources to subscribers through push and pull delivery, including an MQTT broker.",
   "url": "https://azure.microsoft.com/en-us/products/event-grid/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes; topics, domains, namespaces reachable from the internet by default (valid auth required). Public network access can be disabled/enabled (\"Private endpoints only\"); IP firewall (CIDR rules; non-matching → 403) for topics/domains (publish) and namespaces (IPv4; MQTT and non-MQTT). MQTT broker ports: 8883 (MQTTS) and 443 (MQTT over WebSockets). Namespace IPv6 dual-stack is preview (IPv4/IPv6 rules independent)."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "Yes (GA, all public + Gov regions [X1]) for ingress: topics (group `topic`), domains (`domain`), namespaces (`topic` for pull/HTTP; `topicspace` for MQTT), partner namespaces (`partnernamespace`). DNS zones: `privatelink.eventgrid.azure.net` (topics/domains/namespaces `topic`/partner namespaces), `privatelink.ts.eventgrid.azure.net` (namespace `topicSpace`); Gov: `privatelink.eventgrid.azure.us`. PE connection must be Approved to publish. **Push delivery over private endpoints is NOT supported** (Event Grid basic or namespaces); pull delivery on namespaces supports PE. Private endpoints aren't supported with dual-stack-enabled namespaces (preview). Disabling public network access on a namespace breaks MQTT routing."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "None; Event Grid doesn't inject into a VNet. Private webhook destinations: via Azure Relay Hybrid Connections."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented as a target service-endpoint (not in [X3])."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureEventGrid` (Both, not regional; Azure Firewall: Yes in topics article, \"No\" in namespaces article) for egress/delivery to webhooks. Secure delivery alternative: managed identity delivery to Event Hubs/Service Bus/Storage, which rely on those services' trusted-service firewall bypass. Network security perimeter (preview) for topics and domains (public access \"Secured by perimeter\") – only for topics/domains, not namespaces."
-    }
-  },
-  "caveats": "NSP support is Preview. Rejected PE connections can't be re-approved in portal (delete + recreate; API can approve). IP firewall and PE connection limits per resource (see quotas).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/network-security"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/network-security-namespaces"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/configure-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/configure-private-endpoints-pull"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/mqtt-configure-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/configure-firewall"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/configure-firewall-namespaces"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/mqtt-transport-layer-security-flow"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/configure-network-security-perimeter"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/consume-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/event-grid/send-events-webhooks-private-destinations"
-    },
-    {
-      "ref": "X1"
-    },
-    {
-      "ref": "X4"
-    },
-    {
-      "ref": "X5"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "TLS 1.2 and TLS 1.3 documented (min-TLS configurable; TLS 1.3 opt-in on Basic resources); no PQC / hybrid groups documented on any Event Grid endpoint.",

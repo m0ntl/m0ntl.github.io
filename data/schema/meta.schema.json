@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://m0ntl.github.io/data/schema/meta.schema.json",
-  "title": "Dataset metadata, shared references and vocabularies",
+  "title": "Dataset metadata and vocabularies",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "dataset", "source", "sharedReferences", "vocabularies"],
+  "required": ["schemaVersion", "dataset", "source", "vocabularies"],
   "properties": {
     "$schema": { "type": "string" },
-    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "schemaVersion": { "type": "string", "pattern": "^2\\.\\d+\\.\\d+$" },
     "dataset": {
       "type": "object",
       "additionalProperties": false,
@@ -23,37 +23,24 @@
       }
     },
     "source": {
-      "description": "Provenance and methodology text carried over verbatim from the head of services.md.",
+      "description": "Provenance and methodology text carried over verbatim from the head of services.md (historical; the connectivity details it mentions are no longer part of the data).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["file", "catalogUrl", "documentationUrl", "intro", "notes", "readinessSummaryIntro", "connectivityIntro", "sharedSourcesIntro"],
+      "required": ["file", "catalogUrl", "documentationUrl", "intro", "notes", "readinessSummaryIntro"],
       "properties": {
         "file": { "type": "string" },
         "catalogUrl": { "type": "string", "pattern": "^https?://\\S+$" },
         "documentationUrl": { "type": "string", "pattern": "^https?://\\S+$" },
         "intro": { "type": "string" },
         "notes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
-        "readinessSummaryIntro": { "type": "string" },
-        "connectivityIntro": { "type": "string" },
-        "sharedSourcesIntro": { "type": "string" }
-      }
-    },
-    "sharedReferences": {
-      "description": "Sources the original file cites by bracketed label, e.g. [PL]. Service `sources[].ref` and inline [LABEL] tokens resolve here.",
-      "type": "object",
-      "propertyNames": { "pattern": "^[A-Z][A-Z0-9]*$" },
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["title", "url"],
-        "properties": { "title": { "type": "string", "minLength": 1 }, "url": { "type": "string", "pattern": "^https?://\\S+$" } }
+        "readinessSummaryIntro": { "type": "string" }
       }
     },
     "vocabularies": {
       "description": "Display labels/definitions for the enums in service.schema.json. tools/validate_data.py checks that ids match the schema enums exactly.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["pqcStatuses", "connectivityKinds", "facetAvailability", "sourceRoles", "algorithmFunctions", "algorithmForms", "algorithmAvailability", "algorithmEnablement", "providerKinds", "scoreStates",       "scoreBases", "scoreValues", "criticalityStates", "criticalityExposure", "criticalityImpact", "criticalityValues"],
+      "required": ["pqcStatuses", "sourceRoles", "algorithmFunctions", "algorithmForms", "algorithmAvailability", "algorithmEnablement", "providerKinds", "scoreStates", "scoreBases", "scoreValues", "criticalityStates", "criticalityExposure", "criticalityImpact", "criticalityValues"],
       "properties": {
         "pqcStatuses": {
           "type": "array",
@@ -65,14 +52,6 @@
             }
           }
         },
-        "connectivityKinds": {
-          "type": "array",
-          "items": {
-            "type": "object", "additionalProperties": false, "required": ["id", "label", "sourceLabel", "order"],
-            "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "sourceLabel": { "type": "string" }, "order": { "type": "integer", "minimum": 1 } }
-          }
-        },
-        "facetAvailability": { "$ref": "#/$defs/vocab" },
         "sourceRoles": { "$ref": "#/$defs/vocab" },
         "algorithmFunctions": { "$ref": "#/$defs/vocab" },
         "algorithmForms": { "$ref": "#/$defs/vocab" },

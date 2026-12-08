@@ -1,62 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-signalr-service",
   "name": "Azure SignalR Service",
   "categories": [
     "web"
   ],
-  "description": "Add real-time web functionalities easily.",
+  "description": "Managed service for ASP.NET Core SignalR and ASP.NET SignalR that holds client connections, mainly over WebSockets, and delivers real-time messages from application servers to connected clients.",
   "url": "https://azure.microsoft.com/en-us/products/signalr-service/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes – `<name>.service.signalr.net` (HTTPS 443; client and server connections, REST API). Controls: unified Public Network Access switch (Disabled = all other public ACL rules ignored; Enabled = further regulated by network ACLs); default action Allow/Deny; request-type rules (ClientConnection, ServerConnection, RESTAPI, Trace) per public network and per private endpoint. Requests still need authorization."
-    },
-    "privateEndpoint": {
-      "availability": "supported",
-      "text": "GA; Standard tier or above (Free tier can't create PEs); all public, China, Gov regions. Resource type `Microsoft.SignalRService/SignalR`, group ID `signalr`; DNS zone `privatelink.service.signalr.net` (China `privatelink.signalr.azure.cn`). Manual/auto approval; use normal connection string (not the `privatelink` hostname). Known issue: clients in a VNet with existing PEs face constraints reaching other SignalR instances with PEs. Web PubSub is a separate service (`webpubsub` group)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not injected. **Shared private endpoints** (outbound): SignalR can create managed outbound private endpoints from its execution environment to Key Vault (`Microsoft.KeyVault/vaults`), and (serverless mode) to upstream Azure Web App/Function (group `sites`); requires non-Free tier; approval needed on target; target Function becomes inaccessible publicly after approval."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented as supported."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureSignalR` (inbound and outbound): outbound NSG rule to `AzureSignalR` port 443; inbound from `AzureSignalR` for upstream endpoints (serverless), Key Vault secret references and custom certificates. Shared service – tag includes other customers' resources. Private endpoints reachable from on-prem via VPN/ExpressRoute private peering. Custom domain is a Premium-tier feature; Key Vault for custom certs in private network needs shared private endpoint. Managed identity used for upstream/Key Vault auth."
-    }
-  },
-  "caveats": "Free tier: no PEs, no shared PEs. Private endpoint doc notes it's for Standard and above.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/azure-signalr/howto-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-signalr/howto-network-access-control"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-signalr/howto-service-tags"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-signalr/howto-shared-private-endpoints"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-signalr/howto-shared-private-endpoints-key-vault"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-signalr/howto-custom-domain"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Public endpoint supports TLS 1.2 and TLS 1.3 (TLS 1.2 default/minimum); no PQ key exchange documented for the service endpoint.",

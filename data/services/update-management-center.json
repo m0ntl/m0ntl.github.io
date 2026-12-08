@@ -1,54 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "update-management-center",
   "name": "Update management center",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Centrally manage updates and compliance at scale.",
+  "description": "Service, now named Azure Update Manager, that assesses and installs operating system updates on Windows and Linux machines in Azure and on Azure Arc-enabled servers.",
   "url": "https://azure.microsoft.com/en-us/products/azure-update-management-center/",
   "lifecycle": "preview",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane service (Azure Update Manager, `Microsoft.Maintenance`/`Microsoft.Compute` resource providers) managed via portal/ARM; no customer endpoint, firewall or public-access toggle documented. Machines pull updates from whatever source they're configured for (Windows Update, Microsoft Update, WSUS, Linux package repos), so the machine needs outbound access to those endpoints (Windows Update agent endpoints; RHUI IPs for Red Hat; other distros per provider docs). With WSUS, allow traffic to the server in the WSUS registry key."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented for Update Manager itself. Network planning points to the Azure Arc-enabled servers network requirements (Arc supports Private Link separately)."
-    },
-    "vnetIntegration": {
-      "availability": "not-applicable",
-      "text": "Not applicable. Update Manager installs Azure VM extensions / Arc VM extensions automatically on first operation."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Hybrid/on-premises and multicloud machines via Azure Arc-enabled servers. WSUS supported (approve updates in WSUS or deployments fail). Proxy settings can block assessment/patching (troubleshooting guide)."
-    }
-  },
-  "caveats": "Group Policy can restrict Windows Update source/block Microsoft Update causing failures. Replaces Automation Update Management (retired 31 Aug 2024).",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/update-manager/prerequisites"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/update-manager/configure-wu-agent"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/update-manager/troubleshoot"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/automation/whats-new"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/update-manager/roles-permissions"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented. Docs only require TLS 1.2 or later on managed machines (TLS 1.0/1.1 deprecated); TLS 1.3 and PQ not mentioned.",

@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-sql",
   "name": "Azure SQL",
   "categories": [
     "databases"
   ],
-  "description": "Migrate, modernize, and innovate on the modern SQL family of cloud databases.",
+  "description": "Family of SQL Server-based database offerings on Azure: Azure SQL Database, Azure SQL Managed Instance and SQL Server on Azure Virtual Machines.",
   "url": "https://azure.microsoft.com/en-us/products/azure-sql/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Umbrella for the SQL family; networking differs per deployment option – see **Azure SQL Database** (logical server public endpoint `<server>.database.windows.net`, port 1433) and **Azure SQL Managed Instance** (VNet-local endpoint by default, optional public endpoint on port 3342) below. SQL Server on Azure VMs (also in the Azure SQL family) is not documented in the pages consulted."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "SQL Database: yes (group `sqlServer`, zone `privatelink.database.windows.net`). SQL Managed Instance: yes (group `managedInstance`, zone `privatelink.{dnsPrefix}.database.windows.net`)."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "SQL Managed Instance is injected into a dedicated delegated subnet; SQL Database is not."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "SQL Database: `Microsoft.Sql`. SQL Managed Instance: not documented as a service-endpoint target."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "See sub-entries."
-    }
-  },
-  "caveats": "See sub-entries.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/network-access-controls-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/connectivity-architecture-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Umbrella for SQL Database, SQL Managed Instance and SQL on Azure VMs; no PQC documented for any. TLS 1.2/1.3 documented for the PaaS options (see below); SQL Server 2025 documents TLS 1.3 with TDS 8.0 for the VM option.",

@@ -1,56 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-entra-id",
   "name": "Microsoft Entra ID (formerly Azure AD)",
   "categories": [
     "identity"
   ],
-  "description": "Synchronize on-premises directories and enable single sign-on.",
+  "description": "Cloud identity and access management service that authenticates users and applications, provides single sign-on and Conditional Access, and synchronizes with on-premises Active Directory.",
   "url": "https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, SaaS. Sign-in `login.microsoftonline.com`, `login.microsoft.com`, Graph `*.graph.microsoft.com`, `*.msidentity.com`, etc. over HTTPS 80/443 (Azure portal allow-list doc). No per-tenant public-access toggle or IP firewall documented; network-based control is via Conditional Access (named locations incl. Global Secure Access \"All Compliant Network locations\")."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not listed in the Private Link availability table [X1]; Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-supported",
-      "text": "None."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "\"Microsoft Entra ID doesn't support service endpoints natively\"; the `Microsoft.AzureActiveDirectory` tag is used only for ADLS Gen1 VNet integration [X3]."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureActiveDirectory` (Outbound, not regional, Azure Firewall yes) – covers sign-in, MS Graph and other Entra services; many Azure services depend on it [X4]. Hybrid: Entra Cloud Sync provisioning agent needs outbound 443 (8080 optional status), `*.msappproxy.net`, `*.servicebus.windows.net`, `*.microsoftonline.com`, `*.microsoft.com`, `*.windowsazure.com`, CRL/OCSP on port 80, and TCP 389/3268 to DCs. Global Secure Access compliant-network check (tenant-bound network signal for Conditional Access) is available."
-    }
-  },
-  "caveats": "Entra Connect server must be treated as Tier 0. Entra Domain Services is a separate entry.",
-  "sources": [
-    {
-      "ref": "X3"
-    },
-    {
-      "ref": "X4"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/azure-portal/azure-portal-safelist-urls"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-prerequisites"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-compliant-network"
-    },
-    {
-      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-install-prerequisites"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "TLS 1.3 documented as rolling out on Entra endpoints (and for the CBA endpoint); PQC key exchange / signatures not documented for any Entra ID endpoint.",

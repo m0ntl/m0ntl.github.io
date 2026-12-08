@@ -1,44 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-storage-discovery",
   "name": "Azure Storage Discovery",
   "categories": [
     "storage"
   ],
-  "description": "Unlock storage insights with Azure Storage Discovery. Gain visibility with Azure storage monitoring and hone your data strategy with storage solutions insights.",
+  "description": "Management service that aggregates capacity, activity and configuration data of Azure Blob Storage and Data Lake Storage accounts across subscriptions into reports in the Azure portal.",
   "url": "https://azure.microsoft.com/en-us/products/storage-discovery",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Managed Azure Resource Manager resource (a \"Storage discovery workspace\") – fully managed service that computes and hosts insights, viewed in the Azure portal; workspace can cover up to 1 million storage accounts across subscriptions/regions in the same Entra tenant. Network exposure (endpoints, firewall behavior): Not documented."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented (\"no other infrastructure needs to be deployed\")."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented (no mention of how it reads metrics from storage accounts behind firewalls/private endpoints)."
-    }
-  },
-  "caveats": "Covers Blob Storage and Data Lake Storage estates; free and paid plans; public-cloud regions only per deployment-planning doc.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/storage-discovery/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage-discovery/deployment-planning"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Managed ARM workspace/portal experience; docs give no endpoint, TLS or PQC details.",

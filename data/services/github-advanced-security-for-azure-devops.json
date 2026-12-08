@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "github-advanced-security-for-azure-devops",
   "name": "GitHub Advanced Security for Azure DevOps",
   "categories": [
     "devops"
   ],
-  "description": "Develop securely from inception to ship.",
+  "description": "Security add-on for Azure DevOps that provides secret scanning, dependency scanning and CodeQL code scanning for repositories in Azure Repos.",
   "url": "https://azure.microsoft.com/en-us/products/devops/github-advanced-security",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Feature of Azure DevOps Services (SaaS); uses Azure DevOps endpoints plus `advsec.dev.azure.com` and `governance.dev.azure.com` (or `{org}.advsec.visualstudio.com`, `{org}.governance.visualstudio.com` for legacy-domain orgs), HTTPS 443."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented for the service. Scanning runs as pipeline tasks on Microsoft-hosted or self-hosted agents (self-hosted pool recommended if repos need private-network access)."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Self-hosted agents behind a firewall must allowlist `https://governance.dev.azure.com`, `https://dev.azure.com`, `https://advsec.dev.azure.com` (or visualstudio.com equivalents) so the dependency-scanning task can fetch advisory data; the task downloads .NET if missing and CodeQL bundle must be in agent tool cache. General Azure DevOps IP ranges/service tag also apply."
-    }
-  },
-  "caveats": "Requires allowlist updates for self-hosted agents; no private-network-only option documented.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/devops/repos/security/configure-github-advanced-security-features"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/repos/security/github-advanced-security-code-scanning"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/devops/organizations/security/allow-list-ip-url"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - Azure DevOps docs only say \"HTTPS/SSL\" and \"TLS 1.2 and above\"; no TLS 1.3 or PQC statement.",

@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "microsoft-defender-external-attack-surface-management",
   "name": "Microsoft Defender External Attack Surface Management",
   "categories": [
     "security"
   ],
-  "description": "Safeguard the digital experience by discovering all internet-exposed resources with Microsoft Defender External Attack Surface Management (EASM).",
+  "description": "Microsoft Defender service that discovers and inventories an organization's internet-exposed assets, such as domains, IP addresses, hosts and web pages, from an external viewpoint and flags exposures and vulnerabilities.",
   "url": "https://azure.microsoft.com/en-us/products/defender-external-attack-surface-management/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "SaaS Azure resource (Defender EASM workspace) created in a resource group via Azure portal/ARM; accessed by authenticating in Microsoft Entra to the tenant (no cross-tenant access, including Azure Lighthouse). Network-level public/private endpoint controls: Not documented. The product itself scans the internet from the outside to discover assets; discovery seeds can't be private IP addresses."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented / not listed in Private Link availability."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not applicable/Not documented – external (internet-side) view of your attack surface; assets discovered: domains, IP blocks, hosts, email contacts, ASNs, Whois organizations."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Source IP ranges/service tag used by EASM scanners (for allow-listing): Not documented in pages consulted. Customer data stored in the region you pick (supported creation regions incl. southcentralus, eastus, australiaeast, westus3, swedencentral, eastasia, japaneast, westeurope, northeurope, switzerlandnorth, canadacentral, centralus, norwayeast, francecentral). User sign-in IPs are stored up to 30 days."
-    }
-  },
-  "caveats": "Source docs (MicrosoftDocs defender-docs-pr) aren't in public GitHub repos, so only learn.microsoft.com pages were used. 30-day free trial; Owner/Contributor to create/edit, Reader to view.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/external-attack-surface-management/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/external-attack-surface-management/using-and-managing-discovery"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/external-attack-surface-management/deploying-the-defender-easm-azure-resource"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented - official pages describe a SaaS workspace and internet-side discovery with no transport crypto or PQC statements.",

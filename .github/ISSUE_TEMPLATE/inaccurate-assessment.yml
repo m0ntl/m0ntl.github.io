@@ -29,7 +29,7 @@ body:
     attributes:
       label: Dataset version
       description: Shown in the site footer and next to the summary.
-      placeholder: 1.2.0
+      placeholder: 2.0.0
     validations:
       required: true
   - type: input

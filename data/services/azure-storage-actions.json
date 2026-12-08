@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-storage-actions",
   "name": "Azure Storage Actions",
   "categories": [
     "storage"
   ],
-  "description": "Simplify storage data management at massive scale.",
+  "description": "Serverless service that runs storage tasks, which apply conditions and operations such as changing the access tier, setting immutability or deleting blobs, across objects in one or more Azure storage accounts.",
   "url": "https://azure.microsoft.com/en-us/products/storage-actions",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Control-plane service (storage tasks + assignments, ARM resource `Microsoft.StorageActions`). No customer-facing data-plane endpoint documented; it operates on blobs in target storage accounts using the task's managed identity (system- or user-assigned). Events via Event Grid."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "To run tasks against storage accounts behind firewall/VNet rules, the account's network setting must allow trusted Microsoft services to access it (\"Allow Azure services on the trusted services list\"); otherwise task execution fails. Task role assignments (e.g., Blob Data Owner) are needed on target containers."
-    }
-  },
-  "caveats": "Moving subscription to another Entra directory breaks the managed identity. GA in listed public-cloud regions only.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/storage-actions/storage-tasks/storage-task-known-issues"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage-actions/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/storage-actions/storage-tasks/storage-task-create"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Control-plane (ARM) service operating on storage accounts via managed identity; no customer data-plane endpoint or TLS/PQC statements in its docs.",

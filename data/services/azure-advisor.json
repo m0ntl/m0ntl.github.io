@@ -1,47 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-advisor",
   "name": "Azure Advisor",
   "categories": [
     "management-and-governance"
   ],
-  "description": "Your personalized Azure best practices recommendation engine.",
+  "description": "Recommendation service that analyzes Azure resource configuration and usage and suggests changes for reliability, security, performance, operational excellence and cost.",
   "url": "https://azure.microsoft.com/en-us/products/advisor/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "unclassified",
-      "text": "Azure control-plane/portal service (reached through Azure Resource Manager and the Azure portal); no customer-specific FQDN/IP, public-access toggle or IP firewall documented. Not documented in Advisor docs."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented (Advisor is not in the Private Link availability list). Advisor only generates recommendations *for* other services (e.g., it has recommendations for resources such as storage, Key Vault, Cosmos DB, ExpressRoute, Front Door, VNet gateway, Traffic Manager)."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented / not applicable."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "No Advisor-specific service tag in the service tags list. Access is via Azure RBAC (Owner/Contributor/Reader on subscription, resource group, or resource). Also surfaces Microsoft Defender for Cloud recommendations. Access to the Azure Resource Manager endpoint can be restricted using the Resource Manager private link (see Azure Resource Manager entry) – Advisor-specific behavior Not documented."
-    }
-  },
-  "caveats": "No networking guidance exists in the official Advisor docs; after implementing a recommendation it can take up to a day for Advisor to recognize the action.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/advisor/advisor-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/availability"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "Not documented. Advisor is an ARM/portal control-plane service; the only crypto statement is the security baseline's \"in-transit encryption enabled by default\" with no protocol, version or PQ detail.",

@@ -1,51 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-ai-immersive-reader",
   "name": "Azure AI Immersive Reader",
   "categories": [
     "ai-machine-learning"
   ],
-  "description": "Empower users of all ages and abilities to read and comprehend text.",
+  "description": "Azure AI service that embeds a reading tool in applications, offering text-to-speech, translation, syllable splitting, parts-of-speech highlighting and adjustable text display.",
   "url": "https://azure.microsoft.com/en-us/products/ai-services/ai-immersive-reader/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes; Immersive Reader is a standalone web app/service: the client library renders an iframe on your web app and talks to the Immersive Reader backend; resource is a Foundry Tools (`Microsoft.CognitiveServices`) resource. Specific FQDNs/ports: Not documented on pages reviewed. Docs state it doesn't store customer data."
-    },
-    "privateEndpoint": {
-      "availability": "not-documented",
-      "text": "Not documented specifically; the Immersive Reader TOC links to the shared Foundry Tools virtual-networks article ([CSVN]). Not named in the `CognitiveServicesManagement` included-services list."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "serviceEndpoints": {
-      "availability": "unclassified",
-      "text": "Shared `Microsoft.CognitiveServices` endpoint applies to CognitiveServices accounts ([SE]); Immersive-Reader-specific statement: Not documented."
-    },
-    "otherExposure": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    }
-  },
-  "caveats": "Because the browser client calls the backend directly (iframe), restricting the resource with private endpoint/firewall may affect end-user access – this interaction is Not documented in pages reviewed.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/how-to-create-immersive-reader"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/ai-services/immersive-reader/toc.json",
-      "note": "TOC reviewed"
-    },
-    {
-      "ref": "CSVN"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented; no service-specific TLS information found.",

@@ -1,50 +1,13 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "content-delivery-network",
   "name": "Content Delivery Network",
   "categories": [
     "media"
   ],
-  "description": "Fast, reliable content delivery network with global reach.",
+  "description": "Content delivery network service that caches and serves web content from edge locations close to users; Azure CDN Standard from Microsoft (classic) retires on September 30, 2027, with Azure Front Door Standard/Premium as its successor.",
   "url": "https://azure.microsoft.com/en-us/products/cdn/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes. Edge/POP endpoints (CDN endpoint FQDN or custom domain, HTTP/HTTPS) serve cached content to internet clients; origin can be an Azure Web App, Cloud Service, Azure Storage account or any publicly accessible web server. Azure CDN from Microsoft (classic) endpoints look like `<endpoint name>.azureedge.net`; Front Door Standard/Premium endpoints are `<name>-<hash>.z01.azurefd.net`. Disabling public access/IP firewall on the CDN itself: Not documented (WAF/geo-filter via Azure Front Door after migration)."
-    },
-    "privateEndpoint": {
-      "availability": "unclassified",
-      "text": "Not for Azure CDN (classic). Private Link integration to origins is a feature of **Azure Front Door Premium** (the migration target), not CDN classic."
-    },
-    "vnetIntegration": {
-      "availability": "not-documented",
-      "text": "Not documented for CDN. Origins must be publicly accessible."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tags `AzureFrontDoor.Frontend/Backend/FirstParty` exist for Front Door; CDN-specific tag: Not documented in the service tags overview. Custom domains require HTTPS on Front Door Standard/Premium; Key Vault access for BYOC through managed identity."
-    }
-  },
-  "caveats": "Azure CDN Standard from Microsoft (classic) retires **30 September 2027**; since 15 Aug 2025 no new domains/profiles for CDN from Microsoft (classic) and no new managed certificates; migrate to Front Door Standard/Premium (cut over classic endpoints by 31 March 2028). Azure CDN from Edgio retired 15 Jan 2025. WAF for Azure CDN from Microsoft was preview. Verizon/Akamai offerings: Not documented in the files reviewed.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/cdn-overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/classic-cdn-retirement-faq"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/tier-migration"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/cdn/migrate-tier"
-    }
-  ],
   "pqc": {
     "status": "not-documented",
     "summary": "No PQC documented for Azure CDN (classic) endpoints (Microsoft CDN classic retires 30 Sep 2027). PQ hybrid key exchange is documented only for the successor Azure Front Door Standard/Premium (client-to-edge, TLS 1.3 only) - a different product.",

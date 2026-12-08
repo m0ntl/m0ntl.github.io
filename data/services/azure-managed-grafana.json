@@ -1,60 +1,14 @@
 {
   "$schema": "../schema/service.schema.json",
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.0.0",
   "id": "azure-managed-grafana",
   "name": "Azure Managed Grafana",
   "categories": [
     "devops",
     "management-and-governance"
   ],
-  "description": "Deploy Grafana dashboards as a fully managed Azure service.",
+  "description": "Managed service that hosts Grafana instances for building dashboards and visualizing data from sources such as Azure Monitor, with sign-in through Microsoft Entra ID and the Grafana software maintained by Azure.",
   "url": "https://azure.microsoft.com/en-us/products/managed-grafana/",
-  "connectivity": {
-    "publicEndpoint": {
-      "availability": "supported",
-      "text": "Yes, public network access is enabled by default on new workspaces (endpoint on `grafana.azure.com`). Public access can be disabled (portal Networking > Public Access = Disabled, or `--public-network-access disabled`); disabling breaks the portal \"Pin to Grafana\". SSO (Entra OAuth) traffic still goes over public network even with private-only. No IP firewall rules for inbound documented. Azure Policy built-in \"Azure Managed Grafana workspaces should disable public network access\"."
-    },
-    "privateEndpoint": {
-      "availability": "conditional",
-      "text": "Supported, Standard tier only (not Essential). Resource type `Microsoft.Dashboard/grafana`, group ID/sub-resource `grafana`; private DNS zone `privatelink.grafana.azure.com`. Private endpoint must be in same region as its VNet; private-endpoint network policies (NSG/UDR) optional."
-    },
-    "vnetIntegration": {
-      "availability": "unclassified",
-      "text": "Not injected into customer VNet. Outbound: Managed private endpoints (Standard tier) create a private IP in a service-managed (\"Managed\") virtual network to reach data sources privately (approval workflow; mapped to a specific Azure resource; optional domain name); traffic stays on Microsoft backbone."
-    },
-    "serviceEndpoints": {
-      "availability": "not-documented",
-      "text": "Not documented."
-    },
-    "otherExposure": {
-      "availability": "unclassified",
-      "text": "Service tag `AzureManagedGrafana` (outbound). Deterministic outbound IPs (Standard tier, disabled by default) provide static IPs to allowlist in data-source firewalls (shown under `outboundIPs`); by default outbound IPs aren't fixed. SMTP and snapshot publishing to external server are separate egress paths."
-    }
-  },
-  "caveats": "Private endpoints, managed private endpoints and deterministic outbound IPs are Standard-plan features. Portal \"Pin to Grafana\" doesn't work when public access disabled.",
-  "sources": [
-    {
-      "url": "https://learn.microsoft.com/azure/managed-grafana/how-to-set-up-private-access"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/managed-grafana/how-to-connect-to-data-source-privately"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/managed-grafana/how-to-deterministic-ip"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/managed-grafana/secure-azure-managed-grafana"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/managed-grafana/overview"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
-    },
-    {
-      "url": "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
-    }
-  ],
   "pqc": {
     "status": "classical-only-documented",
     "summary": "Docs state all network communication is over TLS 1.2 (no TLS 1.3, no PQC); data-source connection encryption is customer/data-source dependent.",

@@ -65,10 +65,10 @@ describe('dashboard', () => {
     expect(fd.textContent).toMatch(/Score based on 1 of 4 relevant endpoints/);
     expect(fd.textContent).toMatch(/Remaining endpoints unscored/);
     expect(fd.getAttribute('aria-label')).toBe('Azure Front Door, 5, Ready by default. Score based on 1 of 4 relevant endpoints. Remaining endpoints unscored');
-    const agw = document.querySelector('a.tile[data-service-id="azure-cosmos-db"]')!;
+    const agw = document.querySelector('a.tile[data-service-id="azure-synapse-analytics"]')!;
     expect(agw).toHaveAttribute('data-score', 'unknown');
     expect(agw.textContent).not.toMatch(/not ready|unsupported|not supported/i);
-    expect(agw.getAttribute('aria-label')).toBe('Azure Cosmos DB, Unknown');
+    expect(agw.getAttribute('aria-label')).toBe('Azure Synapse Analytics, Unknown');
     for (const t of document.querySelectorAll('a.tile[data-score="unknown"], a.tile[data-score="not-applicable"]')) {
       expect(t.textContent).not.toMatch(/unsupported|not supported/i);
     }

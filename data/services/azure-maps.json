@@ -11,14 +11,15 @@
   "description": "Geospatial service that provides APIs for map rendering, search and geocoding, routing, traffic, weather, time zones and geolocation, plus web and mobile map controls.",
   "url": "https://azure.microsoft.com/en-us/products/azure-maps/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented – docs only say TLS 1.2 is supported (TLS 1.0/1.1 retiring); no TLS 1.3 or PQC statement.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). Docs only say TLS 1.2 is supported (TLS 1.0/1.1 retiring); no TLS 1.3 or PQC statement.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -36,16 +37,18 @@
       "id": "public-endpoints-atlas-microsoft-com-and-account-endpoint",
       "title": "Public endpoints – `atlas.microsoft.com` and account endpoint `{client-id}.{location}.account.maps.azure.com` (HTTPS REST / Web SDK)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "\"we now support Transport Layer Security (TLS) 1.2, and we're retiring support for TLS 1.0 and 1.1\"; TLS 1.3 not documented; no cipher/group information",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Authentication with Azure Maps (TLS note)",
@@ -58,17 +61,18 @@
       "id": "private-endpoint-preview-microsoft-maps-accounts-zone",
       "title": "Private endpoint (preview; `Microsoft.Maps/accounts`, zone `privatelink.account.maps.azure.com`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Not documented",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Preview; account-specific hostname required.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Preview; account-specific hostname required.",
       "sources": [
         {
           "title": "Use private endpoints with Azure Maps (preview)",

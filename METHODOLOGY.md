@@ -24,7 +24,7 @@ Key exchange, signatures, certificates and symmetric encryption are different fu
 
 ## Unit of assessment: the endpoint
 
-Readiness is assessed **per endpoint**, meaning a communication path of a service, such as "Front Door -> origin (public origin, HTTPS)" or "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)". It is not assessed per capability or per network route. Each of the 188 services has 1 to 7 assessed endpoints, 449 in total.
+Readiness is assessed **per endpoint**, meaning a communication path of a service, such as "Front Door -> origin (public origin, HTTPS)" or "Guest-OS-terminated TLS endpoints on Windows VMs (Schannel)". It is not assessed per capability or per network route. Each of the 188 services has 1 to 7 assessed endpoints, 447 in total.
 
 An endpoint is a cryptographic path or operation that the service itself provides. These are **not** endpoints of a service:
 
@@ -50,7 +50,7 @@ Labels and definitions come from `vocabularies.pqcStatuses` in [data/meta.json](
 
 The service-level `pqc.status` is the source's rollup (`mixed` is not used there). The rollup and the endpoint statuses can disagree; both are shown as stored and neither is corrected from the other. The only such case at dataset 2.0.0 is Content Delivery Network (see the [worked examples](#worked-examples)).
 
-Endpoint statuses at dataset 2.0.0: Not documented 343, Not applicable 42, Classical only (documented) 50, PQ hybrid documented 14, Mixed 0.
+Endpoint statuses at dataset 2.0.0: Not documented 316, Not applicable 42, Classical only (documented) 75, PQ hybrid documented 14, Mixed 0.
 
 ### Provider and qualifier
 
@@ -113,8 +113,8 @@ A service's score is the **aggregate of its scored endpoints**. Unknown and Not 
 
 ### Coverage
 
-- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 41 services with a numeric score have incomplete coverage.
-- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 41 ÷ (188 − 22) = 41 ÷ 166 ≈ 25 %.
+- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 51 services with a numeric score have incomplete coverage.
+- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 51 ÷ (188 − 22) = 51 ÷ 166 ≈ 31 %.
 
 ### Curated exceptions
 
@@ -166,22 +166,22 @@ Two endpoints (the CDN edge endpoint and CDN-to-origin connections) are Not docu
 
 ### Why most services are Unknown
 
-Most endpoints (344 of 449) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
+Most endpoints (317 of 447) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
 
 Service scores at dataset 2.0.0 (188 services):
 
 | Score | Services |
 |---|---|
-| 5 Ready by default | 2 |
+| 5 Ready by default | 3 |
 | 4 Minimal config | 0 |
 | 3 Significant config | 6 |
-| 2 Partial | 2 |
-| 1 Not ready | 30 |
+| 2 Partial | 1 |
+| 1 Not ready | 40 |
 | 0 Not possible | 1 |
-| Unknown | 125 |
+| Unknown | 115 |
 | Not applicable | 22 |
 
-Endpoint scores at dataset 2.0.0 (449 endpoints): 5 × 6, 3 × 7, 1 × 50, 0 × 1, Unknown × 344, Not applicable × 41. Scoring coverage is 41 ÷ 166 ≈ 25 %.
+Endpoint scores at dataset 2.0.0 (447 endpoints): 5 × 6, 3 × 7, 1 × 75, 0 × 1, Unknown × 317, Not applicable × 41. Scoring coverage is 51 ÷ 166 ≈ 31 %.
 
 ## Criticality
 
@@ -203,7 +203,7 @@ Exposure and impact are curated architectural judgements, not Microsoft claims a
 - **Cited versus checked.** Every endpoint has at least one source with a role. **Cited** marks a page the source cites for the finding. **Checked** marks a page that was reviewed and, per the source, contained no relevant PQC statement. A cited source supports the recorded finding, whatever it is (including "not documented"); it is not by itself proof of post-quantum support. At dataset 2.0.0, 288 endpoints have at least one cited source and 161 have only checked sources.
 - **Standards bodies** (for example NIST FIPS 203, 204 and 205, and IETF RFCs or drafts) may be used to define algorithms, but not as evidence that an Azure service supports them.
 - **No invented claims.** When evidence is missing, the data records Not documented and the score Unknown. Assessment text is kept verbatim. Service descriptions are neutral, factual statements of what each service does and make no PQC claims.
-- **Maintainer assessments.** For some services the maintainer has assessed that they do not support PQC (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with "Maintainer assessment:", so these findings stay distinguishable from documented ones. Services reached only through the control plane are Not applicable by this rule (see [Unit of assessment](#unit-of-assessment-the-endpoint)). At dataset 2.0.0 this applies to 19 services (10 Classical only, 9 Not applicable), listed in [data/MIGRATION-REPORT.md](./data/MIGRATION-REPORT.md).
+- **Maintainer assessments.** For some services the maintainer has assessed that they do not support PQC (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with "Maintainer assessment:", so these findings stay distinguishable from documented ones. Services reached only through the control plane are Not applicable by this rule (see [Unit of assessment](#unit-of-assessment-the-endpoint)). At dataset 2.0.0 this applies to 29 services (20 Classical only, 9 Not applicable), listed in [data/MIGRATION-REPORT.md](./data/MIGRATION-REPORT.md). One further assessment concerns a network route rather than a service: the maintainer assessed that a private endpoint to an Azure Functions app supports PQC like the App Service front end it reaches, which is recorded as a "Maintainer assessment:" note on that front-end endpoint (a private endpoint is not an endpoint of its own).
 
 ## Assessment limitations
 

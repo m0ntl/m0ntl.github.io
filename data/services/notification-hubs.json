@@ -11,14 +11,15 @@
   "description": "Push notification service that sends notifications from back-end systems to mobile and desktop devices through platform notification services such as APNs, FCM and WNS.",
   "url": "https://azure.microsoft.com/en-us/products/notification-hubs/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented – TLS 1.2 is the documented floor (TLS 1.0/1.1 disabled); no TLS 1.3 or PQC statements.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). TLS 1.2 is the documented floor (TLS 1.0/1.1 disabled); no TLS 1.3 or PQC statements.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -36,16 +37,18 @@
       "id": "public-namespace-endpoint-servicebus-windows-net-sas",
       "title": "Public namespace endpoint (`*.servicebus.windows.net`, SAS-authenticated HTTPS/AMQP data plane) and outbound calls to platform notification services (APNs / FCM / WNS)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "TLS 1.0/1.1 support disabled (Dec 31, 2020); apps should use libraries supporting TLS 1.2; baseline states data-in-transit encryption is supported and on by default (referencing the TLS page); TLS 1.3, ciphers and PNS-leg TLS not documented",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly.",
       "sources": [
         {
           "title": "Notification Hubs TLS updates",
@@ -63,17 +66,18 @@
       "id": "private-endpoint-preview-group-namespace-zones-privatelink",
       "title": "Private endpoint (preview; group `namespace`; zones `privatelink.notificationhub.windows.net`, `privatelink.servicebus.windows.net`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Not documented",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Needs enablement via Microsoft; extra fee.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Needs enablement via Microsoft; extra fee.",
       "sources": [
         {
           "title": "Notification Hubs Private Link",

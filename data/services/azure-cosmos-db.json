@@ -10,14 +10,15 @@
   "description": "Globally distributed, multi-model NoSQL database service with APIs for NoSQL, MongoDB, Apache Cassandra, Apache Gremlin and Table, and configurable consistency levels.",
   "url": "https://azure.microsoft.com/en-us/products/cosmos-db/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Classical TLS only documented: TLS 1.2 minimum (TLS 1.3 enabled on public endpoints); no PQC/hybrid key exchange documented on any endpoint.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). Classical TLS only documented: TLS 1.2 minimum (TLS 1.3 enabled on public endpoints); no PQC/hybrid key exchange documented on any endpoint.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -35,17 +36,18 @@
       "id": "public-endpoint-account-endpoints-per-api-documents-azure-com",
       "title": "Public endpoint - account endpoints per API (`*.documents.azure.com`, `*.mongo.cosmos.azure.com`, `*.cassandra.cosmos.azure.com`, `*.gremlin.cosmos.azure.com`, `*.table.cosmos.azure.com`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "TLS 1.2 or higher only (TLS 1.0/1.1 deprecated Aug 31, 2025). Docs say TLS 1.3 support was enabled on public endpoints platform-wide (from March 31, 2025); TLS 1.3 cipher suites cited: TLS_AES_256_GCM_SHA384 and TLS_AES_128_GCM_SHA256. Per-account `minimalTlsVersion` accepts only `Tls12` (default); the portal option is disabled for API kinds that only support TLS 1.2, and the page lists TLS 1.2 for MongoDB, Cassandra, Table, SQL and Graph. The per-API security pages recommend \"use and enforce TLS 1.3\", but no TLS 1.3 minimum setting is documented.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Supported groups/key-exchange policy not documented; TLS 1.3 being enabled is a prerequisite only, not PQ evidence.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Supported groups/key-exchange policy not documented; TLS 1.3 being enabled is a prerequisite only, not PQ evidence.",
       "sources": [
         {
           "title": "Prepare for upcoming TLS 1.3 support for Azure Cosmos DB",
@@ -94,17 +96,18 @@
       "id": "private-endpoint-private-link-sql-sqldedicated-mongodb",
       "title": "Private endpoint (Private Link; Sql, SqlDedicated, MongoDB, Cassandra, Gremlin, Table, Analytical sub-resources), service endpoint `Microsoft.AzureCosmosDB`, Network Security Perimeter (preview), on-premises via VPN/ExpressRoute",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Account-level TLS settings above apply to the account; the TLS 1.3 article scopes TLS 1.3 enablement to \"public endpoints\" and says nothing specific about private-endpoint/service-endpoint paths.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "ExpressRoute/VPN encryption not described in Cosmos DB docs.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. ExpressRoute/VPN encryption not described in Cosmos DB docs.",
       "sources": [
         {
           "title": "Configure Azure Private Link",

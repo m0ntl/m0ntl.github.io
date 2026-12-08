@@ -10,14 +10,15 @@
   "description": "Device runtime that deploys and manages containerized modules from Azure IoT Hub on edge devices, processes data locally and relays messages between downstream devices and the cloud, including during intermittent connectivity.",
   "url": "https://azure.microsoft.com/en-us/products/iot-edge/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "No PQC documented. The IoT Edge-to-IoT Hub path is documented (in IoT Hub docs) as TLS 1.2 with ECDHE cipher suites on the classic `<hub>.azure-devices.net` endpoint (TLS 1.3 only on IoT Hub's newer device/service endpoints, which IoT Edge docs don't reference); the IoT Edge hub local gateway is documented as TLS-only without versions.",
+    "status": "classical-only-documented",
+    "summary": "No PQC support (maintainer assessment; the documentation does not state this explicitly). The IoT Edge-to-IoT Hub path is documented (in IoT Hub docs) as TLS 1.2 with ECDHE cipher suites on the classic `<hub>.azure-devices.net` endpoint (TLS 1.3 only on IoT Hub's newer device/service endpoints, which IoT Edge docs don't reference); the IoT Edge hub local gateway is documented as TLS-only without versions.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 3 of 3 relevant endpoints with documented evidence (endpoint scores 1, 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 3,
         "relevant": 3
       }
     },
@@ -35,17 +36,18 @@
       "id": "outbound-to-iot-hub-azure-devices-net-amqp-5671-mqtt-8883-or",
       "title": "Outbound to IoT Hub (`*.azure-devices.net`: AMQP 5671, MQTT 8883, or WebSockets 443) and DPS (`global.azure-devices-provisioning.net` 443), incl. private-endpoint FQDNs (`*.privatelink.azure-devices.net`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "IoT Edge uses the TLS handshake with mutual TLS to IoT Hub (server cert chain from DigiCert Global Root G2). IoT Hub docs: TLS 1.0/1.1 ended on Aug 31, 2025; TLS 1.2 is supported and can be enforced via `minTlsVersion` 1.2 (\"TLS 1.2 or higher\"); supported cipher suites are ECDHE-ECDSA/ECDHE-RSA with AES-GCM and AES-CBC-SHA256/384; the client must send a `supported_groups` extension with a valid group. The classic `<hub>.azure-devices.net` endpoint is TLS 1.2; TLS 1.3 is documented only for the `<hub>.device.azure-devices.net` / `<hub>.service.azure-devices.net` endpoints. PQ groups are not mentioned.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "TLS details come from IoT Hub docs, which the IoT Edge certificate article links to; they are not IoT Edge-specific. Private Link changes the network path only.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. TLS details come from IoT Hub docs, which the IoT Edge certificate article links to; they are not IoT Edge-specific. Private Link changes the network path only.",
       "sources": [
         {
           "title": "IoT Edge certificates > Device verifies IoT Hub identity",
@@ -73,17 +75,18 @@
       "id": "iot-edge-hub-as-local-gateway-downstream-devices-connect-on",
       "title": "IoT Edge hub as local gateway (downstream devices connect on 8883 MQTTS / 5671 AMQPS / 443)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "By default the IoT Edge hub accepts only TLS-secured connections; it presents its certificate chain during the TLS handshake. TLS versions, ciphers and groups are not stated.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Device-side software runtime; crypto stack depends on the OS/runtime on the device.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Device-side software runtime; crypto stack depends on the OS/runtime on the device.",
       "sources": [
         {
           "title": "The Azure IoT Edge runtime > Secure connections (TLS)",
@@ -96,17 +99,18 @@
       "id": "other-outbound-mcr-mcr-microsoft-com-data-mcr-microsoft-com-acr",
       "title": "Other outbound (MCR `mcr.microsoft.com`, `*.data.mcr.microsoft.com`, ACR `*.azurecr.io`, Blob `*.blob.core.windows.net`, proxy / ExpressRoute / VPN paths)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "HTTPS 443 / proxies documented; TLS-inspecting proxies break trust unless the proxy root is trusted. No versions or algorithms stated.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "All 118 IoT Edge articles in MicrosoftDocs/azure-docs were scanned for TLS / quantum / cipher / MLKEM terms; no PQC statements appear.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. All 118 IoT Edge articles in MicrosoftDocs/azure-docs were scanned for TLS / quantum / cipher / MLKEM terms; no PQC statements appear.",
       "sources": [
         {
           "title": "Configure proxy support > Working with traffic inspecting proxies",

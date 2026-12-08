@@ -9,24 +9,21 @@
   "description": "Service for publishing Azure applications through a service catalog or Azure Marketplace, whose resources are deployed in a managed resource group in the consumer's subscription that the publisher can access and manage.",
   "url": "https://azure.microsoft.com/en-us/products/managed-applications/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. Control-plane service; the baseline states in-transit encryption is on by default with no protocol/PQ detail. Crypto of deployed resources depends on each resource's own docs.",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Application publishing service reached only through Azure Resource Manager and the portal; it has no cryptographic channel of its own.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 2
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 1,
-      "exposure": "customer-network",
-      "impact": "low",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
@@ -34,17 +31,17 @@
       "id": "control-plane-via-azure-resource-manager-microsoft-solutions",
       "title": "Control plane via Azure Resource Manager (`Microsoft.Solutions`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
       "protocols": "Baseline: data-in-transit encryption supported and enabled by default, Microsoft-managed; no TLS version/cipher/PQ detail. ARM minimum TLS 1.2 per ARM docs.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Managed Applications has no endpoint of its own.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. It is reached only through the control plane (Azure portal / Azure Resource Manager), whose readiness is assessed in the Azure Resource Manager record. Managed Applications has no endpoint of its own.",
       "sources": [
         {
           "title": "Azure security baseline for Azure Managed Applications > DP-3",
@@ -68,17 +65,17 @@
       "id": "resources-deployed-into-the-managed-resource-group-consumer",
       "title": "Resources deployed into the managed resource group / consumer VNet (publisher-defined endpoints)",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
       "protocols": "Not documented - determined entirely by the deployed resource types.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Assess via each deployed service's own entry.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. It is reached only through the control plane (Azure portal / Azure Resource Manager), whose readiness is assessed in the Azure Resource Manager record. Assess via each deployed service's own entry.",
       "sources": [
         {
           "title": "Use existing virtual network with Azure Managed Applications",

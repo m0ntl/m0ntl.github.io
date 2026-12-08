@@ -185,7 +185,7 @@ Subtitle:
 
 The homepage (the Services page) is minimal: the page title, a search icon, the view controls and the readiness heatmap. It shows only what is needed to find and read a service; everything else lives on another page (Statistics, Methodology, Glossary, About) or in a collapsed disclosure. There is no introduction banner or pop-up. At a 1440 × 900 viewport, the first row of heatmap tiles must be visible without scrolling.
 
-The site must be honest about the data: most services are **Unknown** (129 of 188 at dataset 2.0.0), usually because the examined documentation does not mention post-quantum cryptography. Unknown means **insufficient evidence to assign a score**, not "not supported": some services have PQ evidence but unspecified availability or enablement (Azure Key Vault), or evidence for a separate migration target (Content Delivery Network). A mostly gray heatmap is the correct, expected picture, not a defect. The Statistics page, the legend, the Methodology and the About page explain this.
+The site must be honest about the data: most services are **Unknown** (125 of 188 at dataset 2.0.0), usually because the examined documentation does not mention post-quantum cryptography. Unknown means **insufficient evidence to assign a score**, not "not supported": some services have PQ evidence but unspecified availability or enablement (Azure Key Vault), or evidence for a separate migration target (Content Delivery Network). A mostly gray heatmap is the correct, expected picture, not a defect. The Statistics page, the legend, the Methodology and the About page explain this.
 
 The footer disclaimer on every page contains the persistent short explanation: **"Scores describe documented paths, not a guarantee for the whole service. Unknown does not mean unsupported."** Incomplete endpoint coverage must be visible alongside numeric service scores, not hidden in a tooltip.
 
@@ -219,7 +219,7 @@ The color represents how ready the service is for Q-Day. Each score also has a f
 | 1 | Red (crimson) | `#B4232A` | `#FFFFFF` (6.53:1) | `octagon-x` | Not ready | Classical only is documented; no post-quantum option is documented |
 | 0 | Dark gray with a crimson border, or black (implementer's choice; must stay distinguishable from 1 and from Unknown under the same ΔE ≥ 20 rule) | – | – | `ban` | Not possible | Documented to preclude quantum safety (for example, in-transit encryption is not supported at all); reserved for strong evidence |
 | ? | Gray, hatched | Light: `#C9CFD8`; dark: `#2C3C52` (adjusted from `#334155`, see Section 21) | Light: `#111827` (11.32:1); dark: `#FFFFFF` (11.2:1) | `circle-question-mark` | Unknown | Readiness cannot currently be determined from available evidence |
-| N/A | Neutral surface, thin border | – | – | `minus` | Not applicable | A quantum-readiness score is irrelevant (retired services, no cryptographic channel of its own such as DDoS Protection, pass-through services) |
+| N/A | Neutral surface, thin border | – | – | `minus` | Not applicable | A quantum-readiness score is irrelevant (retired services, no cryptographic channel of its own such as DDoS Protection or services reached only through the Azure portal or Azure Resource Manager, pass-through services) |
 
 **Scale 0–5:** the data scores 0–5 plus the states Unknown and Not applicable, with score 0 below the original 5–1 scale of earlier drafts. Everywhere this document lists scores (distribution bar, filters, group by, legend), include 0 and Not applicable. The rules that produce the scores are in Section 7; the website displays the stored values and never recomputes them.
 
@@ -601,14 +601,14 @@ The inventory is already built: `data/services/` holds **188 services** in **21 
 3. **Multi-category listings are real**: 64 services are listed in 2 to 4 categories (267 listings). See Section 5.8 for how tiles and counts handle this.
 4. **Possible duplicate catalog entries are kept as separate services**, exactly as the catalog lists them (for example *Azure Content Delivery Network* and *Content Delivery Network*, *Azure App Configuration* and *App Configuration*). Merging them is an editorial data decision (see `data/MIGRATION-REPORT.md`, ambiguity 7), not a UI one.
 5. **Preview marker:** 7 services have `lifecycle: "preview"`. A missing `lifecycle` is not a statement that the service is generally available.
-6. **No excluded-services inventory exists.** Every cataloged service is in the heatmap, including the 15 whose score is Not applicable (no cryptographic channel of its own, retired, or pass-through, such as DDoS Protection, Load Balancer, Virtual Network and Web Application Firewall). They keep the Not applicable style. Retirement, where the source states it, is in the service's own text. An excluded-services page and `data/excluded-services.json` are not needed now; create them only if the data ever excludes a service (record this in `TODO.md`).
+6. **No excluded-services inventory exists.** Every cataloged service is in the heatmap, including the 22 whose score is Not applicable (no cryptographic channel of its own, including services reached only through the Azure portal or Azure Resource Manager, retired, or pass-through, such as DDoS Protection, Load Balancer, Virtual Network, Azure Advisor and Web Application Firewall). They keep the Not applicable style. Retirement, where the source states it, is in the service's own text. An excluded-services page and `data/excluded-services.json` are not needed now; create them only if the data ever excludes a service (record this in `TODO.md`).
 
 ### Coverage
 
 Inventory completeness and scoring coverage are different and must be reported separately, on the website and in the final report:
 
 - **Inventory:** 188 services, 21 categories. The catalog lists 203; fifteen were removed: twelve because they are parts of another service, not standalone services: Windows Server, Linux Virtual Machines and SQL Server on Azure Virtual Machines (parts of Virtual Machines), Foundry Models, Phi open models, Continuous improvement in Microsoft Foundry and Foundry Agent Service (parts of Microsoft Foundry), and Archive Storage, Azure Blob Storage, Azure Files, Queue Storage and Table Storage (merged into Storage Accounts); and three, Azure Automanage, Azure Adaptive Virtual Patching and Azure Blueprints, on the owner's decision (`data/MIGRATION-REPORT.md`).
-- **Review and scoring:** 449 endpoints reviewed across the 188 services; the services have 42 numeric scores, 17 Not applicable and 129 Unknown (dataset 2.0.0). Unknown services are included with an Unknown score, not hidden and not guessed. Review does not imply enough evidence for a numeric score.
+- **Review and scoring:** 449 endpoints reviewed across the 188 services; the services have 41 numeric scores, 22 Not applicable and 125 Unknown (dataset 2.0.0). Unknown services are included with an Unknown score, not hidden and not guessed. Review does not imply enough evidence for a numeric score.
 - Never invent product support information to raise coverage. Improving coverage is a data task (Section 13), not a UI task.
 
 ---
@@ -626,6 +626,8 @@ An endpoint is a cryptographic path or operation the service itself provides. Th
 - **Network routes to it:** public or private IP addresses, private endpoints (Private Link), VNet integration, service endpoints, firewalls and VPN/ExpressRoute connectivity decide how traffic reaches a service, not the algorithms negotiated on the path.
 - **Other services:** for example Azure Bastion or managed disks; they are assessed in their own records.
 - **Individual protocols inside a guest operating system:** RDP or SSH to a virtual machine is not assessed separately. Where the guest OS TLS stack documents post-quantum support (Windows Schannel), it is recorded once as a guest-OS endpoint with `provider.kind: operating-system`, because it applies to every protocol that uses that stack.
+
+**Control-plane-only services are Not applicable (owner's rule).** The Azure control plane (the Azure portal and Azure Resource Manager) is assessed once, in the `azure-resource-manager` record. A service reached **only** through it, with no data-plane endpoint, agent, client or connection of its own, gets no quantum-readiness score: its endpoints are `not-applicable` (notes start with "Maintainer assessment:"), so its score and criticality are Not applicable and it has no `tools/criticality_factors.json` entry. Examples: Azure Advisor, Azure Lighthouse, Azure Managed Applications, Microsoft Cost Management. A service that also has a path of its own (agent connection, data-plane API, data movement) is assessed on that path; Azure Resource Manager itself keeps its score.
 
 Each endpoint records: `readiness` (status, optional `qualifier`, `parts`, `provider`), a generated `score`, `protocols` (text), `algorithms` (`text`, plus structured `items` only when post-quantum support is documented), `notes`, and `sources`. Each service records a rollup `pqc` (`status`, `summary`, `score`, `criticality`), a factual `description` and optional cryptography-relevant `caveats`. Schema 1.x also had five connectivity facets and service-level connectivity `sources`; they were removed in 2.0.0 because how traffic reaches a service does not change its cryptography.
 
@@ -891,15 +893,15 @@ Include a separate **Statistics** page (`#/statistics`) showing the following co
 | Ready by default on scored paths | Score 5; not a claim about unscored endpoints or all cryptographic functions | 2 |
 | Services requiring configuration | Score 4 or 3 | 6 |
 | Partially ready services | Score 2 | 2 |
-| Services not ready | Score 1 | 31 |
+| Services not ready | Score 1 | 30 |
 | Services where quantum safety is not possible | Score 0 | 1 |
-| Services with unknown readiness | Score state Unknown | 129 |
-| Services where a score is not applicable | Score state Not applicable | 17 |
-| Scoring coverage | Services with a numeric score ÷ (services inventoried − Not applicable) | 42 ÷ 171 = 25 % |
+| Services with unknown readiness | Score state Unknown | 125 |
+| Services where a score is not applicable | Score state Not applicable | 22 |
+| Scoring coverage | Services with a numeric score ÷ (services inventoried − Not applicable) | 41 ÷ 166 = 25 % |
 
 - The reference values are for dataset 2.0.0 and exist so tests can check the counting; tests must compute the expected values from the data, not hard-code them, and may assert them against the dataset version.
 - Every readiness count is a link that opens the Services page with that score selection only (for example `#/?score=4,3`). The inventory count is labelled **Show all services** and opens the unfiltered Services page; the scoring-coverage metric links to its definition rather than pretending to be a filter. Show all eight counts; there is no **Show all statistics** toggle.
-- Summary counts always reflect the full dataset. Label the section **All inventoried services (not filtered)**; filtered counts appear on the Services page. At dataset 2.0.0, visibly explain that 26 of the 42 numeric service scores have incomplete endpoint coverage; compute this from stored coverage rather than hard-coding it.
+- Summary counts always reflect the full dataset. Label the section **All inventoried services (not filtered)**; filtered counts appear on the Services page. At dataset 2.0.0, visibly explain that 26 of the 41 numeric service scores have incomplete endpoint coverage; compute this from stored coverage rather than hard-coding it.
 - Show the catalog retrieved date, dataset version and scoring version on the Statistics page (`meta.dataset`).
 - Show a secondary line "449 endpoints reviewed; many cannot be scored" from the data. A numeric score is not proof of complete coverage or architecture-level safety.
 
@@ -1075,7 +1077,7 @@ These are presentation requirements, not changes to the scoring methodology or d
 
 | Observed data shape | UX risk | Required response |
 |---|---|---|
-| 129 of 188 services are Unknown; Key Vault still has PQ evidence | Gray could be mistaken for unsupported, or for no evidence in every case | Explain insufficient evidence to score; show the stored rationale, status and function-specific evidence together |
+| 125 of 188 services are Unknown; Key Vault still has PQ evidence | Gray could be mistaken for unsupported, or for no evidence in every case | Explain insufficient evidence to score; show the stored rationale, status and function-specific evidence together |
 | 31 of 31 numeric service scores have incomplete coverage | A green service tile could be read as end-to-end certification | Show numeric-score coverage on tiles and details; never label score 5 "fully quantum-ready" |
 | 267 category listings represent 188 unique services | Repeated tiles and inconsistent-looking totals | Explain repeated category membership and use unique-service counts and traversal |
 | Only 14 services have structured algorithm items | Technical filters could make most services disappear without explanation | Progressive disclosure, visible filter scope and recoverable empty states |
@@ -1221,7 +1223,7 @@ Explain how contributors can:
 Track deferred work and known limitations, including:
 
 - The missing license decision
-- Unknown services and coverage gaps (129 of 188 services are Unknown at dataset 2.0.0)
+- Unknown services and coverage gaps (125 of 188 services are Unknown at dataset 2.0.0)
 - Data-model gaps listed in Section 7 (per-record `lastVerified` and the Needs re-verification badge, aliases, structured configuration steps, regional notes), and a possible excluded-services page and `data/excluded-services.json` if the data ever excludes a service
 - Possible duplicate catalog entries kept as separate services (`data/MIGRATION-REPORT.md`, ambiguity 7)
 - The future feature in Section 18

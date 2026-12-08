@@ -178,7 +178,7 @@
       {
         "id": "not-applicable",
         "label": "Not applicable",
-        "description": "A quantum-readiness score is irrelevant (for example retired services, services with no cryptographic channel of their own such as DDoS Protection, or pass-through services)."
+        "description": "A quantum-readiness score is irrelevant (for example retired services, services with no cryptographic channel of their own such as DDoS Protection or services reached only through the Azure portal or Azure Resource Manager, or pass-through services)."
       }
     ],
     "scoreBases": [

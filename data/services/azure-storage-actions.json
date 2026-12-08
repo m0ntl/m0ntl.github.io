@@ -9,24 +9,21 @@
   "description": "Serverless service that runs storage tasks, which apply conditions and operations such as changing the access tier, setting immutability or deleting blobs, across objects in one or more Azure storage accounts.",
   "url": "https://azure.microsoft.com/en-us/products/storage-actions",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. Control-plane (ARM) service operating on storage accounts via managed identity; no customer data-plane endpoint or TLS/PQC statements in its docs.",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Storage task service reached only through the Azure portal and Azure Resource Manager; it has no cryptographic channel of its own.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 1
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 2,
-      "exposure": "customer-network",
-      "impact": "moderate",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
@@ -34,17 +31,17 @@
       "id": "management-plane-microsoft-storageactions-arm-resources-storage",
       "title": "Management plane - Microsoft.StorageActions ARM resources (storage tasks/assignments) and task execution against target storage accounts",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
       "protocols": "Not documented in Storage Actions docs. Target storage accounts' blob endpoints support TLS 1.2/1.3 per Azure Storage docs (see Azure Blob Storage).",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Events are delivered via Event Grid; no transport crypto details.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. It is reached only through the control plane (Azure portal / Azure Resource Manager), whose readiness is assessed in the Azure Resource Manager record. Events are delivered via Event Grid; no transport crypto details.",
       "sources": [
         {
           "title": "Azure Storage Actions overview",

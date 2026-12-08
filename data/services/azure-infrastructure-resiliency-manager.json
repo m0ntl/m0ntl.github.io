@@ -10,24 +10,21 @@
   "url": "https://azure.microsoft.com/en-us/products/infrastructure-resiliency-manager",
   "lifecycle": "preview",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. No TLS or PQC content in the resiliency docs.",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Resiliency management service reached only through the Azure portal and Azure Resource Manager; it has no cryptographic channel of its own.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 1
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 2,
-      "exposure": "customer-network",
-      "impact": "moderate",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Customer-network (2) with moderate impact (1): 2 + 1 - 1 = 2."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
@@ -35,17 +32,17 @@
       "id": "azure-portal-arm-azure-resource-graph-management-plane-global",
       "title": "Azure portal / ARM / Azure Resource Graph management plane (global service)",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
       "protocols": "Not documented. ARM minimum TLS 1.2 per ARM docs.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "It orchestrates Azure Backup and Site Recovery whose crypto is covered in their entries.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. It is reached only through the control plane (Azure portal / Azure Resource Manager), whose readiness is assessed in the Azure Resource Manager record. It orchestrates Azure Backup and Site Recovery whose crypto is covered in their entries.",
       "sources": [
         {
           "title": "Azure Infrastructure Resiliency Manager overview",

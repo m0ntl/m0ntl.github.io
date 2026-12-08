@@ -32,6 +32,8 @@ An endpoint is a cryptographic path or operation that the service itself provide
 - **Other services.** For example, Azure Bastion or managed disks are assessed in their own records.
 - **Individual protocols inside a guest operating system.** For example, RDP or SSH to a virtual machine is not assessed separately. When the guest operating system's TLS stack documents post-quantum support (Windows Schannel), it is recorded once as a guest-OS endpoint with provider *operating system*, because it applies to every protocol that uses that stack.
 
+**Control-plane-only services are Not applicable.** The Azure control plane (the Azure portal and Azure Resource Manager, `management.azure.com`) is assessed once, in the Azure Resource Manager record. A service that is reached **only** through that control plane, with no data-plane endpoint, agent, client or connection of its own, gets no quantum-readiness score: its endpoints are Not applicable, so its score and its criticality are Not applicable. This is a maintainer assessment (see the [evidence policy](#evidence-policy)). Examples: Azure Advisor, Azure Lighthouse, Azure Managed Applications and Microsoft Cost Management. A service that also has a path of its own, such as an agent connection, a data-plane API or a data-movement path, is assessed on that path as usual. Azure Resource Manager itself keeps its score.
+
 Each endpoint records its readiness status (with an optional qualifier, the parts of a mixed status, and the provider of the capability), a generated score, the protocols (text), the algorithms (text, plus structured items only when post-quantum support is documented), notes, and its sources. Each service records a rollup (`pqc.status`, `pqc.summary`, `pqc.score`, `pqc.criticality`), a factual description of what the service does, and optional caveats that are relevant to cryptography.
 
 ## PQC status vocabulary
@@ -48,7 +50,7 @@ Labels and definitions come from `vocabularies.pqcStatuses` in [data/meta.json](
 
 The service-level `pqc.status` is the source's rollup (`mixed` is not used there). The rollup and the endpoint statuses can disagree; both are shown as stored and neither is corrected from the other. The only such case at dataset 2.0.0 is Content Delivery Network (see the [worked examples](#worked-examples)).
 
-Endpoint statuses at dataset 2.0.0: Not documented 348, Not applicable 36, Classical only (documented) 51, PQ hybrid documented 14, Mixed 0.
+Endpoint statuses at dataset 2.0.0: Not documented 343, Not applicable 42, Classical only (documented) 50, PQ hybrid documented 14, Mixed 0.
 
 ### Provider and qualifier
 
@@ -87,7 +89,7 @@ Every service (`pqc.score`) and every endpoint (`endpoints[].score`) stores a sc
 | 1 | Not ready | Official documentation shows only classical cryptography and no quantum-safe option is documented. A remediation could still become available. |
 | 0 | Not possible | Official documentation shows the path cannot be quantum safe (for example, in-transit encryption is not supported at all). Reserved; used only with a cited rationale. |
 | Unknown | Unknown | Evidence is missing or too incomplete to score. Never a guess and never a statement that the service is unsupported. |
-| Not applicable | Not applicable | A quantum-readiness score is irrelevant (for example retired services, services with no cryptographic channel of their own such as DDoS Protection, or pass-through services). |
+| Not applicable | Not applicable | A quantum-readiness score is irrelevant (for example retired services, services with no cryptographic channel of their own such as DDoS Protection or services reached only through the Azure portal or Azure Resource Manager, or pass-through services). |
 
 A score describes the assessed, scored paths only. A score of 5 is not a claim that every endpoint or every cryptographic function of a service is quantum safe.
 
@@ -111,8 +113,8 @@ A service's score is the **aggregate of its scored endpoints**. Unknown and Not 
 
 ### Coverage
 
-- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 42 services with a numeric score have incomplete coverage.
-- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 42 ÷ (188 − 17) = 42 ÷ 171 ≈ 25 %.
+- **Service coverage** is `pqc.score.coverage`: the number of scored endpoints out of the relevant (not Not applicable) endpoints. A score based on partial evidence is therefore visible. At dataset 2.0.0, 26 of the 41 services with a numeric score have incomplete coverage.
+- **Scoring coverage** across the site is the number of services with a numeric score divided by (services inventoried − Not applicable services): 41 ÷ (188 − 22) = 41 ÷ 166 ≈ 25 %.
 
 ### Curated exceptions
 
@@ -160,11 +162,11 @@ Two endpoints (the CDN edge endpoint and CDN-to-origin connections) are Not docu
 
 - **Not documented** is an evidence status: the documentation examined does not mention PQC for that endpoint.
 - **Unknown** is a score state: there is not enough usable evidence to assign a score. It usually follows from Not documented, but it can also follow from post-quantum evidence that does not state availability or enablement (Key Vault), or from a curated decision (Content Delivery Network). Unknown is never a guess and never means "not supported".
-- **Not applicable** means a score is irrelevant, for example because the service has no cryptographic channel of its own, is retired, or is pass-through. It is not the same as Unknown.
+- **Not applicable** means a score is irrelevant, for example because the service has no cryptographic channel of its own (including services reached only through the Azure portal or Azure Resource Manager), is retired, or is pass-through. It is not the same as Unknown.
 
 ### Why most services are Unknown
 
-Most endpoints (349 of 449) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
+Most endpoints (344 of 449) are Not documented or otherwise Unknown: the official documentation examined does not mention post-quantum cryptography for them. Under the rules, Not documented is always Unknown, never 0 or 1, so most services have no scored endpoint and are Unknown by design. Improving coverage requires new official evidence, not assumptions.
 
 Service scores at dataset 2.0.0 (188 services):
 
@@ -174,12 +176,12 @@ Service scores at dataset 2.0.0 (188 services):
 | 4 Minimal config | 0 |
 | 3 Significant config | 6 |
 | 2 Partial | 2 |
-| 1 Not ready | 31 |
+| 1 Not ready | 30 |
 | 0 Not possible | 1 |
-| Unknown | 129 |
-| Not applicable | 17 |
+| Unknown | 125 |
+| Not applicable | 22 |
 
-Endpoint scores at dataset 2.0.0 (449 endpoints): 5 × 6, 3 × 7, 1 × 51, 0 × 1, Unknown × 349, Not applicable × 35. Scoring coverage is 42 ÷ 171 ≈ 25 %.
+Endpoint scores at dataset 2.0.0 (449 endpoints): 5 × 6, 3 × 7, 1 × 50, 0 × 1, Unknown × 344, Not applicable × 41. Scoring coverage is 41 ÷ 166 ≈ 25 %.
 
 ## Criticality
 
@@ -191,7 +193,7 @@ Criticality answers a different question from readiness: **how important is it t
 - **Values:** 5 Critical, 4 High, 3 Elevated, 2 Moderate, 1 Low, 0 Minimal.
 - **Not applicable:** the service does not need to be quantum ready. It is derived when the readiness score is Not applicable and curated otherwise (one service at dataset 2.0.0: SDKs). There is no Unknown criticality.
 - **Examples:** Azure Front Door is Internet-facing (3) with critical impact (3): 3 + 3 - 1 = 5. Azure Key Vault is Customer network (2) with critical impact (3): 2 + 3 - 1 = 4.
-- **Distribution at dataset 2.0.0:** 5 × 7, 4 × 28, 3 × 78, 2 × 46, 1 × 11, 0 × 0, Not applicable × 18.
+- **Distribution at dataset 2.0.0:** 5 × 7, 4 × 28, 3 × 77, 2 × 44, 1 × 9, 0 × 0, Not applicable × 23.
 
 Exposure and impact are curated architectural judgements, not Microsoft claims and not readiness evidence. **Criticality is not a readiness score**: it is never combined with the score and is not remediation urgency. The website does not display criticality (it is not a filter, sort or column, and it is not in the CSV export). It is present only in the data, and therefore in the verbatim JSON export, as groundwork for the deferred prioritization feature described in [TODO.md](./TODO.md).
 
@@ -201,7 +203,7 @@ Exposure and impact are curated architectural judgements, not Microsoft claims a
 - **Cited versus checked.** Every endpoint has at least one source with a role. **Cited** marks a page the source cites for the finding. **Checked** marks a page that was reviewed and, per the source, contained no relevant PQC statement. A cited source supports the recorded finding, whatever it is (including "not documented"); it is not by itself proof of post-quantum support. At dataset 2.0.0, 288 endpoints have at least one cited source and 161 have only checked sources.
 - **Standards bodies** (for example NIST FIPS 203, 204 and 205, and IETF RFCs or drafts) may be used to define algorithms, but not as evidence that an Azure service supports them.
 - **No invented claims.** When evidence is missing, the data records Not documented and the score Unknown. Assessment text is kept verbatim. Service descriptions are neutral, factual statements of what each service does and make no PQC claims.
-- **Maintainer assessments.** For some services the maintainer has assessed that they do not support PQC (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with "Maintainer assessment:", so these findings stay distinguishable from documented ones. At dataset 2.0.0 this applies to 15 services (11 Classical only, 4 Not applicable), listed in [data/MIGRATION-REPORT.md](./data/MIGRATION-REPORT.md).
+- **Maintainer assessments.** For some services the maintainer has assessed that they do not support PQC (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with "Maintainer assessment:", so these findings stay distinguishable from documented ones. Services reached only through the control plane are Not applicable by this rule (see [Unit of assessment](#unit-of-assessment-the-endpoint)). At dataset 2.0.0 this applies to 19 services (10 Classical only, 9 Not applicable), listed in [data/MIGRATION-REPORT.md](./data/MIGRATION-REPORT.md).
 
 ## Assessment limitations
 

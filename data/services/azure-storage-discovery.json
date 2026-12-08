@@ -9,24 +9,21 @@
   "description": "Management service that aggregates capacity, activity and configuration data of Azure Blob Storage and Data Lake Storage accounts across subscriptions into reports in the Azure portal.",
   "url": "https://azure.microsoft.com/en-us/products/storage-discovery",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. Managed ARM workspace/portal experience; docs give no endpoint, TLS or PQC details.",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Storage reporting service reached only through the Azure portal and Azure Resource Manager; it has no cryptographic channel of its own.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 1
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 1,
-      "exposure": "customer-network",
-      "impact": "low",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
@@ -34,17 +31,17 @@
       "id": "management-plane-storage-discovery-workspace-arm-resource",
       "title": "Management plane - Storage Discovery workspace (ARM resource viewed in the Azure portal)",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
       "protocols": "Not documented; the fully managed service reads storage metadata without customer-visible network endpoints.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "No private endpoint, firewall or transport-crypto statements. Searched storage-discovery docs for TLS/HTTPS/encrypt (only \"encryption type\" as a reported metric).",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. It is reached only through the control plane (Azure portal / Azure Resource Manager), whose readiness is assessed in the Azure Resource Manager record. No private endpoint, firewall or transport-crypto statements. Searched storage-discovery docs for TLS/HTTPS/encrypt (only \"encryption type\" as a reported metric).",
       "sources": [
         {
           "title": "Azure Storage Discovery overview",

@@ -306,6 +306,15 @@ export default function MethodologyPage() {
           </li>
         </ul>
         <p>
+          <strong>Control-plane-only services are Not applicable.</strong> The Azure control plane (the Azure portal and Azure
+          Resource Manager, <code>management.azure.com</code>) is assessed once, in the Azure Resource Manager record. A service
+          that is reached only through that control plane, with no data-plane endpoint, agent, client or connection of its own,
+          gets no quantum-readiness score: its endpoints are Not applicable, so its score and its criticality are Not
+          applicable. This is a maintainer assessment. Examples: Azure Advisor, Azure Lighthouse, Azure Managed Applications and
+          Microsoft Cost Management. A service that also has a path of its own, such as an agent connection, a data-plane API or
+          a data-movement path, is assessed on that path as usual. Azure Resource Manager itself keeps its score.
+        </p>
+        <p>
           Each endpoint records its readiness status (with an optional qualifier, the parts of a mixed status, and the provider
           of the capability), a generated score, the protocols, the algorithms (text, plus structured items only when
           post-quantum support is documented), notes, and sources. Each service also has a factual description of what it does
@@ -462,8 +471,8 @@ export default function MethodologyPage() {
             decision (Content Delivery Network). Never a guess and never “not supported”.
           </li>
           <li>
-            <strong>Not applicable</strong> means a score is irrelevant (no cryptographic channel of its own, retired, or
-            pass-through). It is not Unknown.
+            <strong>Not applicable</strong> means a score is irrelevant (no cryptographic channel of its own, including services
+            reached only through the Azure portal or Azure Resource Manager; retired; or pass-through). It is not Unknown.
           </li>
         </ul>
         <h3>Why most services are Unknown</h3>
@@ -544,7 +553,8 @@ export default function MethodologyPage() {
             <strong>Maintainer assessments:</strong> for some services the maintainer has assessed that they do not support PQC
             (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although
             the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with
-            “Maintainer assessment:”, so these findings stay distinguishable from documented ones.
+            “Maintainer assessment:”, so these findings stay distinguishable from documented ones. Services reached only through
+            the control plane are Not applicable by this rule (see Unit of assessment).
           </li>
         </ul>
       </Sec>

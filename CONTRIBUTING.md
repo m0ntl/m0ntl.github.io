@@ -24,7 +24,7 @@ The website is a presentation layer over the JSON data in `data/`. Almost every 
 
 Follow AGENTS.md rule 3:
 
-1. Create `data/services/<id>.json`, following [data/schema/service.schema.json](./data/schema/service.schema.json) and the examples in [data/README.md](./data/README.md). Record every endpoint with its `readiness`, `algorithms` (with structured `items` only when post-quantum support is documented), `notes` and `sources`.
+1. Create `data/services/<id>.json`, following [data/schema/service.schema.json](./data/schema/service.schema.json) and the examples in [data/README.md](./data/README.md). Record every endpoint with its `readiness`, `algorithms` (with structured `items` only when post-quantum support is documented), `notes` and `sources`. If the service is reached only through the Azure portal or Azure Resource Manager and has no endpoint of its own, record its endpoints as `not-applicable` (see [METHODOLOGY.md](./METHODOLOGY.md), "Unit of assessment").
 2. Add the id to the `serviceIds` of each matching category in [data/categories.json](./data/categories.json). The categories must match the service's `categories`.
 3. Run `python tools/compute_scores.py` to generate the scores.
 4. Add an entry for the service to [tools/criticality_factors.json](./tools/criticality_factors.json) (exposure and impact, optional `note`), unless its readiness score is Not applicable (those services must have no entry). Then run `python tools/compute_criticality.py`.

@@ -2,7 +2,7 @@
 
 **Azure Services Post-Quantum Cryptography Readiness**: an interactive, color-coded heatmap of what official Microsoft documentation says about post-quantum cryptography (PQC) in each Azure service.
 
-- **Live site:** <https://m0ntl.github.io/> (not yet deployed from this branch; see [TODO.md](./TODO.md))
+- **Live site:** <https://m0ntl.github.io/> (deployed through GitHub Actions; see [TODO.md](./TODO.md) for remaining validation)
 - **Independent project:** PQC-Azure is community-maintained and is not an official Microsoft website (see the [disclaimer](#disclaimer)).
 
 ## What it shows
@@ -61,9 +61,13 @@ The e2e tests start `vite preview` themselves and use the locally installed Micr
 
 This is a GitHub Pages **user site**, served from the domain root, so the Vite base path is `/`. Set `VITE_BASE_PATH` (for example `/repo-name/`) to build for a project site, and `VITE_SITE_URL` for the absolute Open Graph URLs. Routing uses the URL hash (`#/services/azure-front-door`), so deep links and refreshes work without server rewrites.
 
-Deployment uses the GitHub Actions workflow [.github/workflows/deploy.yml](./.github/workflows/deploy.yml). On pushes to `main` and `feature/pqc-azure` it runs all checks (Python data checks, lint, type checking, unit tests, build, Playwright e2e and accessibility tests with Chromium), uploads `dist/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. Pull requests run the checks without deploying, and a failing check blocks deployment.
+Deployment uses the GitHub Actions workflow [.github/workflows/deploy.yml](./.github/workflows/deploy.yml). On pushes to `main` it runs all checks (Python data checks, lint, type checking, unit tests, build, Playwright e2e and accessibility tests with Chromium), uploads `dist/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. Manual runs deploy only when run on `main`. Pull requests run the checks without deploying, and a failing check blocks deployment. Actions are pinned to full commit SHAs and checkout does not persist credentials.
 
-One-time setup: set **Settings → Pages → Source** to **GitHub Actions**. Do not use "Deploy from a branch": it would serve the unbuilt source files (the root `index.html` loads TypeScript) and show a blank page. The `github-pages` environment restricts which branches may deploy; `main` is normally allowed, and `feature/pqc-azure` must be added there to deploy from the feature branch. To preview exactly what will be published, run `npm run build` and `npm run preview`.
+One-time setup: set **Settings → Pages → Source** to **GitHub Actions**. Do not use "Deploy from a branch": it would serve the unbuilt source files (the root `index.html` loads TypeScript) and show a blank page. Restrict the `github-pages` environment to the `main` branch; do not allow feature branches or tags. To preview exactly what will be published, run `npm run build` and `npm run preview`.
+
+Repository security settings require approval for all external contributors' fork workflows, restrict upstream branch creation to the owner, and protect `main` with pull requests, resolved conversations and an up-to-date CI check, without an administrator bypass. A second reviewer is not required. External contributors should fork; see [CONTRIBUTING.md](./CONTRIBUTING.md). The trusted collaborator retains write access, so this is not an owner-only merge policy.
+
+The Actions allowlist permits only the six official actions used by this workflow, including its nested artifact upload. After the SHA-pinned workflow is merged into `main`, enable **Require actions to be pinned to a full-length commit SHA** in Actions settings. Enabling it before that merge would block runs of the older workflow on `main`.
 
 ## How the site uses `data/`
 

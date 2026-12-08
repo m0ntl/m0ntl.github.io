@@ -9,24 +9,21 @@
   "description": "Recommendation service that analyzes Azure resource configuration and usage and suggests changes for reliability, security, performance, operational excellence and cost.",
   "url": "https://azure.microsoft.com/en-us/products/advisor/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Not documented. Advisor is an ARM/portal control-plane service; the only crypto statement is the security baseline's \"in-transit encryption enabled by default\" with no protocol, version or PQ detail.",
+    "status": "not-applicable",
+    "summary": "Not applicable (maintainer assessment). Recommendation service reached through Azure Resource Manager and the portal; it has no cryptographic channel of its own.",
     "score": {
-      "state": "unknown",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Every assessed endpoint is not applicable, so a quantum-readiness score is irrelevant.",
       "coverage": {
         "scored": 0,
-        "relevant": 1
+        "relevant": 0
       }
     },
     "criticality": {
-      "state": "scored",
-      "value": 1,
-      "exposure": "customer-network",
-      "impact": "low",
+      "state": "not-applicable",
       "basis": "derived",
-      "rationale": "Customer-network (2) with low impact (0): 2 + 0 - 1 = 1."
+      "rationale": "The quantum-readiness score is not applicable (no cryptographic channel of its own, retired or pass-through service), so the service does not need to be quantum ready."
     }
   },
   "endpoints": [
@@ -34,17 +31,17 @@
       "id": "control-plane-access-via-azure-portal-azure-resource-manager",
       "title": "Control-plane access via Azure portal / Azure Resource Manager (HTTPS)",
       "readiness": {
-        "status": "not-documented"
+        "status": "not-applicable"
       },
       "score": {
-        "state": "unknown",
+        "state": "not-applicable",
         "basis": "derived"
       },
       "protocols": "Security baseline says data-plane in-transit encryption is supported and on by default, configuration responsibility Microsoft; no TLS version or cipher information. (For the underlying ARM endpoint the docs state TLS 1.2 minimum - see Azure Resource Manager.)",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "No Advisor-specific endpoint, private link or service endpoint exists in the docs.",
+      "notes": "Maintainer assessment: PQC readiness is not applicable to this service. No Advisor-specific endpoint, private link or service endpoint exists in the docs.",
       "sources": [
         {
           "title": "Azure security baseline for Advisor > DP-3: Encrypt sensitive data in transit",

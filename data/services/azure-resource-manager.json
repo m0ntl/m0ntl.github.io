@@ -9,14 +9,15 @@
   "description": "Deployment and management layer of Azure that receives create, read, update and delete requests from the portal, CLI, PowerShell, SDKs and REST API, authenticates and authorizes them, and forwards them to resource providers.",
   "url": "https://azure.microsoft.com/en-us/get-started/azure-portal/resource-manager/",
   "pqc": {
-    "status": "not-documented",
-    "summary": "Classical TLS documented, no PQC. ARM requires TLS 1.2 or later (TLS 1.0/1.1 unsupported since 1 Mar 2025); TLS 1.3 is not mentioned and no hybrid/PQ key exchange is documented for `management.azure.com` or its private link.",
+    "status": "classical-only-documented",
+    "summary": "No PQC (maintainer assessment). ARM requires TLS 1.2 or later (TLS 1.0/1.1 unsupported since 1 Mar 2025); TLS 1.3 is not mentioned and no hybrid/PQ key exchange is documented for `management.azure.com` or its private link.",
     "score": {
-      "state": "unknown",
+      "state": "scored",
+      "value": 1,
       "basis": "derived",
-      "rationale": "No endpoint has documented quantum-readiness evidence, so the score is unknown rather than a guess.",
+      "rationale": "Derived from 2 of 2 relevant endpoints with documented evidence (endpoint scores 1, 1).",
       "coverage": {
-        "scored": 0,
+        "scored": 2,
         "relevant": 2
       }
     },
@@ -34,17 +35,18 @@
       "id": "public-management-endpoint-https-443-management-azure-com",
       "title": "Public management endpoint - HTTPS 443 (`management.azure.com`; portal, CLI, PowerShell, SDKs, REST)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "TLS 1.2 is the \"current industry standard\" supported by ARM; earlier protocols (TLS 1.0/1.1) no longer supported from 1 Mar 2025. No TLS 1.3 statement, cipher suite list or supported-groups setting. Baseline: in-transit encryption enabled by default.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Client-side requirement to use TLS 1.2+; no PQ opt-in documented.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Client-side requirement to use TLS 1.2+; no PQ opt-in documented.",
       "sources": [
         {
           "title": "Migrating to TLS 1.2 for Azure Resource Manager",
@@ -67,17 +69,18 @@
       "id": "private-link-for-managing-azure-resources-private-endpoint",
       "title": "Private link for managing Azure resources (private endpoint, `Microsoft.Authorization/resourceManagementPrivateLinks`, sub-resource `ResourceManagement`)",
       "readiness": {
-        "status": "not-documented"
+        "status": "classical-only-documented"
       },
       "score": {
-        "state": "unknown",
+        "state": "scored",
+        "value": 1,
         "basis": "derived"
       },
       "protocols": "Same HTTPS/TLS 1.2+ traffic to `management.azure.com` resolved to a private IP; docs cover DNS and RBAC setup only, no TLS/PQ detail.",
       "algorithms": {
-        "text": "None documented"
+        "text": "None"
       },
-      "notes": "Root management group, tenant-wide scope.",
+      "notes": "Maintainer assessment: no PQC support. The documentation does not state this explicitly. Root management group, tenant-wide scope.",
       "sources": [
         {
           "title": "Use portal to create private link for managing Azure resources",

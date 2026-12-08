@@ -540,6 +540,12 @@ export default function MethodologyPage() {
             When evidence is missing, the data records Not documented and the score Unknown. Assessment text is kept verbatim.
             Service descriptions are neutral, factual statements of what each service does and make no PQC claims.
           </li>
+          <li>
+            <strong>Maintainer assessments:</strong> for some services the maintainer has assessed that they do not support PQC
+            (recorded as Classical only (documented), score 1) or that a PQC assessment does not apply (Not applicable), although
+            the Microsoft documentation does not state this explicitly. The notes of each affected endpoint begin with
+            “Maintainer assessment:”, so these findings stay distinguishable from documented ones.
+          </li>
         </ul>
       </Sec>
       <Sec id="limitations" title="Assessment limitations">

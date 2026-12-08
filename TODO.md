@@ -8,9 +8,9 @@ Deferred work and known limitations of PQC-Azure. Numbers are for dataset 2.0.0 
 
 ## Unknown services and coverage gaps
 
-- [ ] Reduce Unknown scores with new official Microsoft evidence (never by guessing). **136 of 189 services are Unknown**; 38 have a numeric score and 15 are Not applicable, so scoring coverage is 38 ÷ 174 ≈ 22 %.
-- [ ] 362 of 450 endpoints are `not-documented` or otherwise Unknown. Each is a candidate for re-checking the official documentation.
-- [ ] 26 of the 38 numeric service scores rest on incomplete endpoint coverage (for example Azure Front Door: 1 of 4 relevant endpoints scored).
+- [ ] Reduce Unknown scores with new official Microsoft evidence (never by guessing). **129 of 188 services are Unknown**; 42 have a numeric score and 17 are Not applicable, so scoring coverage is 42 ÷ 171 ≈ 25 %.
+- [ ] 349 of 449 endpoints are `not-documented` or otherwise Unknown. Each is a candidate for re-checking the official documentation.
+- [ ] 26 of the 42 numeric service scores rest on incomplete endpoint coverage (for example Azure Front Door: 1 of 4 relevant endpoints scored).
 - [ ] Apply the schema 2.0.0 scope rule (network routes, other services and individual guest-OS protocols are not endpoints; METHODOLOGY.md "Unit of assessment") to the rest of the data. So far only the Virtual Machines family (Virtual Machines, Scale Sets, Spot VMs, Dedicated Host) was reviewed. Candidates include Data Science Virtual Machines (its only endpoint is VM remote access), Azure Lab Services, Microsoft Dev Box, and endpoints titled "Private endpoint", "Private Link", "hybrid" or "VNet" in other services.
 - [ ] Spot-check the rewritten service descriptions against the official product pages; several were written for new or renamed services (for example Foundry IQ, Foundry Safety, Azure SRE Agent, Azure Storage Discovery).
 - [ ] One endpoint has post-quantum evidence that cannot be scored because availability or enablement is not stated: Azure Key Vault "Data-plane key operations" (ML-DSA via a prerelease SDK; AES-256 enablement not stated). Re-check when Microsoft documents availability and enablement.
@@ -24,7 +24,7 @@ These ideas from earlier drafts are not modelled in the data (Design.md §7, "Id
 - [ ] Aliases (abbreviations and former names exist only inside service names).
 - [ ] Structured configuration steps (GA, Preview, Announced, complexity). Today only algorithm `availability`/`enablement` and the endpoint `notes` describe configuration.
 - [ ] Regional notes (including sovereign clouds), version dependencies and announcements. This information is currently only inside verbatim text.
-- [ ] An excluded-services page and `data/excluded-services.json`, **only if** the data ever excludes a service. Today no service is excluded: all 189 cataloged services are in the heatmap, including the 15 Not applicable ones.
+- [ ] An excluded-services page and `data/excluded-services.json`, **only if** the data ever excludes a service. Today no service is excluded: all 188 cataloged services are in the heatmap, including the 17 Not applicable ones.
 
 ## Possible duplicate catalog entries
 

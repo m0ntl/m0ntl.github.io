@@ -1,0 +1,86 @@
+name: CI and deploy to GitHub Pages
+
+# Pushes to main or feature/pqc-azure: run every check, then deploy dist/ to GitHub Pages.
+# Pull requests: run every check, never deploy. A failing check blocks deployment.
+on:
+  push:
+    branches: [main, feature/pqc-azure]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Data checks, lint, types, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install Python data tooling
+        run: pip install jsonschema
+      - name: Validate data (schemas, integrity, stored scores and criticality)
+        run: python tools/validate_data.py
+      - name: Data schema and rule tests
+        run: python -m unittest tools.test_schema
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit tests (incl. Ajv validation of every data file)
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          # User site: served from the domain root. Use /<repo-name>/ for a project site.
+          VITE_BASE_PATH: /
+          VITE_SITE_URL: https://m0ntl.github.io/
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end, keyboard and accessibility tests
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+          PW_CHANNEL: chromium
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -75,7 +75,7 @@ This repository is `m0ntl/m0ntl.github.io`, a GitHub Pages **user site**. It is 
 - The Vite `base` path must therefore be `/`, not a repository subpath.
 - Make the base path configurable through an environment variable (for example, `VITE_BASE_PATH`, default `/`) so the site also works if it is later moved to a project repository.
 
-The former "spinning wheel" site files (`Winwheel.js`, `Winwheel.min.js`, `spin_on.png`, `spin_off.png`, `wheel_back.png`) have already been removed. `index.html` and `main.css` remain as empty placeholders that the Vite app replaces. **Deploying PQC-Azure replaces the live site.** This is intended.
+The former "spinning wheel" site files (`Winwheel.js`, `Winwheel.min.js`, `spin_on.png`, `spin_off.png`, `wheel_back.png`) have already been removed. `index.html` is now the Vite entry page of the PQC-Azure app and `main.css` its main stylesheet (Tailwind entry and design tokens); see Section 21. **Deploying PQC-Azure replaces the live site.** This is intended.
 
 The repository already contains the data layer (`data/`) and its tooling (`tools/`, Python 3 with `jsonschema`). The frontend is added alongside them. Do not move, rename or restructure `data/` or `tools/`; the frontend consumes `data/` in place.
 
@@ -208,7 +208,7 @@ The color represents how ready the service is for Q-Day. Each score also has a f
 | 2 | Orange | `#E8772E` | `#111827` (6.01:1) | `contrast` (half-filled circle) | Partial | Preview-only quantum-safe option, or a mix of quantum-safe and classical-only paths |
 | 1 | Red (crimson) | `#B4232A` | `#FFFFFF` (6.53:1) | `octagon-x` | Not ready | Classical only is documented; no post-quantum option is documented |
 | 0 | Dark gray with a crimson border, or black (implementer's choice; must stay distinguishable from 1 and from Unknown under the same ΔE ≥ 20 rule) | – | – | `ban` | Not possible | Documented to preclude quantum safety (for example, in-transit encryption is not supported at all); reserved for strong evidence |
-| ? | Gray, hatched | Light: `#C9CFD8`; dark: `#334155` | Light: `#111827` (11.32:1); dark: `#FFFFFF` (10.35:1) | `circle-question-mark` | Unknown | Readiness cannot currently be determined from available evidence |
+| ? | Gray, hatched | Light: `#C9CFD8`; dark: `#2C3C52` (adjusted from `#334155`, see Section 21) | Light: `#111827` (11.32:1); dark: `#FFFFFF` (11.2:1) | `circle-question-mark` | Unknown | Readiness cannot currently be determined from available evidence |
 | N/A | Neutral surface, thin border | – | – | `minus` | Not applicable | A quantum-readiness score is irrelevant (retired services, no cryptographic channel of its own such as DDoS Protection, pass-through services) |
 
 **Scale 0–5:** the data scores 0–5 plus the states Unknown and Not applicable, with score 0 below the original 5–1 scale of earlier drafts. Everywhere this document lists scores (distribution bar, filters, group by, legend), include 0 and Not applicable. The rules that produce the scores are in Section 7; the website displays the stored values and never recomputes them.
@@ -1103,7 +1103,7 @@ Validate a prototype/implementation with representative architecture, security a
 - Meet WCAG 2.2 level AA.
 - All functionality must be operable by keyboard, with a visible focus indicator and a logical tab order.
 - Provide a "Skip to main content" link.
-- Every tile has an accessible name that includes the service name and score label (for example, "Azure Front Door, score 5, Ready by default"; "Azure Application Gateway, score unknown"; "Azure DDoS Protection, score not applicable"). Include endpoint scoring coverage and incomplete-coverage text in its accessible description, even in Overview.
+- Every tile has an accessible name that includes the service name and score label (for example, "Azure Front Door, score 5, Ready by default"; "Azure Application Gateway, score unknown"; "Azure DDoS Protection, score not applicable"). Include endpoint scoring coverage and incomplete-coverage text in its accessible name or description, even in Overview (the implementation puts them in the name; see Section 21).
 - Use semantic landmarks and headings (one `h1` per page). An overlaid/docked assessment has a labelled heading below the dashboard `h1`; a standalone assessment owns the page `h1`.
 - Announce result count changes to screen readers through a polite live region.
 - Respect `prefers-reduced-motion` as specified in Section 5.12.
@@ -1336,3 +1336,28 @@ The task is complete when:
 - The deferred prioritization feature is recorded in TODO.md.
 
 **Prioritize factual accuracy, technical credibility, maintainability, and a working deployment over unsupported claims of comprehensive quantum readiness.**
+
+---
+
+## 21. Implementation notes and deviations
+
+The website is implemented on the `feature/pqc-azure` branch. This section records where the implementation deviates from, or makes a choice within, the specification above. Update it whenever the implementation changes.
+
+**Structure.** `index.html` is the Vite entry page (theme script, meta and Open Graph tags) and `main.css` the main stylesheet (Tailwind CSS v4 entry, design tokens, themes, component styles, motion and print rules). Application code is in `src/`, unit tests in `tests/`, Playwright tests in `e2e/`, build scripts in `scripts/` and static icons in `public/`. React Router 7 `HashRouter` provides the routes in Section 8. `scripts/vite-plugin-pqc-data.ts` validates `data/` with Ajv at build time, copies the JSON files into `dist/data/` and writes the concatenated `dist/data/services.json` (not committed). `scripts/gen-types.mjs` generates the TypeScript types from `data/schema/` into `src/data/generated/` (git-ignored).
+
+**Deviations.**
+
+| Area | Specification | Implementation and reason |
+|---|---|---|
+| Deployment (§3 steps 3–10, §16) | GitHub Actions workflow, push, pull request, Pages source, live verification | The workflow exists (`.github/workflows/deploy.yml`, using `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`; CI runs Playwright with Chromium). Push, pull request, switching the Pages source from "Deploy from a branch" to GitHub Actions, and live verification are not done (the owner chose to commit and push manually); see `TODO.md`. |
+| Dark Unknown fill (§5.3) | `#334155` | `#2C3C52`. With `#334155`, score 5 (`#0F766E`) vs Unknown is ΔE 18.4 under deuteranopia (Machado 2009), below the ΔE ≥ 20 rule. `#2C3C52` differs from `#334155` by ΔE 2.7, keeps every pair at ΔE ≥ 21 and has 11.2:1 contrast with white. `tests/contrast.test.ts` checks both rules. |
+| Score 0 fill (§5.3, implementer's choice) | Dark gray with crimson border, or black | Light: `#18181B` with a 2 px crimson (`#B4232A`) border; dark: `#000000` with the same border. Checked by the same ΔE test. |
+| Tile accessible name (§15) | Name and score label; coverage in the accessible description | The name repeats the visible tile text in reading order, for example "Azure Front Door, 5, Ready by default. Score based on 1 of 4 relevant endpoints. Remaining endpoints unscored". WCAG 2.5.3 (Label in Name, axe `label-content-name-mismatch`) requires the name to contain the visible text, which includes the coverage. The description carries the search "Matched in" excerpt. |
+| Legend (§5.10, §11) | Score badges, scoped badges, status chips, explanation and "How scores work" link | Badges and chips are not individually focusable (definitions are in their `title`, the Glossary and the Methodology), which keeps the legend to two rows so that the first tile row stays visible at 1440 × 900. The persistent scope note states that Unknown does not mean unsupported; the link row offers "How scores work" and "Definitions". Interactive status chips with definition tooltips are used in service details. |
+| Distribution bar (§5.6) | Clicking a segment applies the filter | Segments narrower than 44 px are non-interactive; the adjacent labelled count buttons apply every score selection (as §5.6 allows). |
+| Link checking (§16) | Separate non-blocking workflow | Not added (owner's decision); tracked in `TODO.md`. |
+| Local e2e browser | Playwright browsers | The Playwright suite runs against the locally installed Microsoft Edge (`msedge` channel) by default; `PW_CHANNEL=chromium` uses Playwright's Chromium. |
+
+**Verified locally** (Node 26, Windows on Arm, Microsoft Edge): data checks, Ajv validation, lint, type checking, 98 unit tests, 37 Playwright tests (including axe WCAG 2.2 AA checks in light and dark themes, keyboard flows, responsive overflow at 320–1280 px, error states, and a 500-service performance check of about 20–35 ms per search update), and the production build. Bundle at dataset 1.2.0: initial JavaScript about 157 KB gzipped, CSS about 9 KB gzipped, fonts 88 KB (Inter and JetBrains Mono, Latin), `data/services.json` about 1.19 MB raw and 261 KB gzipped.
+
+**Not verified:** manual screen reader testing, usability testing with representative users, a Lighthouse audit and the live deployment (see `TODO.md`).

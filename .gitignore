@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+# Generated from data/schema/*.json by scripts/gen-types.mjs
+src/data/generated/
+# Playwright output
+test-results/
+playwright-report/
+e2e/screenshots/
+# Python bytecode
+__pycache__/
+*.pyc

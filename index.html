@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PQC-Azure: Azure Services Post-Quantum Cryptography Readiness</title>
+    <meta
+      name="description"
+      content="Independent, community-maintained heatmap of the post-quantum cryptography (PQC) readiness of Microsoft Azure services, with every assessment linked to official Microsoft documentation."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F7F8FB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PQC-Azure" />
+    <meta property="og:title" content="PQC-Azure: Azure Services Post-Quantum Cryptography Readiness" />
+    <meta
+      property="og:description"
+      content="Independent community heatmap of Azure services' post-quantum cryptography readiness, linked to official Microsoft documentation."
+    />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PQC-Azure logo, subtitle and a stylized grid of readiness tiles" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Apply the stored theme before first paint (Design.md §5.4). System is the default.
+      (function () {
+        var pref = 'system';
+        try {
+          pref = localStorage.getItem('pqc-azure:theme') || 'system';
+        } catch (e) {}
+        var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; padding: 1rem">
+        PQC-Azure needs JavaScript to show the readiness heatmap. The underlying data is in the
+        <a href="https://github.com/m0ntl/m0ntl.github.io/tree/main/data">GitHub repository</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

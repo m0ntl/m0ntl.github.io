@@ -1,0 +1,66 @@
+name: Report an inaccurate assessment
+description: Report a readiness status, algorithm, score or source that does not match official Microsoft documentation.
+title: "[Assessment]: "
+labels: ["assessment", "data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep PQC-Azure accurate. The **Report an issue with this assessment** link on a service page fills in the service, dataset version and endpoint for you.
+
+        Scores are generated from the readiness data by the rules in [METHODOLOGY.md](https://github.com/m0ntl/m0ntl.github.io/blob/main/METHODOLOGY.md); a correction changes the evidence, and the score follows. Only official Microsoft documentation is accepted as evidence.
+  - type: input
+    id: service-id
+    attributes:
+      label: Service id
+      description: The service id from the page URL (for example `azure-front-door`).
+      placeholder: azure-front-door
+    validations:
+      required: true
+  - type: input
+    id: service-name
+    attributes:
+      label: Service name
+      placeholder: Azure Front Door
+    validations:
+      required: true
+  - type: input
+    id: dataset-version
+    attributes:
+      label: Dataset version
+      description: Shown in the site footer and next to the summary.
+      placeholder: 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: endpoint-id
+    attributes:
+      label: Endpoint id (optional)
+      description: The endpoint the report is about, if it concerns one endpoint.
+    validations:
+      required: false
+  - type: textarea
+    id: what-is-wrong
+    attributes:
+      label: What is wrong?
+      description: Describe what the assessment currently says and what it should say instead.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: |
+        URLs of official Microsoft documentation that support the correction: `learn.microsoft.com`, `azure.microsoft.com`, or `code.visualstudio.com` (for Visual Studio Code). Quote the relevant statement. Blogs, Tech Community posts, Azure Updates and third-party sites are not accepted.
+      placeholder: |
+        https://learn.microsoft.com/...
+        "Quoted statement from the page"
+    validations:
+      required: true
+  - type: checkboxes
+    id: official-source
+    attributes:
+      label: Source confirmation
+      options:
+        - label: The evidence above is official Microsoft documentation (learn.microsoft.com, azure.microsoft.com, or code.visualstudio.com).
+          required: true

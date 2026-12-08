@@ -5,21 +5,6 @@ import { SCORE_KEYS } from '../data/model';
 import { useReadyData, scoreDefinition } from '../data/DataContext';
 import { BADGE_ICONS } from '../visual/encodings';
 import { ScoreBadge, StatusChip } from './primitives';
-import { useIsTablet } from '../lib/hooks';
-
-export const SCOPE_NOTE =
-  'Scores describe documented paths, not a guarantee for the whole service. Unknown does not mean unsupported.';
-
-export function ScopeNote({ children }: { children?: React.ReactNode }) {
-  return (
-    <p className="text-sm text-muted">
-      <span className="font-medium text-fg" data-testid="scope-note">
-        {SCOPE_NOTE}
-      </span>{' '}
-      {children}
-    </p>
-  );
-}
 
 function LegendBody() {
   const { data } = useReadyData();
@@ -59,21 +44,16 @@ function LegendBody() {
           </Link>
         </span>
       </div>
-
+      <p className="text-xs text-muted">
+        Services can appear in more than one category; group counts list each category’s services, all other counts count each
+        service once.
+      </p>
     </div>
   );
 }
 
 export function Legend() {
-  const isTablet = useIsTablet();
   const [open, setOpen] = useState(false);
-  if (isTablet) {
-    return (
-      <section aria-label="Legend" className="border-y border-line py-1">
-        <LegendBody />
-      </section>
-    );
-  }
   return (
     <section aria-label="Legend" className="border-y border-line py-1">
       <button
@@ -84,7 +64,7 @@ export function Legend() {
         onClick={() => setOpen(!open)}
       >
         <ChevronRight size={16} strokeWidth={1.75} className="chevron" aria-hidden="true" />
-        Legend
+        Legend: readiness scores and PQC status
       </button>
       <div id="legend-body" hidden={!open} className="pb-3">
         <LegendBody />

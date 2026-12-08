@@ -65,7 +65,7 @@ export default function AboutPage() {
       <Sec id="privacy" title="Privacy">
         <p>
           The site runs entirely in your browser on GitHub Pages. It has no backend, analytics, tracking or cookies, and loads no
-          fonts or scripts from other sites. Your theme, introduction and keyboard-shortcut preferences are kept in your browser’s
+          fonts or scripts from other sites. Your theme and keyboard-shortcut preferences are kept in your browser’s
           local storage, and collapsed categories for the session only.
         </p>
       </Sec>
